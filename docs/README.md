@@ -5,6 +5,7 @@ Index of reference material for the starstar 3D printer management system.
 ## Reference
 
 - [PrusaLink OpenAPI spec](prusalink-openapi.yaml): the REST API that Prusa printers (MK4, MINI) expose on the local network. Authentication is HTTP Digest. Copied from the upstream [`prusa3d/Prusa-Link-Web`](https://github.com/prusa3d/Prusa-Link-Web/blob/master/spec/openapi.yaml) repository, which is licensed AGPLv3.
+- [Grove Vision AI V2 + XIAO ESP32-C6](grove-vision-ai-v2.md): hardware specs, pinout, CSI camera compatibility, SSCMA AT protocol, flashing workflows, and 3D printer failure detection notes.
 
 ## Design and plans
 
