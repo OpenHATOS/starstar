@@ -13,6 +13,11 @@ Index of reference material for the starstar 3D printer management system.
 - [Design spec](superpowers/specs/2026-11-26-printer-control-auth-mcp-design.md): printer control, built-in auth, MCP, web UI and the CLI skill.
 - [Implementation plan](superpowers/plans/2026-11-26-printer-control-auth-mcp.md): how the work is split and sequenced.
 
+## Research
+
+- [Rust slicing crate based on PrusaSlicer](research/2026-11-27-prusaslicer-rust-crate.md): what to copy from PrusaSlicer (profiles, bgcode, thumbnails) and what to keep running as the PrusaSlicer CLI.
+- [3D model viewer for STL and STEP](research/2026-11-27-web-model-viewer.md): three.js for STL, occt-import-js for STEP, and server-side options.
+
 ## For agents and printing
 
 - [Agent skill](../skills/starstar/SKILL.md): how an agent uses the CLI or MCP to print safely, with a [command reference](../skills/starstar/references/commands.md) and [MCP tool list](../skills/starstar/references/mcp.md).
