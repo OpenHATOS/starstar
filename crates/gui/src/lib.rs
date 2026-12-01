@@ -1,10 +1,9 @@
 mod mesh;
 mod viewport;
+mod watch;
 
 use std::{
     cell::RefCell,
-    fs::File,
-    panic::catch_unwind,
     path::{Path, PathBuf},
     rc::Rc,
     sync::{Arc, mpsc},
@@ -14,8 +13,9 @@ use eframe::{egui, egui_wgpu};
 use thiserror::Error;
 
 use crate::{
-    mesh::{Format, ModelError, Vertex},
+    mesh::Format,
     viewport::{Camera, DEPTH_BITS, ModelGpu},
+    watch::ModelWatcher,
 };
 
 /// A file or desktop error encountered while opening a model preview.
@@ -35,20 +35,15 @@ fn model_error(path: &Path, message: impl Into<String>) -> PreviewError {
 }
 
 /// Opens a window for the given STL or STEP model and runs until it closes.
-/// Call this on the main thread.
+/// Changes to the file refresh the model in place. Call this on the main thread.
 ///
 /// # Errors
 ///
-/// Returns an error if the model cannot be loaded or the window cannot be opened.
+/// Returns an error if the window cannot be opened or the model was never loaded.
 pub fn preview(path: &Path) -> Result<(), PreviewError> {
     let format = Format::from_path(path).map_err(|err| model_error(path, err.to_string()))?;
-    let metadata = path
-        .metadata()
-        .map_err(|err| model_error(path, err.to_string()))?;
-    if !metadata.is_file() {
-        return Err(model_error(path, "Choose a regular model file."));
-    }
-    let file = File::open(path).map_err(|err| model_error(path, err.to_string()))?;
+    drop(watch::open_model(path).map_err(|err| model_error(path, err.to_string()))?);
+    let model_path = path.to_owned();
     let filename = path
         .file_name()
         .unwrap_or(path.as_os_str())
@@ -74,19 +69,12 @@ pub fn preview(path: &Path) -> Result<(), PreviewError> {
                 .ok_or("Graphics device unavailable.")?;
             cc.egui_ctx.set_visuals(egui::Visuals::dark());
             let ctx = cc.egui_ctx.clone();
-            let (sender, receiver) = mpsc::sync_channel(1);
-            std::thread::Builder::new()
-                .name("model-loader".into())
-                .spawn(move || {
-                    let result = catch_unwind(|| mesh::load(file, format)).unwrap_or(Err(
-                        ModelError::Geometry("The model loader could not process this geometry."),
-                    ));
-                    let _ = sender.send(result);
-                    ctx.request_repaint();
-                })?;
+            let watcher = ModelWatcher::start(model_path, format, move || ctx.request_repaint())?;
             Ok(Box::new(Preview {
                 filename: filename.into_owned(),
-                model: Model::Loading(receiver),
+                model: Model::Loading,
+                watcher: Some(watcher),
+                reload_error: None,
                 camera: Camera::default(),
                 render_state,
                 error: app_error,
@@ -98,7 +86,7 @@ pub fn preview(path: &Path) -> Result<(), PreviewError> {
 }
 
 enum Model {
-    Loading(mpsc::Receiver<Result<Vec<Vertex>, ModelError>>),
+    Loading,
     Ready(Arc<ModelGpu>),
     Failed,
 }
@@ -106,6 +94,8 @@ enum Model {
 struct Preview {
     filename: String,
     model: Model,
+    watcher: Option<ModelWatcher>,
+    reload_error: Option<String>,
     camera: Camera,
     render_state: egui_wgpu::RenderState,
     error: Rc<RefCell<Option<String>>>,
@@ -113,20 +103,29 @@ struct Preview {
 
 impl eframe::App for Preview {
     fn logic(&mut self, _ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if let Model::Loading(receiver) = &self.model {
-            let result = match receiver.try_recv() {
-                Ok(result) => result.map_err(|err| err.to_string()),
-                Err(mpsc::TryRecvError::Empty) => return,
-                Err(mpsc::TryRecvError::Disconnected) => Err("The model loader stopped.".into()),
-            };
-            match result.and_then(|vertices| {
-                ModelGpu::new(&self.render_state, &vertices).map_err(str::to_owned)
-            }) {
-                Ok(gpu) => self.model = Model::Ready(Arc::new(gpu)),
-                Err(err) => {
-                    self.error.replace(Some(err));
-                    self.model = Model::Failed;
-                }
+        let Some(watcher) = &self.watcher else {
+            return;
+        };
+        let result = match watcher.updates.try_recv() {
+            Ok(result) => result.map_err(|err| err.to_string()),
+            Err(mpsc::TryRecvError::Empty) => return,
+            Err(mpsc::TryRecvError::Disconnected) => {
+                self.watcher = None;
+                Err("The model watcher stopped.".into())
+            }
+        };
+        match result.and_then(|vertices| {
+            ModelGpu::new(&self.render_state, &vertices).map_err(str::to_owned)
+        }) {
+            Ok(gpu) => {
+                self.model = Model::Ready(Arc::new(gpu));
+                self.error.replace(None);
+                self.reload_error = None;
+            }
+            Err(err) if matches!(self.model, Model::Ready(_)) => self.reload_error = Some(err),
+            Err(err) => {
+                self.error.replace(Some(err));
+                self.model = Model::Failed;
             }
         }
     }
@@ -149,6 +148,10 @@ impl eframe::App for Preview {
                     {
                         self.camera = Camera::default();
                     }
+                    if let Some(message) = &self.reload_error {
+                        ui.colored_label(ui.visuals().warn_fg_color, "Reload failed")
+                            .on_hover_text(message);
+                    }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         ui.add(
                             egui::Label::new(egui::RichText::new(&self.filename).strong())
@@ -168,7 +171,7 @@ impl eframe::App for Preview {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(egui::Color32::from_rgb(20, 25, 32)))
             .show(ui, |ui| match &self.model {
-                Model::Loading(_) => {
+                Model::Loading => {
                     ui.centered_and_justified(|ui| ui.label("Loading model…"));
                 }
                 Model::Ready(gpu) => {

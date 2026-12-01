@@ -90,7 +90,9 @@ starstar-gui path/to/model.stl
 
 Drag to orbit and scroll or pinch to zoom. With the preview focused, use the
 arrow keys to orbit and **+** or **−** to zoom. **Reset view** fits and recenters
-the model. The viewer runs locally without a starstar server or sign-in.
+the model. Saving the file refreshes the preview and keeps the current angle
+and zoom. If a reload fails, the last good preview stays visible. The viewer
+runs locally without a starstar server or sign-in.
 It supports binary and ASCII STL and STEP parts with supported boundary
 representation surfaces (`.step` or `.stp`). Export STEP assemblies or
 tessellated-only STEP models as STL for preview.

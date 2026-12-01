@@ -35,6 +35,7 @@ The binary is `starstar`. Point it at the server with `--api-url` or `STARSTAR_A
 Run `starstar-gui <MODEL>` to open an STL or STEP part on the desktop. Install it
 with `cargo install --path crates/gui --locked` from a checkout. Drag in the preview
 to orbit and scroll or pinch to zoom. **Reset view** fits and recenters the model.
+Saving the file refreshes the preview and keeps the current angle and zoom.
 The preview works without a server or sign-in.
 
 ## Sign in

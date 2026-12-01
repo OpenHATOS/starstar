@@ -4897,6 +4897,7 @@ dependencies = [
  "eframe",
  "glam",
  "stl_io",
+ "tempfile",
  "thiserror 2.0.21",
  "truck-meshalgo",
  "truck-stepio",

@@ -471,7 +471,9 @@ Arguments:
   <MODEL>  Path to the model (.stl, .step, or .stp)
 ```
 
-The preview accepts binary or ASCII STL and supported STEP part surfaces. Exit
-code 0 means the window closed successfully, 1 means a file or window error,
-and 2 means invalid arguments. If parsing fails, the window displays the error
-and the command returns 1 when it closes.
+The preview accepts binary or ASCII STL and supported STEP part surfaces.
+Changes to the file refresh the mesh and preserve the current angle and zoom.
+A failed reload leaves the previous mesh visible and shows a status message.
+
+Exit code 0 means the window closed successfully, 1 means the window failed to
+open or no model could be loaded, and 2 means invalid arguments.

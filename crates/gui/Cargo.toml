@@ -18,6 +18,9 @@ thiserror.workspace = true
 truck-meshalgo = { version = "0.4", default-features = false, features = ["tessellation"] }
 truck-stepio = "0.3"
 
+[dev-dependencies]
+tempfile.workspace = true
+
 [lints.rust]
 unsafe_code = "forbid"
 
