@@ -1,6 +1,6 @@
 # starstar command reference
 
-Generated from `starstar --help` and each subcommand's `--help`. Every command also takes `--api-url <URL>` (env `STARSTAR_API_URL`) and `--json`.
+Generated from `starstar --help` and each subcommand's `--help`. Every `starstar` command also takes `--api-url <URL>` (env `STARSTAR_API_URL`) and `--json`.
 
 ```
 
@@ -461,3 +461,17 @@ Arguments:
 ```
 
 Exit codes: 0 success; 1 API, I/O, cancellation, or other failure (including HTTP 409); 2 bad arguments or client-side validation; 3 unauthenticated or HTTP 401; 4 HTTP 403; 5 confirmation required without a terminal. `--json` also makes errors machine-readable.
+
+## Desktop preview
+
+```text
+Usage: starstar-gui <MODEL>
+
+Arguments:
+  <MODEL>  Path to the model (.stl, .step, or .stp)
+```
+
+The preview accepts binary or ASCII STL and supported STEP part surfaces. Exit
+code 0 means the window closed successfully, 1 means a file or window error,
+and 2 means invalid arguments. If parsing fails, the window displays the error
+and the command returns 1 when it closes.

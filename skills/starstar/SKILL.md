@@ -1,6 +1,6 @@
 ---
 name: starstar
-description: Use when the user wants to 3D print something, send a sliced file (G-code, .bgcode) to a printer or over PrusaLink, or check printer status, the current print job, file transfers, storage or cameras on Prusa MK4 or MINI printers managed by starstar. Also use for the starstar CLI or MCP server, and for signing in to starstar.
+description: Use when the user wants to 3D print something, send a sliced file (G-code, .bgcode) to a printer or over PrusaLink, or check printer status, the current print job, file transfers, storage or cameras on Prusa MK4 or MINI printers managed by starstar. Also use for the starstar CLI or MCP server, for signing in to starstar, and for previewing local STL or STEP models.
 ---
 
 # starstar: control Prusa printers
@@ -29,6 +29,13 @@ cargo install --path crates/cli --locked
 ```
 
 The binary is `starstar`. Point it at the server with `--api-url` or `STARSTAR_API_URL` (default `http://starstar`). `starstar status` checks the API is reachable.
+
+## Preview a local model
+
+Run `starstar-gui <MODEL>` to open an STL or STEP part on the desktop. Install it
+with `cargo install --path crates/gui --locked` from a checkout. Drag in the preview
+to orbit and scroll or pinch to zoom. **Reset view** fits and recenters the model.
+The preview works without a server or sign-in.
 
 ## Sign in
 

@@ -10,6 +10,7 @@ starstar manages Prusa MK4 and MINI printers through PrusaLink. It has:
 - an **API** (Rust, `starstar-api`) with built-in users, roles (viewer, operator, admin) and an OAuth 2.1 server;
 - a **web UI** (Nuxt, in `web/`) served by the API. Each print file has a details page with the preview image the printer shows (`GET /api/printers/{name}/thumbnails/{storage}/{path}`);
 - a **CLI** (`starstar`) for printers, jobs, files, cameras and firmware;
+- a **desktop preview** (`starstar-gui`) for local STL and STEP models;
 - an **MCP endpoint** at `/mcp` for AI agents;
 - an **agent skill** that teaches agents to use the CLI.
 - a **print library** for storing, browsing, and downloading sliced files and their previews.
@@ -78,6 +79,21 @@ starstar files upload mk4 usb/ prints/cube-12mm/cube-12mm.MK4.bgcode
 ```
 
 `login` defaults to the operator role, which cannot register printers; use `--role admin` for `printer add` and other admin commands, and plain `starstar login` for day-to-day printing. Point the CLI elsewhere with `--api-url` or `STARSTAR_API_URL`. For scripts, set `STARSTAR_TOKEN`. `printer add` prompts for the PrusaLink password, or reads it with `--password-stdin`; the API checks it can reach the printer before saving it. Run `starstar --help` for every command.
+
+## Desktop model preview
+
+```sh
+cargo run --locked -p starstar-gui -- prints/cube-12mm/cube-12mm.step
+cargo install --path crates/gui --locked
+starstar-gui path/to/model.stl
+```
+
+Drag to orbit and scroll or pinch to zoom. With the preview focused, use the
+arrow keys to orbit and **+** or **−** to zoom. **Reset view** fits and recenters
+the model. The viewer runs locally without a starstar server or sign-in.
+It supports binary and ASCII STL and STEP parts with supported boundary
+representation surfaces (`.step` or `.stp`). Export STEP assemblies or
+tessellated-only STEP models as STL for preview.
 
 ## MCP
 

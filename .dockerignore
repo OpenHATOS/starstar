@@ -9,12 +9,15 @@
 crates/*
 !crates/api/
 !crates/cli/
+!crates/gui/
 !crates/shared/
 crates/*/*
 !crates/api/Cargo.toml
 !crates/api/src/
 !crates/cli/Cargo.toml
 !crates/cli/src/
+!crates/gui/Cargo.toml
+!crates/gui/src/
 !crates/shared/Cargo.toml
 !crates/shared/src/
 !web/

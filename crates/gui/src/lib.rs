@@ -1,0 +1,235 @@
+mod mesh;
+mod viewport;
+
+use std::{
+    cell::RefCell,
+    fs::File,
+    panic::catch_unwind,
+    path::{Path, PathBuf},
+    rc::Rc,
+    sync::{Arc, mpsc},
+};
+
+use eframe::{egui, egui_wgpu};
+use thiserror::Error;
+
+use crate::{
+    mesh::{Format, ModelError, Vertex},
+    viewport::{Camera, DEPTH_BITS, ModelGpu},
+};
+
+/// A file or desktop error encountered while opening a model preview.
+#[derive(Debug, Error)]
+pub enum PreviewError {
+    #[error("Could not open {}: {message}", path.display())]
+    Model { path: PathBuf, message: String },
+    #[error("Could not start the desktop preview: {0}")]
+    Window(#[from] eframe::Error),
+}
+
+fn model_error(path: &Path, message: impl Into<String>) -> PreviewError {
+    PreviewError::Model {
+        path: path.to_owned(),
+        message: message.into(),
+    }
+}
+
+/// Opens a window for the given STL or STEP model and runs until it closes.
+/// Call this on the main thread.
+///
+/// # Errors
+///
+/// Returns an error if the model cannot be loaded or the window cannot be opened.
+pub fn preview(path: &Path) -> Result<(), PreviewError> {
+    let format = Format::from_path(path).map_err(|err| model_error(path, err.to_string()))?;
+    let metadata = path
+        .metadata()
+        .map_err(|err| model_error(path, err.to_string()))?;
+    if !metadata.is_file() {
+        return Err(model_error(path, "Choose a regular model file."));
+    }
+    let file = File::open(path).map_err(|err| model_error(path, err.to_string()))?;
+    let filename = path
+        .file_name()
+        .unwrap_or(path.as_os_str())
+        .to_string_lossy();
+    let options = eframe::NativeOptions {
+        renderer: eframe::Renderer::Wgpu,
+        depth_buffer: DEPTH_BITS,
+        viewport: egui::ViewportBuilder::default()
+            .with_inner_size([960., 680.])
+            .with_min_inner_size([420., 300.]),
+        ..Default::default()
+    };
+    let error = Rc::new(RefCell::new(None));
+    let app_error = Rc::clone(&error);
+    let title = format!("Starstar Preview — {filename}");
+    eframe::run_native(
+        &title,
+        options,
+        Box::new(move |cc| {
+            let render_state = cc
+                .wgpu_render_state
+                .clone()
+                .ok_or("Graphics device unavailable.")?;
+            cc.egui_ctx.set_visuals(egui::Visuals::dark());
+            let ctx = cc.egui_ctx.clone();
+            let (sender, receiver) = mpsc::sync_channel(1);
+            std::thread::Builder::new()
+                .name("model-loader".into())
+                .spawn(move || {
+                    let result = catch_unwind(|| mesh::load(file, format)).unwrap_or(Err(
+                        ModelError::Geometry("The model loader could not process this geometry."),
+                    ));
+                    let _ = sender.send(result);
+                    ctx.request_repaint();
+                })?;
+            Ok(Box::new(Preview {
+                filename: filename.into_owned(),
+                model: Model::Loading(receiver),
+                camera: Camera::default(),
+                render_state,
+                error: app_error,
+            }))
+        }),
+    )?;
+    let message = error.take();
+    message.map_or(Ok(()), |message| Err(model_error(path, message)))
+}
+
+enum Model {
+    Loading(mpsc::Receiver<Result<Vec<Vertex>, ModelError>>),
+    Ready(Arc<ModelGpu>),
+    Failed,
+}
+
+struct Preview {
+    filename: String,
+    model: Model,
+    camera: Camera,
+    render_state: egui_wgpu::RenderState,
+    error: Rc<RefCell<Option<String>>>,
+}
+
+impl eframe::App for Preview {
+    fn logic(&mut self, _ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if let Model::Loading(receiver) = &self.model {
+            let result = match receiver.try_recv() {
+                Ok(result) => result.map_err(|err| err.to_string()),
+                Err(mpsc::TryRecvError::Empty) => return,
+                Err(mpsc::TryRecvError::Disconnected) => Err("The model loader stopped.".into()),
+            };
+            match result.and_then(|vertices| {
+                ModelGpu::new(&self.render_state, &vertices).map_err(str::to_owned)
+            }) {
+                Ok(gpu) => self.model = Model::Ready(Arc::new(gpu)),
+                Err(err) => {
+                    self.error.replace(Some(err));
+                    self.model = Model::Failed;
+                }
+            }
+        }
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        egui::Panel::top("toolbar")
+            .frame(
+                egui::Frame::new()
+                    .fill(egui::Color32::from_rgb(31, 38, 47))
+                    .inner_margin(12),
+            )
+            .show(ui, |ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui
+                        .add_enabled(
+                            matches!(self.model, Model::Ready(_)),
+                            egui::Button::new("Reset view"),
+                        )
+                        .clicked()
+                    {
+                        self.camera = Camera::default();
+                    }
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(&self.filename).strong())
+                                .truncate(),
+                        )
+                        .on_hover_text(&self.filename);
+                    });
+                });
+            });
+        if matches!(self.model, Model::Ready(_)) {
+            egui::Panel::bottom("controls")
+                .frame(egui::Frame::new().fill(egui::Color32::from_rgb(31, 38, 47)).inner_margin(10))
+                .show(ui, |ui| {
+                    ui.label("Drag to orbit  ·  Scroll or pinch to zoom  ·  Arrow keys and + / − with preview focused");
+                });
+        }
+        egui::CentralPanel::default()
+            .frame(egui::Frame::new().fill(egui::Color32::from_rgb(20, 25, 32)))
+            .show(ui, |ui| match &self.model {
+                Model::Loading(_) => {
+                    ui.centered_and_justified(|ui| ui.label("Loading model…"));
+                }
+                Model::Ready(gpu) => {
+                    let (rect, response) =
+                        ui.allocate_exact_size(ui.available_size(), egui::Sense::click_and_drag());
+                    response.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::Role::Image, true, "3D model preview")
+                    });
+                    if response.clicked() || response.drag_started() {
+                        response.request_focus();
+                    }
+                    if response.dragged_by(egui::PointerButton::Primary) {
+                        self.camera.orbit(response.drag_delta() * 0.008);
+                    }
+                    if response.hovered() {
+                        let factor =
+                            ui.input(|i| i.zoom_delta() * (i.smooth_scroll_delta.y * 0.005).exp());
+                        self.camera.zoom(factor);
+                    }
+                    if response.has_focus() {
+                        ui.input(|input| keyboard_controls(input, &mut self.camera));
+                    }
+                    self.camera.paint(ui, rect, gpu);
+                    if response.has_focus() {
+                        ui.painter().rect_stroke(
+                            rect,
+                            0,
+                            ui.visuals().selection.stroke,
+                            egui::StrokeKind::Inside,
+                        );
+                    }
+                }
+                Model::Failed => {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space(32.0);
+                        ui.heading("Could not load model");
+                        if let Some(message) = self.error.borrow().as_deref() {
+                            ui.label(message);
+                        }
+                        if ui.button("Close").clicked() {
+                            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                    });
+                }
+            });
+    }
+}
+
+fn keyboard_controls(input: &egui::InputState, camera: &mut Camera) {
+    use egui::Key;
+    let direction = |positive, negative| {
+        f32::from(u8::from(input.key_pressed(positive)))
+            - f32::from(u8::from(input.key_pressed(negative)))
+    };
+    camera.orbit(
+        0.12 * egui::vec2(
+            direction(Key::ArrowRight, Key::ArrowLeft),
+            direction(Key::ArrowDown, Key::ArrowUp),
+        ),
+    );
+    let zoom_in = input.key_pressed(Key::Plus) || input.key_pressed(Key::Equals);
+    let zoom_out = input.key_pressed(Key::Minus);
+    camera.zoom(1.15_f32.powi(i32::from(zoom_in) - i32::from(zoom_out)));
+}
