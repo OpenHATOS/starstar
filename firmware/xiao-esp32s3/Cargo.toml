@@ -1,0 +1,24 @@
+[package]
+name = "starstar-sensor-xiao-esp32s3"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "XIAO ESP32-S3 firmware scaffold for the Starstar printer sensor"
+license = "AGPL-3.0-only"
+repository = "https://github.com/hatchertechnology/starstar"
+readme = "README.md"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+esp-hal = { version = "~1.2.3", features = ["esp32s3"] }
+esp-bootloader-esp-idf = { version = "0.6", features = ["esp32s3"] }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

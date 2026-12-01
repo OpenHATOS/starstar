@@ -2,6 +2,8 @@
 
 Hardware and software reference for the **Seeed Studio Grove Vision AI Module V2** paired with a **Seeed Studio XIAO ESP32-C6** and a CSI camera module, intended for onboard 3D printer failure detection (spaghetti, blob of death, nozzle clogs, bed crashes, etc.) integrated with `starstar`.
 
+For the ESP32-S3 build, see the [hardware research](research/2026-11-30-printer-sensor-hardware.md) and the [printer sensor plan](superpowers/plans/2026-11-30-printer-sensor.md).
+
 ---
 
 ## 1. System Architecture
@@ -9,7 +11,7 @@ Hardware and software reference for the **Seeed Studio Grove Vision AI Module V2
 | Component | Role |
 | :--- | :--- |
 | **Grove Vision AI V2** | Edge AI compute node (Himax WiseEye2 HX6538 + Arm Ethos-U55 NPU). Captures frames from the CSI camera and audio from the onboard PDM microphone, runs quantized vision/audio ML models locally, and reports structured results. |
-| **XIAO ESP32-C6** | Network & host controller (Wi-Fi 6 / BLE 5.3 / IEEE 802.15.4). Plugs directly into the Vision AI V2's 2×7 XIAO header, queries inference results over I2C or UART using the SSCMA AT protocol, and sends alerts/commands over Wi-Fi to `starstar` or PrusaLink. |
+| **XIAO ESP32-C6** | Network & host controller (Wi-Fi 6 / BLE 5.3 / IEEE 802.15.4). Plugs directly into the Vision AI V2's 2×7 XIAO header, queries inference results over I2C or UART using the SSCMA AT protocol, and sends monitoring observations to `starstar` over Wi-Fi. |
 | **CSI Camera Module** | Standard 15-pin Raspberry Pi–style CSI camera (must use a supported sensor such as **OV5647**; see [Camera Compatibility](#31-camera-compatibility--cable-orientation)). |
 
 ---
@@ -74,13 +76,13 @@ When the XIAO ESP32-C6 is seated in the Vision AI V2's XIAO header, the pins map
 | `D3` | `GPIO21` | `RST` / GPIO | Reset / GPIO |
 | **`D4` (SDA)** | **`GPIO22`** | **`PA3` (`I2C0_SDA`)** | **I2C Data** (default slave addr **`0x62`**) |
 | **`D5` (SCL)** | **`GPIO23`** | **`PA2` (`I2C0_SCL`)** | **I2C Clock** (100–400 kHz) |
-| **`D6` (TX)** | **`GPIO16`** | **`PB7` (`UART1_TX`)** | **UART TX** (SSCMA AT protocol, up to `921600` bps) |
-| **`D7` (RX)** | **`GPIO17`** | **`PB6` (`UART1_RX`)** | **UART RX** (SSCMA AT protocol, up to `921600` bps) |
+| **`D6` (TX)** | **`GPIO16`** | **`PB6` (`UART1_RX`)** | **Host UART TX** (SSCMA AT protocol, up to `921600` bps) |
+| **`D7` (RX)** | **`GPIO17`** | **`PB7` (`UART1_TX`)** | **Host UART RX** (SSCMA AT protocol, up to `921600` bps) |
 | `D8` (SCK) | `GPIO19` | `PB4` (`SSPIM_SCLK`) | SPI Clock |
 | `D9` (MISO) | `GPIO20` | `PB3` (`SSPIM_DI`) | SPI MISO |
 | `D10` (MOSI) | `GPIO18` | `PB2` (`SSPIM_D0`) | SPI MOSI |
 
-*(Note: The HX6538 also has an internal SPI CS on `PB5` (`SSPIM_CS`). The 4-pin Grove connector on the edge of the Vision AI V2 breaks out the same I2C bus: `3.3V`, `GND`, `SDA`, `SCL`.)*
+*(Note: The HX6538 also has an internal SPI CS on `PB5` (`SSPIM_CS`). The side Grove connector is level-shifted and has a separate `GROVE_5V_IN` net on the [board schematic](https://files.seeedstudio.com/wiki/grove-vision-ai-v2/Grove_Vision_AI_Module_V2_Circuit_Diagram.pdf). Verify the power and logic levels before wiring an external host.)*
 
 ---
 
@@ -177,7 +179,7 @@ Use the official SDK ([`HimaxWiseEyePlus/Seeed_Grove_Vision_AI_Module_V2`](https
 
 - **Lighting:** OV5647 performs poorly in dim enclosures; pair with a fixed, diffused LED light aimed at the nozzle/bed to prevent exposure drift and false positives.
 - **Mounting:** Mount rigidly to the printer frame (not the moving Y-bed on a bed-slinger like the Prusa MK4/MINI) with a clear view of the nozzle-to-part interface.
-- **False-Positive Guard:** Require $N$ consecutive positive detections (e.g., 3–5 frames over 10–20 seconds) before the XIAO ESP32-C6 sends a pause command or alert to `starstar` / PrusaLink.
+- **False-Positive Guard:** Require $N$ consecutive positive detections (e.g., 3–5 frames over 10–20 seconds) before surfacing an alert for operator review. Measure false alerts on complete print sessions before fixing the persistence threshold.
 - **Thermal Envelope:** Keep electronics outside heated chamber hot zones if printing ASA/PC in an enclosure.
 
 ---
