@@ -39,6 +39,7 @@ Saving the file refreshes the preview and keeps the current angle and zoom.
 An **Incomplete STEP preview** notice identifies a preview with skipped faces.
 The preview works without a server or sign-in. Run `starstar-gui --help` for
 command syntax or `starstar-gui --skill` for the viewer’s agent instructions.
+On Linux, see the project's [desktop installation instructions](https://github.com/hatchertechnology/starstar#desktop-model-preview) to register its icon.
 
 ## Sign in
 

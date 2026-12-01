@@ -100,6 +100,16 @@ and embedded surface colors when present. If a STEP face still cannot be drawn
 after a tolerance-based repair attempt, the viewer shows the remaining geometry
 with an **Incomplete STEP preview** notice.
 
+On Linux, install the desktop entry and SVG icon once so the window manager
+can show the Starstar icon for running previews.
+
+```sh
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+app_id=io.github.hatchertechnology.starstar
+install -Dm644 crates/gui/src/assets/starstar.svg "$data_dir/icons/hicolor/scalable/apps/$app_id.svg"
+install -Dm644 crates/gui/src/assets/"$app_id.desktop" "$data_dir/applications/$app_id.desktop"
+```
+
 ## MCP
 
 ```sh

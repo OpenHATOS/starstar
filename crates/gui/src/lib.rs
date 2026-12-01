@@ -19,6 +19,8 @@ use crate::{
     watch::ModelWatcher,
 };
 
+const APP_ID: &str = "io.github.hatchertechnology.starstar";
+
 /// A file or desktop error encountered while opening a model preview.
 #[derive(Debug, Error)]
 pub enum PreviewError {
@@ -49,10 +51,14 @@ pub fn preview(path: &Path) -> Result<(), PreviewError> {
         .file_name()
         .unwrap_or(path.as_os_str())
         .to_string_lossy();
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("assets/starstar.png"))
+        .map_err(|err| eframe::Error::AppCreation(Box::new(err)))?;
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Wgpu,
         depth_buffer: DEPTH_BITS,
         viewport: egui::ViewportBuilder::default()
+            .with_app_id(APP_ID)
+            .with_icon(icon)
             .with_inner_size([960., 680.])
             .with_min_inner_size([420., 300.]),
         ..Default::default()

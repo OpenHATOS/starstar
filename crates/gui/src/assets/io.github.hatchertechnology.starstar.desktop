@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Starstar Preview
+Comment=Inspect STL and STEP models
+Exec=starstar-gui %f
+Icon=io.github.hatchertechnology.starstar
+StartupWMClass=io.github.hatchertechnology.starstar
+NoDisplay=true
+Terminal=false
