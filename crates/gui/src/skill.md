@@ -15,7 +15,7 @@ starstar-gui "/path/to/part.step"
 - Drag in the preview to orbit. Scroll or pinch to zoom. With the preview focused, arrow keys orbit and **+** or **−** zoom.
 - Select **Reset view** to fit and recenter the model.
 - Saving the file refreshes the mesh while preserving the current rotation and zoom. If a reload fails, the previous mesh stays visible while the viewer waits for the next change.
-- Supported files are ASCII or binary STL and supported STEP part surfaces (`.step` or `.stp`). Use an STL export for STEP assemblies or tessellated-only STEP files.
+- Open ASCII or binary STL and STEP parts or assemblies (`.step` or `.stp`), including KiCad PCB exports. The preview uses STEP component placements and embedded surface colors when present.
 
 ## Exit codes
 

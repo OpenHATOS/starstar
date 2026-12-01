@@ -94,9 +94,9 @@ arrow keys to orbit and **+** or **−** to zoom. **Reset view** fits and recent
 the model. Saving the file refreshes the preview and keeps the current angle
 and zoom. If a reload fails, the last good preview stays visible. The viewer
 runs locally without a starstar server or sign-in.
-It supports binary and ASCII STL and STEP parts with supported boundary
-representation surfaces (`.step` or `.stp`). Export STEP assemblies or
-tessellated-only STEP models as STL for preview.
+It supports binary and ASCII STL and STEP parts and assemblies (`.step` or
+`.stp`), including KiCad PCB exports. STEP previews use component placements
+and embedded surface colors when present.
 
 ## MCP
 

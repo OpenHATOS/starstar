@@ -479,8 +479,8 @@ Pass a model path to open the preview. Run starstar-gui --skill for agent instru
 ```
 
 Pass a model path to open the preview. Use `--skill`, `--help`, or `--version`
-by itself for information. The preview accepts binary or ASCII STL and
-supported STEP part surfaces.
+by itself for information. The preview accepts binary or ASCII STL and STEP
+parts or assemblies, including KiCad PCB exports.
 Changes to the file refresh the mesh and preserve the current angle and zoom.
 A failed reload leaves the previous mesh visible and shows a status message.
 
