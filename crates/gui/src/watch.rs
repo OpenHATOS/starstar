@@ -8,11 +8,11 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-use crate::mesh::{self, Format, ModelError, Vertex};
+use crate::mesh::{self, Format, Mesh, ModelError};
 
 const POLL_INTERVAL: Duration = Duration::from_millis(200);
 
-pub(crate) type LoadResult = Result<Vec<Vertex>, ModelError>;
+pub(crate) type LoadResult = Result<Mesh, ModelError>;
 
 pub(crate) struct ModelWatcher {
     pub(crate) updates: Receiver<LoadResult>,
@@ -124,11 +124,11 @@ mod tests {
         fs::write(&path, TRIANGLE)?;
         let watcher = ModelWatcher::start(path.clone(), Format::Stl, || {})?;
         let update = || watcher.updates.recv_timeout(Duration::from_secs(5));
-        let original = update()??;
+        let original = update()??.vertices;
         assert_eq!(original.len(), 3);
 
         fs::write(&path, TRIANGLE.replace("vertex 0 1 0", "vertex 0 2 0"))?;
-        let edited = update()??;
+        let edited = update()??.vertices;
         assert!(
             !glam::Vec3::from(original[2].position)
                 .abs_diff_eq(glam::Vec3::from(edited[2].position), 1e-5)
@@ -145,7 +145,7 @@ mod tests {
         );
         fs::write(&replacement, TRIANGLE)?;
         fs::rename(&replacement, &path)?;
-        assert_eq!(update()??.len(), 3);
+        assert_eq!(update()??.vertices.len(), 3);
         Ok(())
     }
 }

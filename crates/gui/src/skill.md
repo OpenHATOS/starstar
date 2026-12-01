@@ -16,6 +16,7 @@ starstar-gui "/path/to/part.step"
 - Select **Reset view** to fit and recenter the model.
 - Saving the file refreshes the mesh while preserving the current rotation and zoom. If a reload fails, the previous mesh stays visible while the viewer waits for the next change.
 - Open ASCII or binary STL and STEP parts or assemblies (`.step` or `.stp`), including KiCad PCB exports. The preview uses STEP component placements and embedded surface colors when present.
+- **Incomplete STEP preview** means one or more faces could not be drawn. Hover over the notice for details.
 
 ## Exit codes
 

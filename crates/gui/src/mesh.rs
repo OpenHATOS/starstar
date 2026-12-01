@@ -5,7 +5,10 @@ use std::{
 };
 
 use glam::DVec3;
-use oxideav_step::{GeometryLimits, Occurrence, Part, ReadOptions, Transform, read_step_with};
+use oxideav_ifc::parse_step_with_limits;
+use oxideav_step::{GeometryLimits, Occurrence, Part, ReadOptions, Transform, model_from_file};
+
+use crate::step_repair::{collapse_slivers, skipped_face};
 use thiserror::Error;
 
 const DEFAULT_COLOR: [f32; 3] = [0.38, 0.74, 0.85];
@@ -53,8 +56,14 @@ struct Triangle {
     color: [f32; 3],
 }
 
-pub(crate) fn load(file: File, format: Format) -> Result<Vec<Vertex>, ModelError> {
+pub(crate) struct Mesh {
+    pub(crate) vertices: Vec<Vertex>,
+    pub(crate) skipped_faces: Vec<String>,
+}
+
+pub(crate) fn load(file: File, format: Format) -> Result<Mesh, ModelError> {
     let mut reader = BufReader::new(file);
+    let mut skipped_faces = Vec::new();
     let triangles = match format {
         Format::Stl => stl_io::create_stl_reader(&mut reader)?
             .map(|triangle| {
@@ -67,13 +76,16 @@ pub(crate) fn load(file: File, format: Format) -> Result<Vec<Vertex>, ModelError
         Format::Step => {
             let mut source = Vec::new();
             reader.read_to_end(&mut source)?;
-            step_triangles(&source)?
+            step_triangles(&source, &mut skipped_faces)?
         }
     };
-    normalize(triangles)
+    Ok(Mesh {
+        vertices: normalize(triangles)?,
+        skipped_faces,
+    })
 }
 
-fn step_triangles(source: &[u8]) -> Result<Vec<Triangle>, ModelError> {
+fn step_triangles(source: &[u8], warnings: &mut Vec<String>) -> Result<Vec<Triangle>, ModelError> {
     let options = ReadOptions {
         geometry_limits: GeometryLimits {
             max_triangles: MAX_STEP_TRIANGLES,
@@ -81,10 +93,31 @@ fn step_triangles(source: &[u8]) -> Result<Vec<Triangle>, ModelError> {
         },
         ..ReadOptions::default()
     };
-    let model =
-        read_step_with(source, &options).map_err(|err| ModelError::Step(err.to_string()))?;
-    if let Some(warning) = model.warnings.first() {
-        return Err(ModelError::Step(warning.clone()));
+    let mut step = parse_step_with_limits(source, &options.parse_limits)
+        .map_err(|err| ModelError::Step(err.to_string()))?;
+    let mut model =
+        model_from_file(&step, &options).map_err(|err| ModelError::Step(err.to_string()))?;
+    let faces: Vec<_> = model
+        .warnings
+        .iter()
+        .filter_map(|warning| skipped_face(warning))
+        .collect();
+    if !faces.is_empty()
+        && collapse_slivers(&mut step, &faces)
+        && let Ok(repaired) = model_from_file(&step, &options)
+        && repaired.warnings.len() < faces.len()
+        && repaired
+            .warnings
+            .iter()
+            .all(|warning| skipped_face(warning).is_some_and(|face| faces.contains(&face)))
+    {
+        model = repaired;
+    }
+    for warning in model.warnings {
+        if skipped_face(&warning).is_none() {
+            return Err(ModelError::Step(warning));
+        }
+        warnings.push(warning);
     }
     let mut assembly = AssemblyMesh {
         parts: &model.parts,
@@ -250,7 +283,7 @@ DATA;
 #45=TRIANGULATED_SURFACE_SET('',#44,3,(),(),((1,2,3)));
 ENDSEC;
 END-ISO-10303-21;";
-        let triangles = step_triangles(step)?;
+        let triangles = step_triangles(step, &mut Vec::new())?;
         assert_eq!(triangles.len(), 2);
         let points = triangles.iter().flat_map(|triangle| triangle.positions);
         for expected in [
@@ -272,11 +305,44 @@ END-ISO-10303-21;";
     }
 
     #[test]
+    fn a_skipped_face_does_not_hide_good_geometry() -> Result<(), ModelError> {
+        let step = br"ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('Partial STEP fixture'),'2;1');
+FILE_NAME('partial.step','',(''),(''),'','','');
+FILE_SCHEMA(('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF'));
+ENDSEC;
+DATA;
+#1=SHAPE_REPRESENTATION('',(#2,#4),#10);
+#2=TRIANGULATED_SURFACE_SET('',#3,3,(),(),((1,2,3)));
+#3=COORDINATES_LIST('',3,((0.,0.,0.),(2.,0.,0.),(0.,1.,0.)));
+#4=SHELL_BASED_SURFACE_MODEL('',(#5));
+#5=OPEN_SHELL('',(#6));
+#6=ADVANCED_FACE('',(#7),#99,.T.);
+#7=FACE_OUTER_BOUND('',#8,.T.);
+#8=POLY_LOOP('',(#11,#12,#13));
+#10=(GEOMETRIC_REPRESENTATION_CONTEXT(3) REPRESENTATION_CONTEXT('',''));
+#11=CARTESIAN_POINT('',(0.,0.,0.));
+#12=CARTESIAN_POINT('',(1.,0.,0.));
+#13=CARTESIAN_POINT('',(0.,1.,0.));
+ENDSEC;
+END-ISO-10303-21;";
+        let mut warnings = Vec::new();
+        let triangles = step_triangles(step, &mut warnings)?;
+        assert_eq!(triangles.len(), 1);
+        assert_eq!(warnings.len(), 1);
+        assert_eq!(skipped_face(&warnings[0]), Some(6));
+        Ok(())
+    }
+
+    #[test]
     fn repository_cube_loads_in_both_formats() -> Result<(), ModelError> {
         for extension in ["stl", "step"] {
             let path = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join(format!("../../prints/cube-12mm/cube-12mm.{extension}"));
-            let vertices = load(File::open(&path)?, Format::from_path(&path)?)?;
+            let mesh = load(File::open(&path)?, Format::from_path(&path)?)?;
+            assert_eq!(mesh.skipped_faces, Vec::<String>::new());
+            let vertices = mesh.vertices;
             assert!(vertices.len() >= 36);
             let (min, max) = bounds(
                 vertices

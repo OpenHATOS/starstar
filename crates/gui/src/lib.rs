@@ -1,4 +1,5 @@
 mod mesh;
+mod step_repair;
 mod viewport;
 mod watch;
 
@@ -75,6 +76,7 @@ pub fn preview(path: &Path) -> Result<(), PreviewError> {
                 model: Model::Loading,
                 watcher: Some(watcher),
                 reload_error: None,
+                skipped_faces: Vec::new(),
                 camera: Camera::default(),
                 render_state,
                 error: app_error,
@@ -96,6 +98,7 @@ struct Preview {
     model: Model,
     watcher: Option<ModelWatcher>,
     reload_error: Option<String>,
+    skipped_faces: Vec<String>,
     camera: Camera,
     render_state: egui_wgpu::RenderState,
     error: Rc<RefCell<Option<String>>>,
@@ -114,13 +117,15 @@ impl eframe::App for Preview {
                 Err("The model watcher stopped.".into())
             }
         };
-        match result.and_then(|vertices| {
-            ModelGpu::new(&self.render_state, &vertices).map_err(str::to_owned)
+        match result.and_then(|mesh| {
+            let gpu = ModelGpu::new(&self.render_state, &mesh.vertices).map_err(str::to_owned)?;
+            Ok((gpu, mesh.skipped_faces))
         }) {
-            Ok(gpu) => {
+            Ok((gpu, skipped_faces)) => {
                 self.model = Model::Ready(Arc::new(gpu));
                 self.error.replace(None);
                 self.reload_error = None;
+                self.skipped_faces = skipped_faces;
             }
             Err(err) if matches!(self.model, Model::Ready(_)) => self.reload_error = Some(err),
             Err(err) => {
@@ -151,6 +156,14 @@ impl eframe::App for Preview {
                     if let Some(message) = &self.reload_error {
                         ui.colored_label(ui.visuals().warn_fg_color, "Reload failed")
                             .on_hover_text(message);
+                    }
+                    if !self.skipped_faces.is_empty() {
+                        ui.colored_label(ui.visuals().warn_fg_color, "Incomplete STEP preview")
+                            .on_hover_text(format!(
+                                "{} face(s) could not be drawn. First issue: {}",
+                                self.skipped_faces.len(),
+                                self.skipped_faces[0]
+                            ));
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         ui.add(

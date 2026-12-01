@@ -480,7 +480,9 @@ Pass a model path to open the preview. Run starstar-gui --skill for agent instru
 
 Pass a model path to open the preview. Use `--skill`, `--help`, or `--version`
 by itself for information. The preview accepts binary or ASCII STL and STEP
-parts or assemblies, including KiCad PCB exports.
+parts or assemblies, including KiCad PCB exports. When a face cannot be drawn,
+the viewer can display the remaining geometry with an **Incomplete STEP preview**
+notice.
 Changes to the file refresh the mesh and preserve the current angle and zoom.
 A failed reload leaves the previous mesh visible and shows a status message.
 

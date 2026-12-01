@@ -36,6 +36,7 @@ Run `starstar-gui <MODEL>` to open an STL, STEP part, or STEP assembly on the de
 with `cargo install --path crates/gui --locked` from a checkout. Drag in the preview
 to orbit and scroll or pinch to zoom. **Reset view** fits and recenters the model.
 Saving the file refreshes the preview and keeps the current angle and zoom.
+An **Incomplete STEP preview** notice identifies a preview with skipped faces.
 The preview works without a server or sign-in. Run `starstar-gui --help` for
 command syntax or `starstar-gui --skill` for the viewer’s agent instructions.
 

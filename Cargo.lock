@@ -4601,6 +4601,7 @@ dependencies = [
  "clap",
  "eframe",
  "glam",
+ "oxideav-ifc",
  "oxideav-step",
  "stl_io",
  "tempfile",

@@ -96,7 +96,9 @@ and zoom. If a reload fails, the last good preview stays visible. The viewer
 runs locally without a starstar server or sign-in.
 It supports binary and ASCII STL and STEP parts and assemblies (`.step` or
 `.stp`), including KiCad PCB exports. STEP previews use component placements
-and embedded surface colors when present.
+and embedded surface colors when present. If a STEP face still cannot be drawn
+after a tolerance-based repair attempt, the viewer shows the remaining geometry
+with an **Incomplete STEP preview** notice.
 
 ## MCP
 

@@ -5,7 +5,8 @@ Use `http://starstar/mcp` over streamable HTTP; on Thor’s public origin it is 
 The server uses `<public_url>/mcp`, with `STARSTAR_PUBLIC_URL` defaulting to `http://127.0.0.1:8080`. The CLI API URL separately defaults to `http://starstar`.
 
 Open local STL files and STEP parts or assemblies with `starstar-gui <MODEL>`.
-The viewer refreshes when the local file changes. Run `starstar-gui --skill`
+The viewer refreshes when the local file changes and shows an **Incomplete STEP
+preview** notice for skipped faces. Run `starstar-gui --skill`
 for the viewer’s agent instructions.
 
 ## Connect
