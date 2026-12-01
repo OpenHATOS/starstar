@@ -18,7 +18,7 @@ Index of reference material for the starstar 3D printer management system.
 
 ## Research
 
-- [Grove Vision AI V2, XIAO ESP32-S3, and Raspberry Pi](research/2026-11-30-printer-sensor-hardware.md) covers camera compatibility, wiring, serial throughput, and audio capture.
+- [Grove Vision AI V2, XIAO ESP32-S3, and Raspberry Pi camera](research/2026-11-30-printer-sensor-hardware.md) covers camera compatibility, wiring, serial throughput, and audio capture.
 
 - [Rust slicing crate based on PrusaSlicer](research/2026-11-27-prusaslicer-rust-crate.md): what to copy from PrusaSlicer (profiles, bgcode, thumbnails) and what to keep running as the PrusaSlicer CLI.
 - [3D model viewer for STL and STEP](research/2026-11-27-web-model-viewer.md): three.js for STL, occt-import-js for STEP, and server-side options.

@@ -1,38 +1,38 @@
 # Printer enclosure sensor plan
 
-Use a Grove Vision AI V2 and XIAO ESP32-S3 for a compact monitor. Use a
-Raspberry Pi or another Linux host to find out which camera and acoustic
-signals are useful before moving detection onto either board. The first
+Connect the Raspberry Pi camera to the Grove Vision AI V2 and use the
+XIAO ESP32-S3 as the monitor's Wi-Fi host. Use a development computer to
+record camera and acoustic signals before moving detection onto either board. The first
 Starstar release should show a recent printer image and surface alerts for
 review. See the [hardware research](../../research/2026-11-30-printer-sensor-hardware.md)
 and [firmware scaffold](../../../firmware/xiao-esp32s3/README.md).
 
 ## 1. Bench bring-up
 
-1. Record the camera sensor, Pi or carrier model, XIAO variant, Grove board
+1. Record the camera sensor and ribbon, XIAO variant, Grove board
    revision and firmware versions. Confirm that a known supported camera
    produces a color image in SenseCraft. Save the exact firmware and model
    identifiers so results can be repeated.
-2. Pull images over Grove USB serial on the Pi. Measure resolution,
+2. Pull images over Grove USB serial on the development computer. Measure resolution,
    median and 95th-percentile JPEG size, frame rate, capture-to-recorder
    latency, and timeouts over a representative print. Repeat the test over
    header UART with the XIAO once the bridge exists. Track inference
    cadence with and without images enabled.
-3. Capture a continuous mono WAV track on the Pi with a separate microphone.
-   Start at 48 kHz PCM16 if supported. Test clipping, dropouts and timestamp
-   drift with the enclosure closed. Use the same recordings to compare
-   lower sample rates before selecting an embedded audio format. If the Pi
-   has its own camera path, use it to get higher-rate labels when the Grove
-   preview misses short events.
+3. Capture a continuous mono WAV track on the same computer with a separate
+   microphone. Start at 48 kHz PCM16 if supported. Test clipping, dropouts
+   and timestamp drift with the enclosure closed. Use the same recordings
+   to compare lower sample rates before selecting an embedded audio format.
+   If the Grove preview misses short events, use an available phone or
+   webcam to record higher-rate reference footage for labeling.
 4. Compare the Grove microphone SDK recording and, if present, the Sense
-   microphone against the Pi recording at the intended mount. Compare
+   microphone against the bench recording at the intended mount. Compare
    both normal and unusual sounds. Choose the capture path after checking
    usable bandwidth, signal quality and concurrent camera support.
 
 Bench exit criteria are a decodable timestamped JPEG sequence, a synchronized
 audio track for one full print, and repeatable measured image and audio
-transport limits. Keep the Pi recorder if the XIAO link misses brief cues
-or the embedded audio path still needs work.
+transport limits. Continue collecting on the bench computer if the XIAO link misses brief
+cues or the embedded audio path still needs work.
 
 ## 2. Collect matched evidence
 
@@ -97,7 +97,7 @@ measure transfer to the user's printer, enclosure and microphone.
 
 ## 4. Bring images and alerts into Starstar
 
-1. Start with a bounded latest-JPEG buffer on the sensor or Pi. As an
+1. Start with a bounded latest-JPEG buffer on the XIAO. As an
    initial monitoring target, try one fresh image per second, with explicit
    capture age and stale/offline state. Measure the end-to-end rate before
    choosing between refreshing individual JPEGs and offering a continuous

@@ -2,8 +2,9 @@
 
 This standalone Rust crate targets the Seeed Studio XIAO ESP32-S3. The entry
 point initializes the ESP32-S3 HAL and idles. The Grove Vision AI V2 uses
-Seeed's SSCMA firmware for camera bring-up. A Raspberry Pi running Linux is
-the planned bench recorder.
+Seeed's SSCMA firmware for camera bring-up, with the Raspberry Pi camera
+connected to the Grove's CSI port. A development computer records images
+and audio during bench tests.
 
 ## Build
 
