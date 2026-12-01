@@ -465,13 +465,22 @@ Exit codes: 0 success; 1 API, I/O, cancellation, or other failure (including HTT
 ## Desktop preview
 
 ```text
-Usage: starstar-gui <MODEL>
+Usage: starstar-gui [OPTIONS] [MODEL]
 
 Arguments:
-  <MODEL>  Path to the model (.stl, .step, or .stp)
+  [MODEL]  Path to the model (.stl, .step, or .stp)
+
+Options:
+      --skill    Print the Markdown skill with usage instructions for agents
+  -h, --help     Print help
+  -V, --version  Print version
+
+Pass a model path to open the preview. Run starstar-gui --skill for agent instructions.
 ```
 
-The preview accepts binary or ASCII STL and supported STEP part surfaces.
+Pass a model path to open the preview. Use `--skill`, `--help`, or `--version`
+by itself for information. The preview accepts binary or ASCII STL and
+supported STEP part surfaces.
 Changes to the file refresh the mesh and preserve the current angle and zoom.
 A failed reload leaves the previous mesh visible and shows a status message.
 

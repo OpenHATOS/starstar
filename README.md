@@ -86,6 +86,7 @@ starstar files upload mk4 usb/ prints/cube-12mm/cube-12mm.MK4.bgcode
 cargo run --locked -p starstar-gui -- prints/cube-12mm/cube-12mm.step
 cargo install --path crates/gui --locked
 starstar-gui path/to/model.stl
+starstar-gui --skill  # prints the usage skill for agents
 ```
 
 Drag to orbit and scroll or pinch to zoom. With the preview focused, use the

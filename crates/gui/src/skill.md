@@ -1,0 +1,26 @@
+---
+name: starstar-gui
+description: Open a local STL or STEP model in the Starstar desktop preview for someone to inspect.
+---
+
+# Starstar desktop preview
+
+Use `starstar-gui <MODEL>` with the local path to the file. Quote paths that contain spaces. The viewer needs a graphical desktop and runs locally without a server or sign-in. It stays running until the window closes. When opening a preview for someone to use, leave the window open.
+
+```sh
+starstar-gui "/path/to/model.stl"
+starstar-gui "/path/to/part.step"
+```
+
+- Drag in the preview to orbit. Scroll or pinch to zoom. With the preview focused, arrow keys orbit and **+** or **−** zoom.
+- Select **Reset view** to fit and recenter the model.
+- Saving the file refreshes the mesh while preserving the current rotation and zoom. If a reload fails, the previous mesh stays visible while the viewer waits for the next change.
+- Supported files are ASCII or binary STL and supported STEP part surfaces (`.step` or `.stp`). Use an STL export for STEP assemblies or tessellated-only STEP files.
+
+## Exit codes
+
+- **0** means the preview closed successfully or an information flag printed its output.
+- **1** means the window could not open or no mesh could be loaded.
+- **2** means the arguments are invalid.
+
+Run `starstar-gui --help` for the command syntax or `starstar-gui --skill` to print this guide. Both flags work without a graphical desktop.
