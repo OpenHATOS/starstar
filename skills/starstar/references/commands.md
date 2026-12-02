@@ -478,6 +478,8 @@ Options:
 Pass a model path to open the preview. Run starstar-gui --skill for agent instructions.
 ```
 
+The **Objects** inspector controls visibility, color, opacity and wireframe per shape. In the Python panel, open a trusted generator, edit its code, then select **Save and rebuild**. CadQuery translations and Z rotations insert Python at a `# starstar-edit` marker before assembly or export. The generator chooses the STL and STEP destinations.
+
 Pass a model path to open the preview. Use `--skill`, `--help`, or `--version`
 by itself for information. The preview accepts binary or ASCII STL and STEP
 parts or assemblies, including KiCad PCB exports. When a face cannot be drawn,

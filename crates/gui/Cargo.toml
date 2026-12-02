@@ -18,7 +18,6 @@ oxideav-step = { version = "0.0.1", default-features = false }
 stl_io = "0.11"
 thiserror.workspace = true
 
-[dev-dependencies]
 tempfile.workspace = true
 
 [lints.rust]

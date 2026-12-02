@@ -18,6 +18,12 @@ starstar-gui "/path/to/part.step"
 - Open ASCII or binary STL and STEP parts or assemblies (`.step` or `.stp`), including KiCad PCB exports. The preview uses STEP component placements and embedded surface colors when present.
 - **Incomplete STEP preview** means one or more faces could not be drawn. Hover over the notice for details.
 
+## Editing models
+
+Select a shape in **Objects** to change color, opacity or triangle wireframe. The checkbox beside its name controls visibility. These settings apply to the open view.
+
+Enter the trusted Python generator path and select **Open / reload source**. For a CadQuery transform, place `# starstar-edit` on a line after the part is defined and before it is added to an assembly or exported. Expand **Transform**, enter the part’s Python variable, set its translation or Z rotation, and select **Insert transform in Python**. Review the code and select **Save and rebuild**. The GUI runs `uv run --script` in the script directory, falling back to `python3` if uv is unavailable. The script controls the STEP and STL output paths. Open the generated model to see subsequent rebuilds refresh automatically.
+
 ## Exit codes
 
 - **0** means the preview closed successfully or an information flag printed its output.

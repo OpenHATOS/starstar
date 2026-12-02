@@ -72,6 +72,14 @@ pub(crate) struct ModelGpu {
 }
 
 impl ModelGpu {
+    pub(crate) fn update(&self, queue: &wgpu::Queue, start: usize, vertices: &[Vertex]) {
+        queue.write_buffer(
+            &self.vertices,
+            (start * size_of::<Vertex>()) as u64,
+            bytemuck::cast_slice(vertices),
+        );
+    }
+
     pub(crate) fn new(
         render_state: &egui_wgpu::RenderState,
         mesh: &[Vertex],
@@ -87,7 +95,7 @@ impl ModelGpu {
         let vertices = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Model vertices"),
             contents: data,
-            usage: wgpu::BufferUsages::VERTEX,
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
         });
         let uniform = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("Camera transform"),
@@ -109,7 +117,7 @@ impl ModelGpu {
                 buffers: &[Some(wgpu::VertexBufferLayout {
                     array_stride: size_of::<Vertex>() as u64,
                     step_mode: wgpu::VertexStepMode::Vertex,
-                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 2 => Float32x3],
+                    attributes: &wgpu::vertex_attr_array![0 => Float32x3, 3 => Float32x2, 1 => Float32x3, 2 => Float32x3],
                 })],
             },
             primitive: wgpu::PrimitiveState::default(),

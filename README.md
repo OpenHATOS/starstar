@@ -100,6 +100,21 @@ and embedded surface colors when present. If a STEP face still cannot be drawn
 after a tolerance-based repair attempt, the viewer shows the remaining geometry
 with an **Incomplete STEP preview** notice.
 
+### Edit a two-part model
+
+From the repository root, generate the example and open it in the editor.
+
+```sh
+uv run crates/gui/examples/bracket.py
+cargo run --locked -p starstar-gui -- crates/gui/examples/bracket.step
+```
+
+In **Objects**, hide the base or select the post and change its color, opacity, or wireframe display. Appearance changes apply to the current view.
+
+To move the post, open the suggested Python source and expand **Transform** for the post. Use the variable `post`, enter a translation in millimeters, and click **Insert transform in Python**. Review the generated statement and click **Save and rebuild**. The example exports both STEP and STL and the editor refreshes the open model. You can also edit dimensions and other Python code directly.
+
+For your own generator, enter its path in **Python source path**. To use the transform controls, place `# starstar-edit` after the CadQuery variable is defined and before using it in an assembly or export. Select the variable that constructs the desired object. Changes to a shared variable affect every occurrence built from it. **Save and rebuild** runs the selected script with your user permissions.
+
 On Linux, install the desktop entry and SVG icon once so the window manager
 can show the Starstar icon for running previews.
 

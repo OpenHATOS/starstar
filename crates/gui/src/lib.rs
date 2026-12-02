@@ -1,4 +1,5 @@
 mod mesh;
+mod source;
 mod step_repair;
 mod viewport;
 mod watch;
@@ -76,10 +77,15 @@ pub fn preview(path: &Path) -> Result<(), PreviewError> {
                 .ok_or("Graphics device unavailable.")?;
             cc.egui_ctx.set_visuals(egui::Visuals::dark());
             let ctx = cc.egui_ctx.clone();
+            let source = source::Source::new(&model_path);
             let watcher = ModelWatcher::start(model_path, format, move || ctx.request_repaint())?;
             Ok(Box::new(Preview {
                 filename: filename.into_owned(),
                 model: Model::Loading,
+                source,
+                objects: Vec::new(),
+                vertices: Vec::new(),
+                selected: 0,
                 watcher: Some(watcher),
                 reload_error: None,
                 skipped_faces: Vec::new(),
@@ -99,7 +105,36 @@ enum Model {
     Failed,
 }
 
+struct Object {
+    name: String,
+    range: std::ops::Range<usize>,
+    visible: bool,
+    opacity: f32,
+    wire: bool,
+    color: Option<[f32; 3]>,
+}
+
+impl Object {
+    fn upload(&self, vertices: &[mesh::Vertex], gpu: &ModelGpu, queue: &egui_wgpu::wgpu::Queue) {
+        let mut data = vertices[self.range.clone()].to_vec();
+        for v in &mut data {
+            v.style = [
+                if self.visible { self.opacity } else { 0. },
+                f32::from(self.wire),
+            ];
+            if let Some(color) = self.color {
+                v.color = color;
+            }
+        }
+        gpu.update(queue, self.range.start, &data);
+    }
+}
+
 struct Preview {
+    source: source::Source,
+    objects: Vec<Object>,
+    selected: usize,
+    vertices: Vec<mesh::Vertex>,
     filename: String,
     model: Model,
     watcher: Option<ModelWatcher>,
@@ -108,6 +143,64 @@ struct Preview {
     camera: Camera,
     render_state: egui_wgpu::RenderState,
     error: Rc<RefCell<Option<String>>>,
+}
+
+impl Preview {
+    fn inspector(&mut self, ui: &mut egui::Ui) {
+        egui::Panel::left("inspector")
+            .default_size(280.)
+            .resizable(true)
+            .show(ui, |ui| {
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    ui.heading("Objects");
+                    if let Model::Ready(gpu) = &self.model {
+                        for (index, obj) in self.objects.iter_mut().enumerate() {
+                            let mut changed = false;
+                            ui.horizontal(|ui| {
+                                changed |= ui
+                                    .checkbox(&mut obj.visible, "")
+                                    .on_hover_text("Visible")
+                                    .changed();
+                                if ui
+                                    .selectable_label(self.selected == index, &obj.name)
+                                    .clicked()
+                                {
+                                    self.selected = index;
+                                }
+                            });
+                            if self.selected == index {
+                                changed |= ui.checkbox(&mut obj.wire, "Wireframe").changed();
+                                changed |= ui
+                                    .add(
+                                        egui::Slider::new(&mut obj.opacity, 0.0..=1.0)
+                                            .text("Opacity"),
+                                    )
+                                    .changed();
+                                ui.horizontal(|ui| {
+                                    let mut color =
+                                        obj.color.unwrap_or(self.vertices[obj.range.start].color);
+                                    if ui.color_edit_button_rgb(&mut color).changed() {
+                                        obj.color = Some(color);
+                                        changed = true;
+                                    }
+                                    if ui.button("Original color").clicked() {
+                                        obj.color = None;
+                                        changed = true;
+                                    }
+                                });
+                            }
+                            if changed {
+                                obj.upload(&self.vertices, gpu, &self.render_state.queue);
+                            }
+                        }
+                    }
+                    ui.separator();
+                    ui.heading("Python");
+                    self.source
+                        .ui(ui, self.objects.get(self.selected).map(|o| o.name.as_str()));
+                });
+            });
+    }
 }
 
 impl eframe::App for Preview {
@@ -125,6 +218,38 @@ impl eframe::App for Preview {
         };
         match result.and_then(|mesh| {
             let gpu = ModelGpu::new(&self.render_state, &mesh.vertices).map_err(str::to_owned)?;
+            let mut previous: std::collections::HashMap<_, _> = self
+                .objects
+                .drain(..)
+                .map(|obj| (obj.name.clone(), obj))
+                .collect();
+            self.objects = mesh
+                .objects
+                .into_iter()
+                .map(|(name, range)| {
+                    if let Some(mut object) = previous.remove(&name) {
+                        object.range = range;
+                        if !object.visible
+                            || object.wire
+                            || object.opacity < 1.
+                            || object.color.is_some()
+                        {
+                            object.upload(&mesh.vertices, &gpu, &self.render_state.queue);
+                        }
+                        return object;
+                    }
+                    Object {
+                        name,
+                        range,
+                        visible: true,
+                        opacity: 1.,
+                        wire: false,
+                        color: None,
+                    }
+                })
+                .collect();
+            self.vertices = mesh.vertices;
+            self.selected = self.selected.min(self.objects.len().saturating_sub(1));
             Ok((gpu, mesh.skipped_faces))
         }) {
             Ok((gpu, skipped_faces)) => {
@@ -187,6 +312,7 @@ impl eframe::App for Preview {
                     ui.label("Drag to orbit  ·  Scroll or pinch to zoom  ·  Arrow keys and + / − with preview focused");
                 });
         }
+        self.inspector(ui);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(egui::Color32::from_rgb(20, 25, 32)))
             .show(ui, |ui| match &self.model {

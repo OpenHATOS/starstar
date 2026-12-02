@@ -47,45 +47,71 @@ pub(crate) enum ModelError {
 #[repr(C)]
 pub(crate) struct Vertex {
     pub(crate) position: [f32; 3],
+    pub(crate) style: [f32; 2],
     pub(crate) normal: [f32; 3],
     pub(crate) color: [f32; 3],
 }
 
 struct Triangle {
+    object: usize,
     positions: [DVec3; 3],
     color: [f32; 3],
 }
 
 pub(crate) struct Mesh {
     pub(crate) vertices: Vec<Vertex>,
+    pub(crate) objects: Vec<(String, std::ops::Range<usize>)>,
     pub(crate) skipped_faces: Vec<String>,
 }
 
 pub(crate) fn load(file: File, format: Format) -> Result<Mesh, ModelError> {
     let mut reader = BufReader::new(file);
     let mut skipped_faces = Vec::new();
+    let mut names = Vec::new();
     let triangles = match format {
-        Format::Stl => stl_io::create_stl_reader(&mut reader)?
-            .map(|triangle| {
-                triangle.map(|t| Triangle {
-                    positions: t.vertices.map(|p| DVec3::from(p.0.map(f64::from))),
-                    color: DEFAULT_COLOR,
+        Format::Stl => {
+            names.push("STL mesh".into());
+            stl_io::create_stl_reader(&mut reader)?
+                .map(|triangle| {
+                    triangle.map(|t| Triangle {
+                        object: 0,
+                        positions: t.vertices.map(|p| DVec3::from(p.0.map(f64::from))),
+                        color: DEFAULT_COLOR,
+                    })
                 })
-            })
-            .collect::<Result<_, _>>()?,
+                .collect::<Result<_, _>>()?
+        }
         Format::Step => {
             let mut source = Vec::new();
             reader.read_to_end(&mut source)?;
-            step_triangles(&source, &mut skipped_faces)?
+            step_triangles(&source, &mut skipped_faces, &mut names)?
         }
     };
+    let mut counts = vec![0; names.len()];
+    let vertices = normalize(triangles, &mut counts)?;
+    let mut start = 0;
+    let objects = names
+        .into_iter()
+        .zip(counts)
+        .filter(|(_, count)| *count > 0)
+        .map(|(name, count)| {
+            let range = start..start + count;
+            start += count;
+            (name, range)
+        })
+        .collect();
     Ok(Mesh {
-        vertices: normalize(triangles)?,
+        vertices,
+        objects,
         skipped_faces,
     })
 }
 
-fn step_triangles(source: &[u8], warnings: &mut Vec<String>) -> Result<Vec<Triangle>, ModelError> {
+fn step_triangles(
+    source: &[u8],
+    warnings: &mut Vec<String>,
+    names: &mut Vec<String>,
+) -> Result<Vec<Triangle>, ModelError> {
     let options = ReadOptions {
         geometry_limits: GeometryLimits {
             max_triangles: MAX_STEP_TRIANGLES,
@@ -120,6 +146,7 @@ fn step_triangles(source: &[u8], warnings: &mut Vec<String>) -> Result<Vec<Trian
         warnings.push(warning);
     }
     let mut assembly = AssemblyMesh {
+        names,
         parts: &model.parts,
         triangles: Vec::new(),
         path: Vec::new(),
@@ -132,6 +159,7 @@ fn step_triangles(source: &[u8], warnings: &mut Vec<String>) -> Result<Vec<Trian
 }
 
 struct AssemblyMesh<'a> {
+    names: &'a mut Vec<String>,
     parts: &'a [Part],
     triangles: Vec<Triangle>,
     path: Vec<usize>,
@@ -155,6 +183,15 @@ impl AssemblyMesh<'_> {
         ))?;
         let placement = parent.compose(&occurrence.transform);
         for shape in &part.shapes {
+            let object = self.names.len();
+            let name = shape
+                .name
+                .as_ref()
+                .or(part.name.as_ref())
+                .or(occurrence.name.as_ref())
+                .map_or("Shape", String::as_str);
+            self.names
+                .push(format!("{name} · #{} ({})", shape.item, self.occurrences));
             if shape.mesh.triangles.len() > MAX_STEP_TRIANGLES - self.triangles.len() {
                 return Err(ModelError::Geometry(
                     "The STEP assembly has too many triangles to preview.",
@@ -175,6 +212,7 @@ impl AssemblyMesh<'_> {
                     .or(shape.colour)
                     .map_or(DEFAULT_COLOR, |[r, g, b, _]| [r, g, b]);
                 self.triangles.push(Triangle {
+                    object,
                     positions: [a, b, c].map(|&point| DVec3::from(placement.apply(point))),
                     color,
                 });
@@ -208,7 +246,7 @@ fn bounds(points: impl IntoIterator<Item = DVec3>) -> Result<(DVec3, DVec3), Mod
     Ok((min, max))
 }
 
-fn normalize(triangles: Vec<Triangle>) -> Result<Vec<Vertex>, ModelError> {
+fn normalize(triangles: Vec<Triangle>, counts: &mut [usize]) -> Result<Vec<Vertex>, ModelError> {
     let (min, max) = bounds(triangles.iter().flat_map(|triangle| triangle.positions))?;
     let center = min.midpoint(max);
     let half_extent = max - center;
@@ -226,7 +264,9 @@ fn normalize(triangles: Vec<Triangle>) -> Result<Vec<Vertex>, ModelError> {
         let Some(normal) = (b - a).cross(c - a).try_normalize() else {
             continue;
         };
+        counts[triangle.object] += 3;
         vertices.extend(positions.map(|position| Vertex {
+            style: [1., 0.],
             position: position.to_array(),
             normal: normal.to_array(),
             color: triangle.color,
@@ -283,8 +323,9 @@ DATA;
 #45=TRIANGULATED_SURFACE_SET('',#44,3,(),(),((1,2,3)));
 ENDSEC;
 END-ISO-10303-21;";
-        let triangles = step_triangles(step, &mut Vec::new())?;
+        let triangles = step_triangles(step, &mut Vec::new(), &mut Vec::new())?;
         assert_eq!(triangles.len(), 2);
+        assert_ne!(triangles[0].object, triangles[1].object);
         let points = triangles.iter().flat_map(|triangle| triangle.positions);
         for expected in [
             [2.0, 0.0, 0.0],
@@ -328,7 +369,7 @@ DATA;
 ENDSEC;
 END-ISO-10303-21;";
         let mut warnings = Vec::new();
-        let triangles = step_triangles(step, &mut warnings)?;
+        let triangles = step_triangles(step, &mut warnings, &mut Vec::new())?;
         assert_eq!(triangles.len(), 1);
         assert_eq!(warnings.len(), 1);
         assert_eq!(skipped_face(&warnings[0]), Some(6));
