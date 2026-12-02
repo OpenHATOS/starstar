@@ -15,6 +15,7 @@ pub(crate) struct Camera {
     yaw: f32,
     pitch: f32,
     zoom: f32,
+    pan_offset: glam::Vec2,
 }
 
 impl Default for Camera {
@@ -23,6 +24,7 @@ impl Default for Camera {
             yaw: -0.85,
             pitch: 0.5,
             zoom: 1.0,
+            pan_offset: glam::Vec2::ZERO,
         }
     }
 }
@@ -37,16 +39,27 @@ impl Camera {
         self.zoom = (self.zoom * factor).clamp(0.15, 15.0);
     }
 
+    fn half_height(&self, aspect: f32) -> f32 {
+        1.25 / (self.zoom * aspect.min(1.0))
+    }
+
+    pub(crate) fn pan(&mut self, delta: egui::Vec2, viewport: egui::Vec2) {
+        if viewport.x > 0.0 && viewport.y > 0.0 {
+            let units_per_point = 2.0 * self.half_height(viewport.x / viewport.y) / viewport.y;
+            self.pan_offset += glam::vec2(delta.x, -delta.y) * units_per_point;
+        }
+    }
+
     fn transform(&self, aspect: f32) -> [f32; 16] {
         let (sin_yaw, cos_yaw) = self.yaw.sin_cos();
         let (sin_pitch, cos_pitch) = self.pitch.sin_cos();
         let eye = 3.0 * Vec3::new(cos_yaw * cos_pitch, sin_yaw * cos_pitch, sin_pitch);
         let view = Mat4::look_at_rh(eye, Vec3::ZERO, Vec3::Z);
-        let half_height = 1.25 / (self.zoom * aspect.min(1.0));
+        let half_height = self.half_height(aspect);
         let half_width = half_height * aspect;
         let projection =
             Mat4::orthographic_rh(-half_width, half_width, -half_height, half_height, 0.1, 8.0);
-        (projection * view).to_cols_array()
+        (projection * Mat4::from_translation(self.pan_offset.extend(0.0)) * view).to_cols_array()
     }
 
     pub(crate) fn paint(&self, ui: &egui::Ui, rect: egui::Rect, gpu: &Arc<ModelGpu>) {
@@ -184,5 +197,30 @@ impl egui_wgpu::CallbackTrait for ModelDraw {
         pass.set_bind_group(0, &self.gpu.camera_binding, &[]);
         pass.set_vertex_buffer(0, self.gpu.vertices.slice(..));
         pass.draw(0..self.gpu.vertex_count, 0..1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pan_follows_drag_in_viewport_points() {
+        for size in [egui::vec2(320., 640.), egui::vec2(800., 480.)] {
+            for zoom in [0.2, 1., 10.] {
+                let mut camera = Camera::default();
+                camera.zoom(zoom);
+                camera.orbit(egui::vec2(0.4, -0.7));
+                let project = |camera: &Camera| {
+                    let matrix = Mat4::from_cols_array(&camera.transform(size.x / size.y));
+                    let point = matrix.project_point3(Vec3::new(0.1, 0.2, 0.3));
+                    egui::vec2(point.x * size.x, -point.y * size.y) * 0.5
+                };
+                let start = project(&camera);
+                let delta = egui::vec2(-37., 19.);
+                camera.pan(delta, size);
+                assert!((project(&camera) - start - delta).length() < 0.001);
+            }
+        }
     }
 }

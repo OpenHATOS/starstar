@@ -309,7 +309,7 @@ impl eframe::App for Preview {
             egui::Panel::bottom("controls")
                 .frame(egui::Frame::new().fill(egui::Color32::from_rgb(31, 38, 47)).inner_margin(10))
                 .show(ui, |ui| {
-                    ui.label("Drag to orbit  ·  Scroll or pinch to zoom  ·  Arrow keys and + / − with preview focused");
+                    ui.label("Left drag to orbit  ·  Middle drag to pan  ·  Scroll or pinch to zoom  ·  Arrow keys and + / − with preview focused");
                 });
         }
         self.inspector(ui);
@@ -328,7 +328,9 @@ impl eframe::App for Preview {
                     if response.clicked() || response.drag_started() {
                         response.request_focus();
                     }
-                    if response.dragged_by(egui::PointerButton::Primary) {
+                    if response.dragged_by(egui::PointerButton::Middle) {
+                        self.camera.pan(response.drag_delta(), rect.size());
+                    } else if response.dragged_by(egui::PointerButton::Primary) {
                         self.camera.orbit(response.drag_delta() * 0.008);
                     }
                     if response.hovered() {

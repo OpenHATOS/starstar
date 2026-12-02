@@ -89,7 +89,7 @@ starstar-gui path/to/model.stl
 starstar-gui --skill  # prints the usage skill for agents
 ```
 
-Drag to orbit and scroll or pinch to zoom. With the preview focused, use the
+Left-drag to orbit, middle-drag to pan, and scroll or pinch to zoom. With the preview focused, use the
 arrow keys to orbit and **+** or **−** to zoom. **Reset view** fits and recenters
 the model. Saving the file refreshes the preview and keeps the current angle
 and zoom. If a reload fails, the last good preview stays visible. The viewer

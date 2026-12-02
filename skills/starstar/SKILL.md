@@ -33,8 +33,7 @@ The binary is `starstar`. Point it at the server with `--api-url` or `STARSTAR_A
 ## Preview a local model
 
 Run `starstar-gui <MODEL>` to open an STL, STEP part, or STEP assembly on the desktop. Install it
-with `cargo install --path crates/gui --locked` from a checkout. Drag in the preview
-to orbit and scroll or pinch to zoom. **Reset view** fits and recenters the model.
+with `cargo install --path crates/gui --locked` from a checkout. Left-drag in the preview to orbit, middle-drag to pan, and scroll or pinch to zoom. **Reset view** fits and recenters the model.
 Select individual shapes in **Objects** to hide them or adjust color, opacity and wireframe. The Python panel edits and runs a local generator.
 Saving the file refreshes the preview and keeps the current angle and zoom.
 An **Incomplete STEP preview** notice identifies a preview with skipped faces.

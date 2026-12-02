@@ -485,7 +485,7 @@ by itself for information. The preview accepts binary or ASCII STL and STEP
 parts or assemblies, including KiCad PCB exports. When a face cannot be drawn,
 the viewer can display the remaining geometry with an **Incomplete STEP preview**
 notice.
-Changes to the file refresh the mesh and preserve the current angle and zoom.
+Hold the middle mouse button and drag in the viewport to pan. Reloading the mesh preserves the pan, angle and zoom.
 A failed reload leaves the previous mesh visible and shows a status message.
 
 Exit code 0 means the window closed successfully, 1 means the window failed to
