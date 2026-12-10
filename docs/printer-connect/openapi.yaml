@@ -1,0 +1,656 @@
+openapi: 3.1.0
+info:
+  title: Starstar printer-initiated endpoints (Prusa Buddy "Connect" protocol)
+  version: 0.1.0
+  summary: What a Prusa MK4 pushes to a server, and what the server may send back.
+  description: |
+    Server-side contract for the Prusa Buddy firmware's outbound client
+    (firmware v8.0.3, MK4 build). The **printer is the client**; Starstar
+    implements these endpoints.
+
+    The MK4 uses WebSocket mode, so only `/p/register` and `/p/ws` are required.
+    `/p/telemetry` and `/p/events` are the legacy HTTP mode, kept here because
+    the JSON bodies are identical.
+
+    OpenAPI cannot describe WebSocket frames. The `/p/ws` operation documents the
+    HTTP upgrade. The messages that then flow in each direction are described by
+    the schemas `PrinterMessage` (printer to server, JSON text frames) and
+    `ServerMessage` (server to printer, binary-framed `type + id + payload`).
+    Full prose, framing limits and examples are in `wire-protocol.md`.
+
+    Everything here was derived from firmware source and has not been checked
+    against a live printer.
+  license:
+    name: Documentation for the AGPL-licensed Starstar project
+    identifier: AGPL-3.0-or-later
+servers:
+  - url: https://starstar.example.lan:8443
+    description: Any host and port; configured on the printer. TLS 1.2, ECDSA certificate.
+  - url: http://starstar.example.lan:8080
+    description: Plain HTTP when the printer has `tls=0`.
+tags:
+  - name: registration
+    description: One-off pairing, started by the user at the printer.
+  - name: session
+    description: The long-lived WebSocket (MK4).
+  - name: legacy-http
+    description: Request/response mode used only by builds without WebSocket.
+paths:
+  /p/register:
+    post:
+      tags: [registration]
+      operationId: registerStart
+      summary: Start registration; receive a pairing code
+      description: |
+        Sent when the user chooses Register in the printer's Connect menu.
+        The body is sent with `Transfer-Encoding: chunked`. The response body is
+        ignored by the printer. The printer drops the connection afterwards.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '200':
+          description: Code issued. A missing `Code` header counts as a server error.
+          headers:
+            Code:
+              description: Pairing code shown on the printer screen. At most 25 characters.
+              required: true
+              schema: { type: string, minLength: 1, maxLength: 25 }
+        default:
+          description: Any other status is treated as a server error; the printer retries.
+    get:
+      tags: [registration]
+      operationId: registerPoll
+      summary: Poll for the token after the user entered the code
+      description: Sent every 5 seconds until it returns `200`. No request body.
+      parameters:
+        - name: Code
+          in: header
+          required: true
+          description: The code returned by `registerStart`.
+          schema: { type: string, maxLength: 25 }
+      responses:
+        '200':
+          description: Pairing complete. The printer stores the token and enables Connect.
+          headers:
+            Token:
+              description: Credential for all later requests. At most 20 characters.
+              required: true
+              schema: { type: string, minLength: 1, maxLength: 20 }
+        '202':
+          description: Code not yet claimed. Keep polling.
+        '204':
+          description: Code not yet claimed. Keep polling. (Treated like 202.)
+        default:
+          description: Any other status is a server error; the printer stops after its retries.
+  /p/ws:
+    get:
+      tags: [session]
+      operationId: sessionUpgrade
+      summary: Upgrade to the `prusa-connect` WebSocket
+      description: |
+        Required response is `101` with **all four** of `Upgrade: websocket`,
+        `Connection: Upgrade`, a correct `Sec-WebSocket-Accept`, and
+        `Sec-WebSocket-Protocol: prusa-connect`. Otherwise the printer drops the
+        connection.
+
+        After the upgrade, see `PrinterMessage` and `ServerMessage`. Framing
+        limits: printer frames are masked and at most 512 bytes of payload;
+        server frames must be unmasked, use no extensions and a 16-bit length
+        (at most 65535); the printer pings after 15 s of silence.
+      security:
+        - Token: []
+          Fingerprint: []
+      parameters:
+        - { name: Upgrade, in: header, required: true, schema: { const: websocket } }
+        - { name: Connection, in: header, required: true, schema: { const: upgrade } }
+        - name: Sec-WebSocket-Key
+          in: header
+          required: true
+          schema: { type: string, description: Base64 of 16 random bytes }
+        - { name: Sec-WebSocket-Version, in: header, required: true, schema: { const: '13' } }
+        - { name: Sec-WebSocket-Protocol, in: header, required: true, schema: { const: prusa-connect } }
+        - { $ref: '#/components/parameters/UserAgentPrinter' }
+        - { $ref: '#/components/parameters/UserAgentVersion' }
+      responses:
+        '101':
+          description: Switching protocols.
+          headers:
+            Upgrade: { required: true, schema: { const: websocket } }
+            Connection: { required: true, schema: { const: Upgrade } }
+            Sec-WebSocket-Accept:
+              required: true
+              description: base64(SHA-1(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
+              schema: { type: string }
+            Sec-WebSocket-Protocol: { required: true, schema: { const: prusa-connect } }
+        '400': { description: Printer reports an internal error and drops the event. }
+        '401': { description: Printer shows an authentication error. }
+        '403': { description: Printer shows an authentication error. }
+        default: { description: Treated as a server error. }
+  /p/telemetry:
+    post:
+      tags: [legacy-http]
+      operationId: legacyTelemetry
+      summary: Telemetry (legacy HTTP mode only)
+      security:
+        - Token: []
+          Fingerprint: []
+      parameters:
+        - { $ref: '#/components/parameters/UserAgentPrinter' }
+        - { $ref: '#/components/parameters/UserAgentVersion' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Telemetry' }
+      responses:
+        '200': { $ref: '#/components/responses/LegacyCommand' }
+        '204': { $ref: '#/components/responses/LegacyNoContent' }
+        '400': { $ref: '#/components/responses/LegacyRefused' }
+        '401': { $ref: '#/components/responses/LegacyAuth' }
+        '403': { $ref: '#/components/responses/LegacyAuth' }
+        '408': { $ref: '#/components/responses/LegacyTemporary' }
+        '429': { $ref: '#/components/responses/LegacyTemporary' }
+        '503': { $ref: '#/components/responses/LegacyTemporary' }
+        '504': { $ref: '#/components/responses/LegacyTemporary' }
+  /p/events:
+    post:
+      tags: [legacy-http]
+      operationId: legacyEvent
+      summary: Event (legacy HTTP mode only)
+      security:
+        - Token: []
+          Fingerprint: []
+      parameters:
+        - { $ref: '#/components/parameters/UserAgentPrinter' }
+        - { $ref: '#/components/parameters/UserAgentVersion' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Event' }
+      responses:
+        '200': { $ref: '#/components/responses/LegacyCommand' }
+        '204': { $ref: '#/components/responses/LegacyNoContent' }
+        '400': { $ref: '#/components/responses/LegacyRefused' }
+        '401': { $ref: '#/components/responses/LegacyAuth' }
+        '403': { $ref: '#/components/responses/LegacyAuth' }
+        '408': { $ref: '#/components/responses/LegacyTemporary' }
+        '429': { $ref: '#/components/responses/LegacyTemporary' }
+        '503': { $ref: '#/components/responses/LegacyTemporary' }
+        '504': { $ref: '#/components/responses/LegacyTemporary' }
+components:
+  securitySchemes:
+    Token:
+      type: apiKey
+      in: header
+      name: Token
+      description: Issued at registration. At most 20 characters.
+    Fingerprint:
+      type: apiKey
+      in: header
+      name: Fingerprint
+      description: First 16 characters of the 50-character printer fingerprint.
+  parameters:
+    UserAgentPrinter:
+      name: User-Agent-Printer
+      in: header
+      required: false
+      description: Printer model id string.
+      schema: { type: string }
+    UserAgentVersion:
+      name: User-Agent-Version
+      in: header
+      required: false
+      description: Full firmware version, for example `8.0.3+17111`.
+      schema: { type: string }
+  responses:
+    LegacyNoContent:
+      description: Nothing to send.
+    LegacyCommand:
+      description: A command follows. `Command-Id` is mandatory; without it the reply is dropped.
+      headers:
+        Command-Id:
+          required: true
+          description: Decimal command id.
+          schema: { type: integer, format: uint32 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Command' }
+        text/gcode:
+          schema: { type: string, maxLength: 512 }
+    LegacyRefused:
+      description: Refused; the printer drops the event.
+    LegacyAuth:
+      description: Authentication error shown on the printer.
+    LegacyTemporary:
+      description: Temporary; the printer retries later.
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [sn, fingerprint, printer_type, firmware]
+      properties:
+        sn: { type: string, description: Printer serial number. }
+        fingerprint: { $ref: '#/components/schemas/Fingerprint' }
+        printer_type:
+          type: string
+          pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+          description: "`type.version.subversion`; MK4 is `1.4.0`."
+        firmware: { type: string, examples: ['8.0.3+17111'] }
+    Fingerprint:
+      type: string
+      minLength: 50
+      maxLength: 50
+      description: 50 characters from a 32-symbol alphabet. Stable per board.
+    DeviceState:
+      type: string
+      enum: [IDLE, PRINTING, PAUSED, FINISHED, STOPPED, READY, ERROR, BUSY, ATTENTION, UNKNOWN]
+    MachineReason:
+      type: string
+      enum: [TRANSFER_IN_PROGRESS, FILE_EXISTS, STORAGE_FAILURE, NOT_READY, NETWORK_FAILURE]
+    FileType:
+      type: string
+      enum: [PRINT_FILE, FIRMWARE, FILE, FOLDER]
+    # ------------------------------------------------------------------
+    # Printer -> server
+    # ------------------------------------------------------------------
+    PrinterMessage:
+      description: |
+        One JSON object per WebSocket Text message (possibly sent as several
+        fragments). Told apart by key: `event` means Event, `transfer` means
+        SegmentRequest, neither means Telemetry.
+      oneOf:
+        - $ref: '#/components/schemas/Event'
+        - $ref: '#/components/schemas/SegmentRequest'
+        - $ref: '#/components/schemas/Telemetry'
+    Telemetry:
+      type: object
+      required: [state]
+      description: |
+        Full telemetry adds temperatures, speed, flow, axes and `tools`. Reduced
+        telemetry carries only transfer, job, command and dialog fields and `state`.
+        Sent when changed (at most every 2 s), otherwise every 15 s idle or 5 s
+        when busy; a full one at least every 5 minutes.
+      properties:
+        transfer_id: { type: integer, format: uint32 }
+        transfer_transferred: { type: integer, description: Bytes. }
+        transfer_time_remaining: { type: integer, description: Seconds. }
+        transfer_progress: { type: number, description: Percent, 1 decimal. }
+        job_id: { type: integer }
+        time_printing: { type: integer, description: Seconds. }
+        time_remaining: { type: integer, description: Seconds; absent if unknown. }
+        filament_change_in: { type: integer, description: Seconds to the next scheduled pause or filament change. }
+        progress: { type: integer, minimum: 0, maximum: 100 }
+        temp_bed: { type: number }
+        target_bed: { type: number }
+        speed: { type: integer, description: Percent. }
+        flow: { type: integer, description: Percent. }
+        axis_x: { type: number, description: mm. Not sent while a job exists. }
+        axis_y: { type: number, description: mm. Not sent while a job exists. }
+        axis_z: { type: number, description: mm. }
+        tools:
+          type: object
+          description: Keyed by tool id. MK4 head is `"0"`; MMU slots are `"0.0"` to `"0.4"`. `null` means the tool is disabled.
+          additionalProperties:
+            oneOf:
+              - type: 'null'
+              - $ref: '#/components/schemas/TelemetryTool'
+        command_id: { type: integer, format: uint32, description: A background G-code command is running. }
+        dialog_id: { type: integer, format: uint32 }
+        state: { $ref: '#/components/schemas/DeviceState' }
+    TelemetryTool:
+      type: object
+      required: [active, type]
+      properties:
+        type: { enum: [FFF_PRINT_HEAD, FFF_FEEDER_SLOT] }
+        active: { type: boolean }
+        nozzle_temp: { type: number }
+        nozzle_target_temp: { type: [integer, 'null'], description: "`null` when the target is 0." }
+        heatbreak_fan_rpm: { type: integer }
+        print_fan_rpm: { type: integer }
+        feeder:
+          type: object
+          description: Present on the head when an MMU is enabled.
+          properties:
+            mmu_progress_code: { type: integer }
+            mmu_command_in_progress: { type: string, minLength: 1, maxLength: 1 }
+        consumed_weight: { type: ['integer', 'null'], description: Slots only; `null` on MK4. }
+        odometer_id: { type: integer }
+        odometer_e: { type: integer }
+    Event:
+      type: object
+      required: [event]
+      description: Keys appear only when set. `job_id` is never sent on ACCEPTED or REJECTED.
+      properties:
+        job_id: { type: integer }
+        reason: { type: string }
+        machine_reason: { $ref: '#/components/schemas/MachineReason' }
+        data: { type: object }
+        dialog_id: { type: integer, format: uint32 }
+        state: { $ref: '#/components/schemas/DeviceState' }
+        command_id: { type: integer, format: uint32 }
+        transfer_id: { type: integer, format: uint32 }
+        event:
+          type: string
+          enum:
+            - INFO
+            - ACCEPTED
+            - REJECTED
+            - JOB_INFO
+            - FILE_INFO
+            - TRANSFER_INFO
+            - FINISHED
+            - FAILED
+            - TRANSFER_STOPPED
+            - TRANSFER_ABORTED
+            - TRANSFER_FINISHED
+            - FILE_CHANGED
+            - CANCELABLE_CHANGED
+            - STATE_CHANGED
+      discriminator:
+        propertyName: event
+        mapping:
+          INFO: '#/components/schemas/InfoEvent'
+          JOB_INFO: '#/components/schemas/JobInfoEvent'
+          FILE_INFO: '#/components/schemas/FileInfoEvent'
+          TRANSFER_INFO: '#/components/schemas/TransferInfoEvent'
+          FILE_CHANGED: '#/components/schemas/FileChangedEvent'
+          STATE_CHANGED: '#/components/schemas/StateChangedEvent'
+          CANCELABLE_CHANGED: '#/components/schemas/CancelableChangedEvent'
+    InfoEvent:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          required: [data]
+          properties:
+            data: { $ref: '#/components/schemas/InfoData' }
+    InfoData:
+      type: object
+      required: [firmware, printer_type, sn, fingerprint, storages, network_info, tools, tool_count]
+      properties:
+        firmware: { type: string }
+        printer_type: { type: string, examples: ['1.4.0'] }
+        sn: { type: string }
+        appendix: { type: boolean, description: Deprecated; always false. }
+        fingerprint: { $ref: '#/components/schemas/Fingerprint' }
+        transfer_paused: { type: boolean }
+        api_key:
+          type: string
+          description: The printer's PrusaLink password. Omitted when none is set.
+        storages:
+          type: array
+          description: Empty when no USB stick is inserted.
+          items:
+            type: object
+            properties:
+              mountpoint: { const: /usb }
+              type: { const: USB }
+              read_only: { type: boolean }
+              free_space: { type: integer }
+              is_sfn: { type: boolean }
+        network_info:
+          type: object
+          properties:
+            lan_mac: { type: string }
+            lan_ipv4: { type: string }
+            wifi_ssid: { type: string }
+            wifi_mac: { type: string }
+            wifi_ipv4: { type: string }
+            hostname: { type: string }
+        tools:
+          type: object
+          description: Merge semantics - `null` removes a tool, a missing key keeps the old value.
+          additionalProperties:
+            oneOf:
+              - type: 'null'
+              - $ref: '#/components/schemas/InfoTool'
+        tool_count: { type: integer }
+    InfoTool:
+      type: object
+      properties:
+        type: { enum: [FFF_PRINT_HEAD, FFF_FEEDER_SLOT] }
+        features:
+          type: object
+          properties:
+            nozzle_diameter: { type: number }
+            nozzle_hardened: { type: boolean }
+            nozzle_high_flow: { type: boolean }
+        feeder:
+          type: [object, 'null']
+          description: "`null` removes a feeder reported earlier."
+          properties:
+            type: { const: MMU }
+            model: { type: string }
+            base_model: { type: string }
+            slot_count: { type: integer }
+        material_package_instance:
+          type: [object, 'null']
+          description: Filament loaded in an MMU slot. Free-form; see wire-protocol.md.
+    JobInfoEvent:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: object
+              properties:
+                state: { type: string, description: PRINTING, PAUSED, FIN_OK or FIN_STOPPED. }
+                size: { type: integer }
+                m_timestamp: { type: integer }
+                display_name: { type: string }
+                start_cmd_id: { type: integer }
+                path: { type: string }
+    FileInfoEvent:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: object
+              properties:
+                children:
+                  type: array
+                  description: Folders only.
+                  items:
+                    type: object
+                    properties:
+                      name: { type: string }
+                      display_name: { type: string }
+                      size: { type: integer }
+                      m_timestamp: { type: integer }
+                      read_only: { type: boolean }
+                      type: { $ref: '#/components/schemas/FileType' }
+                file_count: { type: integer }
+                preview: { type: string, contentEncoding: base64, description: PNG, at least 17x17. }
+                size: { type: integer }
+                m_timestamp: { type: integer }
+                read_only: { type: boolean }
+                display_name: { type: string }
+                type: { $ref: '#/components/schemas/FileType' }
+                path: { type: string }
+              additionalProperties:
+                description: G-code header metadata (for example `layer_height`, `estimated_print_time`).
+    TransferInfoEvent:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: object
+              required: [type]
+              properties:
+                size: { type: integer }
+                transferred: { type: integer }
+                progress: { type: number }
+                time_remaining: { type: integer }
+                time_transferring: { type: integer }
+                path: { type: string }
+                start_cmd_id: { type: integer }
+                type: { enum: [FROM_CONNECT, FROM_CLIENT, NO_TRANSFER] }
+    FileChangedEvent:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: object
+              properties:
+                free_space: { type: integer }
+                new_path: { type: string }
+                old_path: { type: string }
+                rescan: { type: boolean }
+                file:
+                  type: object
+                  properties:
+                    size: { type: integer }
+                    m_timestamp: { type: integer }
+                    type: { $ref: '#/components/schemas/FileType' }
+                    name: { type: string }
+    StateChangedEvent:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                code: { type: string, pattern: '^[0-9]{5}$' }
+                title: { type: string }
+                text: { type: string }
+                buttons: { type: array, items: { type: string } }
+    CancelableChangedEvent:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                objects:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      canceled: { type: boolean }
+                      id: { type: integer }
+    SegmentRequest:
+      type: object
+      required: [transfer, chunk, file_id, start, end]
+      description: |
+        The printer asking for the next slice of a file being downloaded.
+        `hash`, `team_id` and `transfer_id` are present only on the first request.
+        Answer with `T` messages (see ServerMessage). `start` and `end` are
+        inclusive. A segment is at most 262144 bytes.
+      properties:
+        transfer: { const: inline }
+        hash: { type: string, maxLength: 28 }
+        team_id: { type: integer, format: uint64 }
+        transfer_id: { type: integer, format: uint32 }
+        chunk: { const: 4096 }
+        file_id: { type: integer, format: uint32, description: Random per download; echo it as 8 hex digits in each `T` message. }
+        start: { type: integer, format: uint32 }
+        end: { type: integer, format: uint32 }
+    # ------------------------------------------------------------------
+    # Server -> printer
+    # ------------------------------------------------------------------
+    ServerMessage:
+      type: string
+      description: |
+        A WebSocket data message laid out as `type (1 byte) + command/file id
+        (8 hex digits, no 0x) + payload`.
+
+        | type | payload |
+        |---|---|
+        | `J` | UTF-8 JSON, at most 512 bytes; a `Command` |
+        | `G` | G-code text, at most 512 bytes |
+        | `F` | G-code text, at most 512 bytes (handled like `G`) |
+        | `D` | any text; logged and ignored |
+        | `T` | raw file bytes; the 8 hex digits are the `file_id` from the SegmentRequest |
+
+        The server sends one `J`/`G`/`F` at a time; a second one while the first
+        is still being processed is rejected with `Processing other command`.
+      pattern: '^[JGFDT][0-9a-fA-F]{8}'
+      examples:
+        - 'J0000002a{"command":"SEND_INFO"}'
+        - 'G0000002bM117 Hello'
+    Command:
+      type: object
+      required: [command]
+      properties:
+        command:
+          type: string
+          enum:
+            - SEND_INFO
+            - SEND_JOB_INFO
+            - SEND_FILE_INFO
+            - SEND_TRANSFER_INFO
+            - SEND_STATE_INFO
+            - PAUSE_PRINT
+            - RESUME_PRINT
+            - STOP_PRINT
+            - START_PRINT
+            - SET_PRINTER_READY
+            - CANCEL_PRINTER_READY
+            - SET_IDLE
+            - DELETE_FILE
+            - DELETE_FOLDER
+            - CREATE_FOLDER
+            - START_INLINE_DOWNLOAD
+            - START_CONNECT_DOWNLOAD
+            - STOP_TRANSFER
+            - SET_TOKEN
+            - DIALOG_ACTION
+            - SET_VALUE
+            - CANCEL_OBJECT
+            - UNCANCEL_OBJECT
+            - RESET_PRINTER
+            - RESET
+        kwargs:
+          type: object
+          description: Arguments. Required keys per command are listed in `x-commands`.
+          properties:
+            job_id: { type: integer, description: SEND_JOB_INFO }
+            path: { type: string, description: "Must start with `/usb/`." }
+            orig_size: { type: integer, description: START_INLINE_DOWNLOAD, exact file size in bytes. }
+            team_id: { type: integer, format: uint64, description: START_INLINE_DOWNLOAD; opaque. }
+            hash: { type: string, maxLength: 28, description: START_INLINE_DOWNLOAD; opaque. }
+            token: { type: string, maxLength: 20, description: SET_TOKEN }
+            dialog_id: { type: integer, description: DIALOG_ACTION }
+            button: { type: string, description: DIALOG_ACTION; one of the names in the last STATE_CHANGED `buttons`. }
+            id: { type: integer, description: "CANCEL_OBJECT / UNCANCEL_OBJECT" }
+            hostname: { type: string, description: SET_VALUE }
+            tools.0.high_flow: { type: boolean, description: SET_VALUE }
+            tools.0.hardened: { type: boolean, description: SET_VALUE }
+            tools.0.nozzle_diameter: { type: number, description: SET_VALUE }
+      x-commands:
+        SEND_INFO: { args: [], reply: INFO }
+        SEND_JOB_INFO: { args: [job_id], reply: JOB_INFO }
+        SEND_FILE_INFO: { args: [path], reply: FILE_INFO }
+        SEND_TRANSFER_INFO: { args: [], reply: TRANSFER_INFO }
+        SEND_STATE_INFO: { args: [], reply: STATE_CHANGED }
+        PAUSE_PRINT: { args: [], reply: FINISHED }
+        RESUME_PRINT: { args: [], reply: FINISHED }
+        STOP_PRINT: { args: [], reply: FINISHED }
+        START_PRINT: { args: [path], reply: JOB_INFO }
+        SET_PRINTER_READY: { args: [], reply: STATE_CHANGED }
+        CANCEL_PRINTER_READY: { args: [], reply: FINISHED }
+        SET_IDLE: { args: [], reply: FINISHED }
+        DELETE_FILE: { args: [path], reply: FILE_CHANGED }
+        DELETE_FOLDER: { args: [path], reply: FILE_CHANGED }
+        CREATE_FOLDER: { args: [path], reply: FILE_CHANGED }
+        START_INLINE_DOWNLOAD: { args: [path, orig_size, team_id, hash], reply: TRANSFER_INFO }
+        START_CONNECT_DOWNLOAD: { args: [path, orig_size, team_id, hash], reply: TRANSFER_INFO }
+        STOP_TRANSFER: { args: [], reply: FINISHED }
+        SET_TOKEN: { args: [token], reply: FINISHED }
+        DIALOG_ACTION: { args: [dialog_id, button], reply: FINISHED }
+        SET_VALUE: { args: ['one of: hostname, tools.0.high_flow, tools.0.hardened, tools.0.nozzle_diameter'], reply: FINISHED }
+        CANCEL_OBJECT: { args: [id], reply: CANCELABLE_CHANGED }
+        UNCANCEL_OBJECT: { args: [id], reply: CANCELABLE_CHANGED }
+        RESET_PRINTER: { args: [], reply: none }
+        RESET: { args: [], reply: none }
