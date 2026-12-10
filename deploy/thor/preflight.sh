@@ -7,7 +7,7 @@
 # Exits non-zero, and prints "PREFLIGHT FAILED: ..." on stderr, unless:
 #   1. the first argument is the kube context "thor";
 #   2. the rendered Deployment starstar-api has exactly one image and it is
-#      ghcr.io/hatchertechnology/starstar@sha256:<64 hex>, not all zeros;
+#      ghcr.io/openhatos/starstar@sha256:<64 hex>, not all zeros;
 #   3. the registry returns that digest's manifest WITHOUT credentials and it
 #      provides linux/amd64;
 #   4. context "thor" reaches node "thor" (amd64).
@@ -26,7 +26,7 @@ for tool in kubectl yq jq skopeo; do
 done
 
 DIR=$(cd "$(dirname "$0")" && pwd)
-REPO=ghcr.io/hatchertechnology/starstar
+REPO=ghcr.io/openhatos/starstar
 ZERO=sha256:0000000000000000000000000000000000000000000000000000000000000000
 
 # Kustomize rendering is offline; --context has no effect here.
@@ -53,7 +53,7 @@ IMAGES=$(printf '%s\n' "$RENDERED" | yq -N \
 [ "$(printf '%s\n' "$IMAGES" | wc -l)" -eq 1 ] || fail "expected one image, got: $IMAGES"
 IMAGE=$IMAGES
 
-[[ $IMAGE =~ ^ghcr\.io/hatchertechnology/starstar@sha256:[0-9a-f]{64}$ ]] \
+[[ $IMAGE =~ ^ghcr\.io/openhatos/starstar@sha256:[0-9a-f]{64}$ ]] \
   || fail "image is not $REPO@sha256:<64 hex>: $IMAGE"
 [ "${IMAGE#*@}" != "$ZERO" ] || fail "digest is still the all-zero placeholder"
 
@@ -84,6 +84,9 @@ if [ -n "$NS" ]; then
     || fail "cannot read the current Deployment"
 fi
 ROLLBACK=none
+# Rollback images may still use the pre-OpenHATOS name (ghcr.io/hatchertechnology/starstar),
+# so an upgrade can start from a pod that runs it. Drop that alternative once no
+# Ready pod or recorded rollback uses the old name.
 if [ -n "$DEPLOY" ]; then
   PODS=$(kubectl --context "$CTX" -n starstar get pods -l app.kubernetes.io/name=starstar,app.kubernetes.io/component=api -o json) \
     || fail "cannot read API pods"
@@ -91,7 +94,7 @@ if [ -n "$DEPLOY" ]; then
   if [ -n "$IMAGES_READY" ]; then
     [ "$(printf '%s\n' "$IMAGES_READY" | wc -l)" -eq 1 ] || fail "multiple Ready pod images; resolve before deploying"
     ROLLBACK=$IMAGES_READY
-    [[ $ROLLBACK =~ ^ghcr\.io/hatchertechnology/starstar@sha256:[0-9a-f]{64}$ ]] \
+    [[ $ROLLBACK =~ ^(ghcr\.io/openhatos/starstar|ghcr\.io/hatchertechnology/starstar)@sha256:[0-9a-f]{64}$ ]] \
       && [ "${ROLLBACK#*@}" != "$ZERO" ] || fail "Ready pod has an invalid pinned image"
     echo "rollback source: Ready pod spec"
   elif [ "$#" -eq 2 ]; then
@@ -99,7 +102,7 @@ if [ -n "$DEPLOY" ]; then
       echo "first-deploy retry explicitly requested; confirm this Deployment has never had a Ready pod"
     else
       ROLLBACK=$2
-      [[ $ROLLBACK =~ ^ghcr\.io/hatchertechnology/starstar@sha256:[0-9a-f]{64}$ ]] \
+      [[ $ROLLBACK =~ ^(ghcr\.io/openhatos/starstar|ghcr\.io/hatchertechnology/starstar)@sha256:[0-9a-f]{64}$ ]] \
         && [ "${ROLLBACK#*@}" != "$ZERO" ] || fail "invalid verified rollback image"
       echo "rollback source: previous verified deployment record"
     fi

@@ -335,6 +335,23 @@ Every upgrade uses the same preflight as the first deploy. `strategy: Recreate` 
 
 Expect a short outage. In-flight printer uploads are cut at the 60 s grace period. Migrations run at startup under an advisory lock.
 
+### One-time move to the `ghcr.io/openhatos/starstar` image
+
+The repository moved from `hatchertechnology` to `OpenHATOS`, and with it the image name. Digests belong to a repository path, so the digest of the old name cannot be reused under the new one. The manifests pin the new name and a digest that the OpenHATOS publish workflow produced from `main`.
+
+- The OpenHATOS package is public. The cluster pulls it anonymously, so no `imagePullSecrets` are needed, and the preflight (which looks the digest up with `--no-creds`) fails closed if it ever becomes private.
+- Preflight accepts the old name for the **rollback** image only. The `apply image` must be `ghcr.io/openhatos/starstar@sha256:...`. Delete the old-name alternative in `preflight.sh` once nothing runs or records the old name.
+- Do not delete the old `hatchertechnology` package until the new image has run on Thor. It is the rollback target for this move.
+
+Cutover:
+
+1. Confirm that the digest in `kustomization.yaml` is the one published for the commit you want, and that the code of that commit is what you intend to run: `skopeo inspect --no-creds docker://ghcr.io/openhatos/starstar:sha-<short>`.
+2. If the new image contains a migration, take a [manual dump](#manual-dump) first.
+3. Run the [Upgrade](#upgrade) block unchanged. The `rollback image:` line must show the old-name digest of the Ready pod. Keep that line.
+4. Run P1 (and P5 if `networkpolicy.yaml` changed in the same release).
+
+To roll back this move, use `kubectl --context thor -n starstar rollout undo deploy/starstar-api`, which restores the previous ReplicaSet with the old-name image. Then restore `kustomization.yaml` and `api.yaml` to the old image name and digest from git history (`git revert` the cutover commit) so that the next `apply -k` does not undo the rollback.
+
 ## Rollback
 
 - **Image:** set the digest from the verified `rollback image:` line of the upgrade's preflight log, then run the same upgrade block. `kubectl --context thor -n starstar rollout undo deploy/starstar-api` also works, but the next `apply -k` reverts it, so fix `kustomization.yaml` as well.

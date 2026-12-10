@@ -24,7 +24,7 @@ resources:
 images:
   # Set the digest that CI published for the commit being deployed:
   #   sha256 from the publish workflow summary, or
-  #   docker buildx imagetools inspect ghcr.io/hatchertechnology/starstar:sha-<short>
+  #   docker buildx imagetools inspect ghcr.io/openhatos/starstar:sha-<short>
   # The all-zero digest is a placeholder; deploy/thor/preflight.sh refuses it.
-  - name: ghcr.io/hatchertechnology/starstar
-    digest: sha256:8382d5b18f5ff9a7a1dfc8e7dc405d3eee57b9f777a5c041505c43bf91ad999b
+  - name: ghcr.io/openhatos/starstar
+    digest: sha256:29fe0c226524954d9d80c2d522814359214b8078c48057282b4b7871441ea006

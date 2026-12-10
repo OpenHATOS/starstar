@@ -47,7 +47,7 @@ spec:
       containers:
         - name: api
           # Kustomize replaces this with the pinned digest from kustomization.yaml.
-          image: ghcr.io/hatchertechnology/starstar
+          image: ghcr.io/openhatos/starstar
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
