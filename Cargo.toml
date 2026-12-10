@@ -11,7 +11,7 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "AGPL-3.0-only"
-repository = "https://github.com/hatchertechnology/starstar"
+repository = "https://github.com/OpenHATOS/starstar"
 authors = ["Kerry Hatcher"]
 
 [workspace.dependencies]

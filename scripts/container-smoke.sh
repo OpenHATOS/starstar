@@ -66,7 +66,7 @@ test "$("$engine" exec "$name" id -u):$("$engine" exec "$name" id -g)" = "10001:
 "$engine" exec "$name" grep -qx $'NoNewPrivs:\t1' /proc/1/status
 "$engine" exec "$name" grep -qx $'CapEff:\t0000000000000000' /proc/1/status
 test "$("$engine" inspect -f '{{index .Config.Labels "org.opencontainers.image.source"}}' "$image")" \
-  = "https://github.com/hatchertechnology/starstar"
+  = "https://github.com/OpenHATOS/starstar"
 "$engine" logs "$name" >"$work/log" 2>&1
 grep -q '^starstar api listening' "$work/log"
 

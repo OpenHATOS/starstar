@@ -105,7 +105,7 @@ can show the Starstar icon for running previews.
 
 ```sh
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-app_id=io.github.hatchertechnology.starstar
+app_id=io.github.openhatos.starstar
 install -Dm644 crates/gui/src/assets/starstar.svg "$data_dir/icons/hicolor/scalable/apps/$app_id.svg"
 install -Dm644 crates/gui/src/assets/"$app_id.desktop" "$data_dir/applications/$app_id.desktop"
 ```
@@ -121,7 +121,7 @@ Authenticate in the client; it opens a browser for sign-in. Tools are listed per
 ## Agent skill
 
 ```sh
-npx skills add hatchertechnology/starstar
+npx skills add OpenHATOS/starstar
 ```
 
 The skill at [`skills/starstar`](skills/starstar/SKILL.md) covers the CLI, the model, slice and print loop, monitoring, and the safety rules agents follow (agents get the operator role, not admin).

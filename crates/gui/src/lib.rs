@@ -19,7 +19,7 @@ use crate::{
     watch::ModelWatcher,
 };
 
-const APP_ID: &str = "io.github.hatchertechnology.starstar";
+const APP_ID: &str = "io.github.openhatos.starstar";
 
 /// A file or desktop error encountered while opening a model preview.
 #[derive(Debug, Error)]

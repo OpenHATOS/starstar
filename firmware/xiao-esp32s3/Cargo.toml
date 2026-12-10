@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.95"
 description = "XIAO ESP32-S3 firmware scaffold for the Starstar printer sensor"
 license = "AGPL-3.0-only"
-repository = "https://github.com/hatchertechnology/starstar"
+repository = "https://github.com/OpenHATOS/starstar"
 readme = "README.md"
 publish = false
 

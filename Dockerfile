@@ -28,8 +28,8 @@ RUN cargo build --locked --release -p starstar-api \
 FROM ${RUNTIME_IMAGE} AS runtime
 LABEL org.opencontainers.image.title="starstar" \
       org.opencontainers.image.description="HTTP API and web UI for the starstar 3D printer management system" \
-      org.opencontainers.image.source="https://github.com/hatchertechnology/starstar" \
-      org.opencontainers.image.url="https://github.com/hatchertechnology/starstar" \
+      org.opencontainers.image.source="https://github.com/OpenHATOS/starstar" \
+      org.opencontainers.image.url="https://github.com/OpenHATOS/starstar" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 # ca-certificates: sqlx verifies PostgreSQL TLS against the system roots. The package
 # version floats within the pinned Debian release; it is refreshed only when this layer
