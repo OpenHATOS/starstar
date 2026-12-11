@@ -110,6 +110,16 @@ install -Dm644 crates/gui/src/assets/starstar.svg "$data_dir/icons/hicolor/scala
 install -Dm644 crates/gui/src/assets/"$app_id.desktop" "$data_dir/applications/$app_id.desktop"
 ```
 
+## Slicing
+
+`starstar slice` runs the PrusaSlicer already installed on the machine (2.9.x; the reference is 2.9.7) and adds preview thumbnails to the result. Install PrusaSlicer and run its Configuration Wizard once, then:
+
+```sh
+starstar slice prints/cube-12mm/cube-12mm.stl --printer mk4
+```
+
+This writes `cube-12mm.bgcode` next to the model. Use `--print` and `--filament` to choose profiles, `--set KEY=VALUE` for overrides, `--ascii` for text G-code, and `--upload <PART> --setup <NAME>` to upload the slice to a part in one step. See [the CLI reference](skills/starstar/references/commands.md#slice).
+
 ## MCP
 
 ```sh
