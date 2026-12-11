@@ -345,3 +345,275 @@ async fn upload_uses_latest_model_after_streaming() {
     assert_eq!(file.status, 201);
     assert_eq!(file.json()["model_revision_id"], revision);
 }
+
+fn fixture(name: &str) -> Vec<u8> {
+    std::fs::read(format!(
+        "{}/../../prints/cube-12mm/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap()
+}
+
+async fn part_with_revision(api: &TestApi) -> (i64, i64) {
+    let part = api
+        .send_json(
+            Role::Operator,
+            Method::POST,
+            "/api/parts",
+            serde_json::json!({"name":"Cube"}),
+        )
+        .await
+        .json();
+    (
+        part["id"].as_i64().unwrap(),
+        part["model_revisions"][0]["id"].as_i64().unwrap(),
+    )
+}
+
+async fn setup_for(api: &TestApi, part: i64) -> i64 {
+    api.send_json(
+        Role::Operator,
+        Method::POST,
+        &format!("/api/parts/{part}/setups"),
+        serde_json::json!({"name":"Plate"}),
+    )
+    .await
+    .json()["id"]
+        .as_i64()
+        .unwrap()
+}
+
+async fn upload(
+    api: &TestApi,
+    part: i64,
+    query: &str,
+    data: &[u8],
+) -> fake_prusalink::TestResponse {
+    let len = data.len().to_string();
+    api.call(
+        Role::Operator,
+        Method::POST,
+        &format!("/api/parts/{part}/files?{query}"),
+        &[("content-length", &len)],
+        Body::from(data.to_vec()),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn upload_adds_thumbnails_when_model_has_stl() {
+    let api = TestApi::start().await;
+    let (part, revision) = part_with_revision(&api).await;
+    let stl = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.stl&role=source&model_revision={revision}"),
+        &fixture("cube-12mm.stl"),
+    )
+    .await;
+    assert_eq!(stl.status, 201);
+    let setup = setup_for(&api, part).await;
+    let data = fixture("cube-12mm.MK4S.bgcode");
+    let response = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.MK4S.bgcode&role=slice&setup={setup}"),
+        &data,
+    )
+    .await;
+    assert_eq!(response.status, 201, "{}", response.text());
+    let file = response.json();
+    assert_eq!(file["thumbnails_added"], true);
+    assert_eq!(file["has_preview"], true);
+    assert_eq!(file["note"], "thumbnails added by starstar");
+    let id = file["id"].as_i64().unwrap();
+    let download = api
+        .get(Role::Viewer, &format!("/api/files/{id}/download"))
+        .await;
+    assert_ne!(download.body, data);
+    assert!(starstar_printfile::bgcode::has_thumbnails(&download.body));
+}
+
+#[tokio::test]
+async fn upload_keeps_bytes_without_source_model() {
+    let api = TestApi::start().await;
+    let (part, _) = part_with_revision(&api).await;
+    let setup = setup_for(&api, part).await;
+    let data = fixture("cube-12mm.MK4S.bgcode");
+    let response = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.MK4S.bgcode&role=slice&setup={setup}"),
+        &data,
+    )
+    .await;
+    assert_eq!(response.status, 201);
+    let file = response.json();
+    assert_eq!(file["thumbnails_added"], false);
+    assert_eq!(file["thumbnails_skipped"], "no source model");
+    let id = file["id"].as_i64().unwrap();
+    let download = api
+        .get(Role::Viewer, &format!("/api/files/{id}/download"))
+        .await;
+    assert_eq!(download.body, data);
+}
+
+#[tokio::test]
+async fn upload_keeps_corrupt_bgcode() {
+    let api = TestApi::start().await;
+    let (part, _) = part_with_revision(&api).await;
+    let setup = setup_for(&api, part).await;
+    let mut data = fixture("cube-12mm.MK4S.bgcode");
+    data.truncate(16);
+    let response = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.MK4S.bgcode&role=slice&setup={setup}"),
+        &data,
+    )
+    .await;
+    assert_eq!(response.status, 201, "{}", response.text());
+    let id = response.json()["id"].as_i64().unwrap();
+    let download = api
+        .get(Role::Viewer, &format!("/api/files/{id}/download"))
+        .await;
+    assert_eq!(download.body, data);
+}
+
+#[tokio::test]
+async fn backfill_creates_replacement() {
+    let api = TestApi::start().await;
+    let (part, revision) = part_with_revision(&api).await;
+    let setup = setup_for(&api, part).await;
+    let data = fixture("cube-12mm.MK4S.bgcode");
+    let slice = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.MK4S.bgcode&role=slice&setup={setup}"),
+        &data,
+    )
+    .await
+    .json();
+    let old = slice["id"].as_i64().unwrap();
+    assert_eq!(slice["thumbnails_skipped"], "no source model");
+    let stl = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.stl&role=source&model_revision={revision}"),
+        &fixture("cube-12mm.stl"),
+    )
+    .await;
+    assert_eq!(stl.status, 201);
+    let response = api
+        .call(
+            Role::Operator,
+            Method::POST,
+            &format!("/api/files/{old}/thumbnails"),
+            &[],
+            Body::empty(),
+        )
+        .await;
+    assert_eq!(response.status, 200, "{}", response.text());
+    let new = response.json();
+    assert_eq!(new["has_preview"], true);
+    assert_eq!(new["note"], "thumbnails added by starstar");
+    let new_id = new["id"].as_i64().unwrap();
+    assert_ne!(new_id, old);
+    let previous = api.get(Role::Viewer, &format!("/api/files/{old}")).await;
+    assert_eq!(previous.json()["superseded_by"], new_id);
+}
+
+#[tokio::test]
+async fn backfill_conflict_when_already_has() {
+    let api = TestApi::start().await;
+    let (part, revision) = part_with_revision(&api).await;
+    let stl = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.stl&role=source&model_revision={revision}"),
+        &fixture("cube-12mm.stl"),
+    )
+    .await;
+    assert_eq!(stl.status, 201);
+    let setup = setup_for(&api, part).await;
+    let id = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.MK4.bgcode&role=slice&setup={setup}"),
+        &fixture("cube-12mm.MK4.bgcode"),
+    )
+    .await
+    .json()["id"]
+        .as_i64()
+        .unwrap();
+    let response = api
+        .call(
+            Role::Operator,
+            Method::POST,
+            &format!("/api/files/{id}/thumbnails"),
+            &[],
+            Body::empty(),
+        )
+        .await;
+    assert_eq!(response.status, 409);
+    assert_eq!(response.json()["error"], "already has thumbnails");
+}
+
+#[tokio::test]
+async fn backfill_requires_operator() {
+    let api = TestApi::start().await;
+    let response = api
+        .call(
+            Role::Viewer,
+            Method::POST,
+            "/api/files/1/thumbnails",
+            &[],
+            Body::empty(),
+        )
+        .await;
+    assert_eq!(response.status, 403);
+}
+
+#[tokio::test]
+async fn backfill_prefers_stl_over_step() {
+    let api = TestApi::start().await;
+    let (part, revision) = part_with_revision(&api).await;
+    let setup = setup_for(&api, part).await;
+    let old = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.MK4S.bgcode&role=slice&setup={setup}"),
+        &fixture("cube-12mm.MK4S.bgcode"),
+    )
+    .await
+    .json()["id"]
+        .as_i64()
+        .unwrap();
+    let step = upload(
+        &api,
+        part,
+        &format!("name=broken.step&role=source&model_revision={revision}"),
+        b"",
+    )
+    .await;
+    assert_eq!(step.status, 201);
+    let stl = upload(
+        &api,
+        part,
+        &format!("name=cube-12mm.stl&role=source&model_revision={revision}"),
+        &fixture("cube-12mm.stl"),
+    )
+    .await;
+    assert_eq!(stl.status, 201);
+    let response = api
+        .call(
+            Role::Operator,
+            Method::POST,
+            &format!("/api/files/{old}/thumbnails"),
+            &[],
+            Body::empty(),
+        )
+        .await;
+    assert_eq!(response.status, 200, "{}", response.text());
+    assert_eq!(response.json()["has_preview"], true);
+}

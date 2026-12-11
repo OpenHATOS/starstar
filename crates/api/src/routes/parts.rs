@@ -2,22 +2,25 @@ use crate::{
     AppState,
     auth::{Admin, Operator, Viewer},
     error::ApiError,
-    library::parts::{FileLevel, MatchPrinter, PartPatch, UploadSpec, match_printers},
+    library::{
+        parts::{FileLevel, MatchPrinter, PartPatch, UploadSpec, match_printers},
+        thumbnails::{ThumbnailSkip, thumbnails_for_slice},
+    },
 };
 use axum::{
     Json, Router,
-    body::Body,
+    body::{Body, Bytes},
     extract::{Path, Query, State},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
     routing::get,
 };
-use futures_util::future::join_all;
+use futures_util::{future::join_all, stream};
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::Deserialize;
 use starstar_shared::{
-    FileRole, ModelRevision, Part, PartFile, PartSort, PartSummary, PrinterMatch, Setup,
-    SetupRevision,
+    FileRole, FileUpload, ModelRevision, Part, PartFile, PartSort, PartSummary, PrinterMatch,
+    Setup, SetupRevision,
 };
 use tokio_util::io::ReaderStream;
 
@@ -57,6 +60,10 @@ pub fn router() -> Router<AppState> {
         )
         .route("/api/files/{id}/preview", get(preview))
         .route("/api/files/{id}/download", get(download))
+        .route(
+            "/api/files/{id}/thumbnails",
+            axum::routing::post(file_thumbnails),
+        )
 }
 #[derive(Deserialize)]
 struct ListQuery {
@@ -258,7 +265,7 @@ async fn upload(
     Query(q): Query<Upload>,
     headers: HeaderMap,
     body: Body,
-) -> Result<(StatusCode, Json<PartFile>), ApiError> {
+) -> Result<(StatusCode, Json<FileUpload>), ApiError> {
     let len = headers
         .get(header::CONTENT_LENGTH)
         .and_then(|v| v.to_str().ok())
@@ -293,6 +300,8 @@ async fn upload(
     } else {
         FileLevel::Part
     };
+    let mut thumbnails_added = false;
+    let mut thumbnails_skipped = None;
     let spec = UploadSpec {
         part_id: id,
         model_revision_id: if valid_extra { q.model_revision } else { None },
@@ -302,24 +311,96 @@ async fn upload(
         profile: q.profile,
         replace: q.replace,
     };
-    let (f, created) = s
-        .parts
-        .add_file(
-            spec,
-            &c.username,
-            body.into_data_stream(),
-            len,
-            s.config.max_upload_bytes,
-        )
-        .await?;
+    let (f, created) = if role == FileRole::Slice {
+        let max = s.config.max_upload_bytes;
+        let too_large =
+            || ApiError::PayloadTooLarge(crate::printers::files::too_large_message(max));
+        if len > max {
+            return Err(too_large());
+        }
+        let data = axum::body::to_bytes(body, max as usize)
+            .await
+            .map_err(|_| too_large())?;
+        let revision = slice_model_revision(&s, &spec.level, id).await?;
+        let (data, added, skipped): (Bytes, bool, Option<String>) =
+            match thumbnails_for_slice(&s.parts, &data, revision).await {
+                Ok(Some(new)) => (Bytes::from(new), true, None),
+                Ok(None) => (data, false, None),
+                Err(ThumbnailSkip::AlreadyHas) => (data, false, None),
+                Err(skip) => (data, false, Some(skip.to_string())),
+            };
+        thumbnails_added = added;
+        thumbnails_skipped = skipped;
+        let len = data.len() as u64;
+        let body = stream::iter([Ok::<Bytes, std::io::Error>(data)]);
+        let (mut f, created) = s.parts.add_file(spec, &c.username, body, len, max).await?;
+        if added {
+            f = s
+                .parts
+                .update_file(
+                    f.id,
+                    None,
+                    Some(Some("thumbnails added by starstar".into())),
+                )
+                .await?;
+        }
+        (f, created)
+    } else {
+        s.parts
+            .add_file(
+                spec,
+                &c.username,
+                body.into_data_stream(),
+                len,
+                s.config.max_upload_bytes,
+            )
+            .await?
+    };
     Ok((
         if created {
             StatusCode::CREATED
         } else {
             StatusCode::OK
         },
-        Json(f),
+        Json(FileUpload {
+            file: f,
+            thumbnails_added,
+            thumbnails_skipped,
+        }),
     ))
+}
+
+/// The model revision a setup file belongs to, or `None` for other levels.
+async fn slice_model_revision(
+    s: &AppState,
+    level: &FileLevel,
+    part: i64,
+) -> Result<Option<i64>, ApiError> {
+    let revision = match level {
+        FileLevel::Setup(id) => {
+            sqlx::query_scalar(
+                "SELECT model_revision_id FROM setup_revisions \
+                 WHERE setup_id=$1 AND part_id=$2 ORDER BY number DESC LIMIT 1",
+            )
+            .bind(id)
+            .bind(part)
+            .fetch_optional(&s.parts.pool)
+            .await
+        }
+        FileLevel::SetupRevision(id) => {
+            sqlx::query_scalar(
+                "SELECT model_revision_id FROM setup_revisions WHERE id=$1 AND part_id=$2",
+            )
+            .bind(id)
+            .bind(part)
+            .fetch_optional(&s.parts.pool)
+            .await
+        }
+        FileLevel::Part | FileLevel::ModelRevision(_) | FileLevel::LatestModelRevision => {
+            return Ok(None);
+        }
+    };
+    revision.map_err(|e| crate::store::StoreError::from(e).into())
 }
 async fn get_file(s: &AppState, id: i64) -> Result<PartFile, ApiError> {
     s.parts
@@ -356,6 +437,72 @@ async fn delete_file(
 ) -> Result<StatusCode, ApiError> {
     s.parts.delete_file(id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+async fn file_thumbnails(
+    _: Operator,
+    State(s): State<AppState>,
+    Path(id): Path<i64>,
+) -> Result<Json<PartFile>, ApiError> {
+    Ok(Json(add_missing_thumbnails(&s, id).await?))
+}
+
+/// Renders thumbnails for an existing slice from its model revision and stores
+/// the result as a replacement.
+pub(crate) async fn add_missing_thumbnails(s: &AppState, id: i64) -> Result<PartFile, ApiError> {
+    let old = s
+        .parts
+        .get_file(id)
+        .await?
+        .ok_or_else(|| ApiError::NotFound("file not found".into()))?;
+    if old.role != FileRole::Slice {
+        return Err(ApiError::Conflict("file is not a slice".into()));
+    }
+    let revision = old
+        .setup_revision_id
+        .ok_or_else(|| ApiError::Conflict("no setup revision".into()))?;
+    if old.has_preview {
+        return Err(ApiError::Conflict(ThumbnailSkip::AlreadyHas.to_string()));
+    }
+    let bytes = tokio::fs::read(s.parts.blobs.path(&old.sha256))
+        .await
+        .map_err(|_| ApiError::Internal("internal error".into()))?;
+    let model_revision: Option<i64> =
+        sqlx::query_scalar("SELECT model_revision_id FROM setup_revisions WHERE id=$1")
+            .bind(revision)
+            .fetch_optional(&s.parts.pool)
+            .await
+            .map_err(|e| ApiError::from(crate::store::StoreError::from(e)))?;
+    let new = thumbnails_for_slice(&s.parts, &bytes, model_revision)
+        .await
+        .map_err(|e| ApiError::Conflict(e.to_string()))?
+        .ok_or_else(|| ApiError::Conflict(ThumbnailSkip::AlreadyHas.to_string()))?;
+    let len = new.len() as u64;
+    let body = stream::iter([Ok::<Bytes, std::io::Error>(Bytes::from(new))]);
+    let (file, _) = s
+        .parts
+        .add_file(
+            UploadSpec {
+                part_id: old.part_id,
+                model_revision_id: None,
+                level: FileLevel::SetupRevision(revision),
+                role: FileRole::Slice,
+                name: old.name.clone(),
+                profile: old.target.and_then(|t| t.profile),
+                replace: true,
+            },
+            "starstar",
+            body,
+            len,
+            s.config.max_upload_bytes,
+        )
+        .await?;
+    Ok(s.parts
+        .update_file(
+            file.id,
+            None,
+            Some(Some("thumbnails added by starstar".into())),
+        )
+        .await?)
 }
 fn secure_asset(mut response: Response) -> Response {
     response.headers_mut().insert(

@@ -260,6 +260,74 @@ pub(crate) fn upload_file(ctx: &Ctx, part: &str, local: &Path, opts: UploadOpts)
     Ok(())
 }
 
+fn thumbnails(ctx: &Ctx, file_id: Option<i64>, part: Option<&str>, all: bool) -> CliResult<()> {
+    let targets: Vec<(i64, Option<String>)> = match (file_id, part) {
+        (Some(id), None) => vec![(id, None)],
+        (None, Some(part)) if all => {
+            let p = tree(ctx, resolve(ctx, part)?)?;
+            p.setups
+                .iter()
+                .flat_map(|s| s.revisions.iter())
+                .flat_map(|r| r.slices.iter())
+                .filter(|f| f.superseded_by.is_none() && !f.has_preview)
+                .map(|f| (f.id, Some(f.name.clone())))
+                .collect()
+        }
+        (None, Some(_)) => return Err(CliError::Usage("--part needs --all".into())),
+        _ => {
+            return Err(CliError::Usage(
+                "give a FILE_ID or --part with --all".into(),
+            ));
+        }
+    };
+    let mut results = Vec::new();
+    for (id, name) in targets {
+        let endpoint = ep(Method::POST, &["files", &id.to_string(), "thumbnails"]);
+        match ctx
+            .client()?
+            .send_json::<_, PartFile>(&endpoint, &json!({}))
+        {
+            Ok(f) => {
+                results.push(json!({"id":id,"name":f.name,"added":true}));
+            }
+            Err(CliError::Api {
+                status: 409,
+                message,
+            }) => {
+                results.push(json!({"id":id,"name":name,"added":false,"reason":message}));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    ctx.out.emit_value(&results, || {
+        if results.is_empty() {
+            return "no slices need thumbnails".to_owned();
+        }
+        results
+            .iter()
+            .map(|r| {
+                let id = r["id"].as_i64().unwrap_or_default();
+                let name = r["name"].as_str().unwrap_or("");
+                let label = if name.is_empty() {
+                    format!("ID {id}")
+                } else {
+                    format!("{name} (ID {id})")
+                };
+                if r["added"].as_bool() == Some(true) {
+                    format!("added thumbnails to {label}")
+                } else {
+                    format!(
+                        "skipped {label}: {}",
+                        r["reason"].as_str().unwrap_or("unknown reason")
+                    )
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    });
+    Ok(())
+}
+
 pub fn run(ctx: &Ctx, command: PartCommand) -> CliResult<()> {
     match command {
         PartCommand::Ls { search, sort } => {
@@ -380,6 +448,9 @@ pub fn run(ctx: &Ctx, command: PartCommand) -> CliResult<()> {
                 &json!({"profile":if profile.is_empty() { None } else { Some(profile) }}),
             )?;
             ctx.out.emit_value(&f, || format!("updated file {}", f.id));
+        }
+        PartCommand::Thumbnails { file_id, part, all } => {
+            thumbnails(ctx, file_id, part.as_deref(), all)?
         }
         PartCommand::Upload {
             part,

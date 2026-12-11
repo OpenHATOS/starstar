@@ -258,6 +258,17 @@ pub enum PartCommand {
     },
     /// Set a slice profile (an empty string clears it).
     Label { file_id: i64, profile: String },
+    /// Add preview thumbnails to slices that lack them.
+    Thumbnails {
+        /// File ID.
+        file_id: Option<i64>,
+        /// Part name or ID; needs --all.
+        #[arg(long)]
+        part: Option<String>,
+        /// Process every current slice of the part without a preview.
+        #[arg(long)]
+        all: bool,
+    },
     /// Upload a part file. Other files without --model-rev stay at part level.
     Upload {
         part: String,

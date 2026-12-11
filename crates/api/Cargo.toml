@@ -29,6 +29,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 starstar-shared.workspace = true
+starstar-printfile = { path = "../printfile" }
 subtle.workspace = true
 thiserror.workspace = true
 tower.workspace = true

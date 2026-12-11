@@ -2,6 +2,7 @@ pub mod blobs;
 pub mod parse;
 pub mod parts;
 pub mod store;
+pub mod thumbnails;
 
 use starstar_shared::Role;
 

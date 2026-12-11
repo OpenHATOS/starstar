@@ -291,3 +291,41 @@ fn label_clears_profile() {
         json!({"profile":null})
     );
 }
+
+#[test]
+fn part_thumbnails_all_reports_each_file() {
+    let (f, h) = setup();
+    let slice = |id: i64, name: &str, preview: bool| {
+        let mut f = uploaded_file();
+        f["id"] = json!(id);
+        f["name"] = json!(name);
+        f["role"] = json!("slice");
+        f["setup_revision_id"] = json!(13);
+        f["has_preview"] = json!(preview);
+        f
+    };
+    let mut t = tree();
+    t["setups"][0]["revisions"][0]["slices"] = json!([
+        slice(41, "one.bgcode", false),
+        slice(42, "two.bgcode", false),
+        slice(43, "has-preview.bgcode", true),
+    ]);
+    f.set("GET", "/api/parts/7", Canned::json(200, t));
+    f.set(
+        "POST",
+        "/api/files/41/thumbnails",
+        Canned::json(200, slice(41, "one.bgcode", true)),
+    );
+    f.set(
+        "POST",
+        "/api/files/42/thumbnails",
+        Canned::json(200, slice(42, "two.bgcode", true)),
+    );
+    let o = run(tok(&f, h.path()).args(["part", "thumbnails", "--part", "7", "--all"]));
+    assert_eq!(o.code, 0, "{}", o.stderr);
+    assert!(o.stdout.contains("one.bgcode"), "{}", o.stdout);
+    assert!(o.stdout.contains("two.bgcode"), "{}", o.stdout);
+    assert_eq!(f.find("POST", "/api/files/41/thumbnails").len(), 1);
+    assert_eq!(f.find("POST", "/api/files/42/thumbnails").len(), 1);
+    assert!(f.find("POST", "/api/files/43/thumbnails").is_empty());
+}

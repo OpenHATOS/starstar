@@ -97,9 +97,8 @@ Arguments:
 === part
 Manage parts and their files
 Usage: starstar part [OPTIONS] <COMMAND>
-Commands: ls, new, info, rm, rev, setup, upload, download
+Commands: ls, new, info, rm, rev, setup, setup-rev, edit, label, upload, download, thumbnails
 Identify <PART> by name or ID. Use name:X or id:N to disambiguate a numeric name that differs from the matching ID.
-
 === part ls
 Usage: starstar part ls [OPTIONS]
       --search <SEARCH>
@@ -139,6 +138,14 @@ Usage: starstar part edit [OPTIONS] <PART>
 Usage: starstar part label <FILE_ID> <PROFILE>
 An empty profile clears the label. Only slices have profiles.
 
+=== part thumbnails
+Usage: starstar part thumbnails [OPTIONS] [FILE_ID]
+Arguments:
+  <FILE_ID>                File ID
+      --part <PART>        Part name or ID; needs --all
+      --all                Process every current slice of the part without a preview
+Add preview thumbnails to a slice, rendered from its model revision's source file. The server adds them when a slice is uploaded and the revision has a source model; this command fills in slices that were uploaded before their model. `--part PART --all` handles every current slice of the part that has no preview. Each file reports `added` or `skipped` with the reason.
+
 === part upload
 Usage: starstar part upload [OPTIONS] <PART> <LOCAL>
       --role <ROLE>        Possible values: source, render, project_3mf, slice, other
@@ -148,7 +155,7 @@ Usage: starstar part upload [OPTIONS] <PART> <LOCAL>
       --profile <PROFILE>
       --replace
       --name <NAME>
-When --role is omitted, the role is inferred from the file name extension (using --name if supplied); an unrecognized extension needs --role. Slices and .3mf projects need --setup; --setup-rev requires --setup. Other files without --model-rev stay at part level. Setup names match case-insensitively. The result includes the server file and whether it was created or already existed. Profiles on non-slice uploads are ignored.
+When --role is omitted, the role is inferred from the file name extension (using --name if supplied); an unrecognized extension needs --role. Slices and .3mf projects need --setup; --setup-rev requires --setup. Other files without --model-rev stay at part level. Setup names match case-insensitively. The result includes the server file and whether it was created or already existed. Slices get preview thumbnails from the setup revision's model when it has a source file; the response also says whether thumbnails were added or why they were skipped. Profiles on non-slice uploads are ignored.
 
 CLI deletion of individual files, setups and revisions is not available; use the web UI or API. The API rejects deletion of a part’s last model revision. Part and setup names are trimmed and cannot be empty.
 

@@ -4559,6 +4559,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "sqlx",
+ "starstar-printfile",
  "starstar-shared",
  "subtle",
  "tempfile",
@@ -4585,6 +4586,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "starstar-api",
+ "starstar-printfile",
  "starstar-shared",
  "tempfile",
  "thiserror 2.0.21",
@@ -4610,12 +4612,14 @@ dependencies = [
 name = "starstar-printfile"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "bytemuck",
+ "flate2",
  "glam",
+ "image",
  "oxideav-ifc",
  "oxideav-step",
  "stl_io",
- "tempfile",
  "thiserror 2.0.21",
 ]
 

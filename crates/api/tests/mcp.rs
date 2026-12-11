@@ -267,6 +267,7 @@ const VIEWER_TOOLS: &[&str] = &[
 ];
 const OPERATOR_TOOLS: &[&str] = &[
     "part_match",
+    "part_add_thumbnails",
     "pause_job",
     "resume_job",
     "continue_job",
@@ -311,7 +312,7 @@ async fn tools_list_per_role() {
     assert_eq!(listed(Role::Operator).await, names(&operator));
     let all = listed(Role::Admin).await;
     assert_eq!(all, names(&admin));
-    assert_eq!(all.len(), 35);
+    assert_eq!(all.len(), 36);
     assert!(all.iter().all(|name| !name.starts_with("library_")));
 
     let t = token(&api, Role::Operator).await;
@@ -325,6 +326,14 @@ async fn tools_list_per_role() {
         .unwrap();
     assert_eq!(stop["annotations"]["readOnlyHint"], false);
     assert_eq!(stop["annotations"]["destructiveHint"], true);
+    let add = msg["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["name"] == "part_add_thumbnails")
+        .unwrap();
+    assert_eq!(add["annotations"]["readOnlyHint"], false);
+    assert_eq!(add["annotations"]["idempotentHint"], false);
 }
 
 #[tokio::test]
@@ -343,6 +352,7 @@ async fn every_tool_rejects_the_role_below_it() {
         let cam = json!({"id": "cam1"});
         vec![
             ("part_match", json!({"id": 1}), Role::Viewer),
+            ("part_add_thumbnails", json!({"file_id": 1}), Role::Viewer),
             ("pause_job", p(json!({"id": 42})), Role::Viewer),
             ("resume_job", p(json!({"id": 42})), Role::Viewer),
             ("continue_job", p(json!({"id": 42})), Role::Viewer),

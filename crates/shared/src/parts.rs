@@ -98,6 +98,18 @@ pub struct PartFile {
     pub uploaded_at: i64,
 }
 
+/// The response to a file upload: the stored file and what happened to its
+/// preview thumbnails.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileUpload {
+    #[serde(flatten)]
+    pub file: PartFile,
+    #[serde(default)]
+    pub thumbnails_added: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thumbnails_skipped: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ModelRevision {
     pub id: i64,

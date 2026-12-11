@@ -35,6 +35,12 @@ struct PartArgs {
 }
 #[derive(Deserialize, JsonSchema)]
 #[schemars(crate = "rmcp::schemars")]
+struct FileArgs {
+    /// File ID.
+    file_id: i64,
+}
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
 struct MatchArgs {
     /// Part ID.
     id: i64,
@@ -110,6 +116,22 @@ impl StarstarMcp {
             )
             .await,
             |v| structured_ok("matches", v),
+        ))
+    }
+    #[tool(
+        description = "Adds preview thumbnails to a slice from its model revision.",
+        annotations(read_only_hint = false, idempotent_hint = false)
+    )]
+    async fn part_add_thumbnails(
+        &self,
+        Parameters(args): Parameters<FileArgs>,
+        Extension(parts): Extension<Parts>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let caller = caller_of(&parts)?;
+        tool_try!(caller.require(EDIT_PARTS_ROLE));
+        Ok(outcome(
+            crate::routes::parts::add_missing_thumbnails(&self.state, args.file_id).await,
+            |v| structured_ok("file", v),
         ))
     }
 }
