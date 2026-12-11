@@ -95,12 +95,24 @@ pub fn run(ctx: &Ctx, args: SliceArgs) -> CliResult<()> {
         return Ok(());
     };
     match command {
-        SliceCommand::Profiles { printer } => profiles(
-            ctx,
-            &printer,
-            args.prusaslicer.as_deref(),
-            args.datadir.as_deref(),
-        ),
+        SliceCommand::Profiles { printer } => {
+            if args.upload.is_some()
+                || args.setup.is_some()
+                || args.setup_rev.is_some()
+                || args.profile.is_some()
+                || args.replace
+            {
+                return Err(CliError::Usage(
+                    "--upload and its flags cannot be used with `slice profiles`".into(),
+                ));
+            }
+            profiles(
+                ctx,
+                &printer,
+                args.prusaslicer.as_deref(),
+                args.datadir.as_deref(),
+            )
+        }
     }
 }
 

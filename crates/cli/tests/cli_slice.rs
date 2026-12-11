@@ -187,3 +187,28 @@ fn slice_upload_needs_setup() {
     assert!(o.stderr.contains("need --upload"), "{}", o.stderr);
     assert!(f.requests().is_empty());
 }
+
+#[test]
+fn slice_profiles_rejects_upload_flags() {
+    let f = FakeApi::start();
+    let h = tempfile::tempdir().unwrap();
+    let mut c = cli(&f, h.path());
+    c.env("STARSTAR_TOKEN", TOKEN).args([
+        "slice",
+        "--upload",
+        "widget",
+        "--setup",
+        "default",
+        "profiles",
+        "--printer",
+        "mk4",
+    ]);
+    let o = run(&mut c);
+    assert_eq!(o.code, 2);
+    assert!(
+        o.stderr.contains("cannot be used with `slice profiles`"),
+        "{}",
+        o.stderr
+    );
+    assert!(f.requests().is_empty());
+}
