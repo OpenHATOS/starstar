@@ -8,7 +8,7 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-use crate::mesh::{self, Format, Mesh, ModelError};
+use starstar_printfile::{Format, Mesh, ModelError, model as mesh};
 
 const POLL_INTERVAL: Duration = Duration::from_millis(200);
 

@@ -13,9 +13,7 @@ bytemuck = { version = "1", features = ["derive"] }
 clap.workspace = true
 eframe = { version = "0.37", default-features = false, features = ["accesskit", "default_fonts", "wayland", "wgpu", "x11"] }
 glam = "0.32"
-oxideav-ifc = { version = "0.0.4", default-features = false }
-oxideav-step = { version = "0.0.1", default-features = false }
-stl_io = "0.11"
+starstar-printfile = { path = "../printfile" }
 thiserror.workspace = true
 
 [dev-dependencies]

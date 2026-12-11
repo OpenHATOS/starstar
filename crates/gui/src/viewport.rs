@@ -7,7 +7,7 @@ use eframe::{
 use glam::{Mat4, Vec3};
 use wgpu::util::DeviceExt;
 
-use crate::mesh::Vertex;
+use starstar_printfile::Vertex;
 
 pub(crate) const DEPTH_BITS: u8 = 24;
 

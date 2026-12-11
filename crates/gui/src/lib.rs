@@ -1,5 +1,3 @@
-mod mesh;
-mod step_repair;
 mod viewport;
 mod watch;
 
@@ -11,10 +9,10 @@ use std::{
 };
 
 use eframe::{egui, egui_wgpu};
+use starstar_printfile::Format;
 use thiserror::Error;
 
 use crate::{
-    mesh::Format,
     viewport::{Camera, DEPTH_BITS, ModelGpu},
     watch::ModelWatcher,
 };

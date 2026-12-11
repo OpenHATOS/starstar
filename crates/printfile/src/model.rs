@@ -17,13 +17,18 @@ const MAX_STEP_OCCURRENCES: usize = 100_000;
 const MAX_ASSEMBLY_DEPTH: usize = 256;
 
 #[derive(Clone, Copy)]
-pub(crate) enum Format {
+pub enum Format {
     Stl,
     Step,
 }
 
 impl Format {
-    pub(crate) fn from_path(path: &Path) -> Result<Self, ModelError> {
+    /// Detects the model format from the file extension.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ModelError::Geometry`] when the extension is not supported.
+    pub fn from_path(path: &Path) -> Result<Self, ModelError> {
         let extension = path.extension().and_then(|ext| ext.to_str());
         match extension.map(str::to_ascii_lowercase).as_deref() {
             Some("stl") => Ok(Self::Stl),
@@ -34,7 +39,7 @@ impl Format {
 }
 
 #[derive(Debug, Error)]
-pub(crate) enum ModelError {
+pub enum ModelError {
     #[error(transparent)]
     Io(#[from] std::io::Error),
     #[error("{0}")]
@@ -45,10 +50,10 @@ pub(crate) enum ModelError {
 
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 #[repr(C)]
-pub(crate) struct Vertex {
-    pub(crate) position: [f32; 3],
-    pub(crate) normal: [f32; 3],
-    pub(crate) color: [f32; 3],
+pub struct Vertex {
+    pub position: [f32; 3],
+    pub normal: [f32; 3],
+    pub color: [f32; 3],
 }
 
 struct Triangle {
@@ -56,12 +61,18 @@ struct Triangle {
     color: [f32; 3],
 }
 
-pub(crate) struct Mesh {
-    pub(crate) vertices: Vec<Vertex>,
-    pub(crate) skipped_faces: Vec<String>,
+pub struct Mesh {
+    pub vertices: Vec<Vertex>,
+    pub skipped_faces: Vec<String>,
 }
 
-pub(crate) fn load(file: File, format: Format) -> Result<Mesh, ModelError> {
+/// Loads a model from an open file in the given format.
+///
+/// # Errors
+///
+/// Returns [`ModelError::Io`] on read failures, [`ModelError::Step`] for invalid
+/// STEP data, and [`ModelError::Geometry`] when the model has no usable geometry.
+pub fn load(file: File, format: Format) -> Result<Mesh, ModelError> {
     let mut reader = BufReader::new(file);
     let mut skipped_faces = Vec::new();
     let triangles = match format {
@@ -83,6 +94,16 @@ pub(crate) fn load(file: File, format: Format) -> Result<Mesh, ModelError> {
         vertices: normalize(triangles)?,
         skipped_faces,
     })
+}
+
+/// Opens a model file and loads it, detecting the format from its extension.
+///
+/// # Errors
+///
+/// Returns any error from opening the file or from [`load`].
+pub fn load_path(path: &Path) -> Result<Mesh, ModelError> {
+    let format = Format::from_path(path)?;
+    load(File::open(path)?, format)
 }
 
 fn step_triangles(source: &[u8], warnings: &mut Vec<String>) -> Result<Vec<Triangle>, ModelError> {
@@ -332,6 +353,18 @@ END-ISO-10303-21;";
         assert_eq!(triangles.len(), 1);
         assert_eq!(warnings.len(), 1);
         assert_eq!(skipped_face(&warnings[0]), Some(6));
+        Ok(())
+    }
+
+    #[test]
+    fn load_path_reads_cube_stl() -> Result<(), ModelError> {
+        let path = Path::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../prints/cube-12mm/cube-12mm.stl"
+        ));
+        let mesh = load_path(path)?;
+        assert!(!mesh.vertices.is_empty());
+        assert_eq!(mesh.vertices.len() % 3, 0);
         Ok(())
     }
 
