@@ -10,7 +10,9 @@ crates/*
 !crates/api/
 !crates/cli/
 !crates/gui/
+!crates/printfile/
 !crates/shared/
+!crates/slicer-conformance/
 crates/*/*
 !crates/api/Cargo.toml
 !crates/api/src/
@@ -18,8 +20,12 @@ crates/*/*
 !crates/cli/src/
 !crates/gui/Cargo.toml
 !crates/gui/src/
+!crates/printfile/Cargo.toml
+!crates/printfile/src/
 !crates/shared/Cargo.toml
 !crates/shared/src/
+!crates/slicer-conformance/Cargo.toml
+!crates/slicer-conformance/src/
 !web/
 web/*
 !web/package.json
