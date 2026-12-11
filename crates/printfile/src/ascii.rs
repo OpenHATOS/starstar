@@ -41,7 +41,7 @@ pub fn has_thumbnails(file: &[u8]) -> bool {
 }
 
 /// Removes every existing thumbnail block and its `;` marker lines.
-fn strip_blocks(text: &str) -> String {
+fn strip_blocks(text: &str) -> Result<String, InsertError> {
     let lines: Vec<&str> = text.split_inclusive('\n').collect();
     let mut drop = vec![false; lines.len()];
     let mut index = 0;
@@ -51,8 +51,9 @@ fn strip_blocks(text: &str) -> String {
             continue;
         }
         let Some(end) = (index..lines.len()).find(|&line| is_end(lines[line])) else {
-            drop[index..].fill(true);
-            break;
+            return Err(InsertError::Malformed(
+                "unterminated thumbnail block".into(),
+            ));
         };
         drop[index..=end].fill(true);
         if index > 0 && lines[index - 1].trim() == ";" {
@@ -63,12 +64,12 @@ fn strip_blocks(text: &str) -> String {
         }
         index = end + 1;
     }
-    lines
+    Ok(lines
         .iter()
         .zip(drop)
         .filter(|(_, remove)| !remove)
         .map(|(line, _)| *line)
-        .collect()
+        .collect())
 }
 
 /// Returns the byte offset just after the header line and its blank line.
@@ -131,7 +132,7 @@ fn block(thumb: &Thumbnail) -> String {
 /// Returns [`InsertError::Text`] when `file` is not valid UTF-8.
 pub fn insert_thumbnails(file: &[u8], thumbs: &[Thumbnail]) -> Result<Vec<u8>, InsertError> {
     let text = std::str::from_utf8(file).map_err(|_| InsertError::Text)?;
-    let stripped = strip_blocks(text);
+    let stripped = strip_blocks(text)?;
     let offset = insert_offset(&stripped);
     let mut out = String::with_capacity(stripped.len() + thumbs.len() * 128);
     out.push_str(&stripped[..offset]);

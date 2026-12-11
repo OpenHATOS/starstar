@@ -42,6 +42,8 @@ pub enum InsertError {
     Bgcode,
     #[error("print file is not valid UTF-8 text G-code")]
     Text,
+    #[error("print file is malformed: {0}")]
+    Malformed(String),
     #[error("thumbnail data is too large for a binary G-code block")]
     ThumbnailTooLarge,
 }

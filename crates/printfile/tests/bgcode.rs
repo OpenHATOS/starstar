@@ -120,6 +120,29 @@ fn mk4s_has_no_thumbnails_then_has_them() {
 }
 
 #[test]
+fn thumbnails_land_after_printer_metadata() {
+    let thumbnails = render_thumbnails(MK4S);
+    let output = insert_thumbnails(MK4S, &thumbnails).expect("insertion succeeds");
+    let blocks = parse(&output);
+    let printer = blocks
+        .iter()
+        .position(|block| block.kind == 3)
+        .expect("printer metadata block");
+    assert_eq!(
+        blocks[printer + 1..printer + 1 + thumbnails.len()]
+            .iter()
+            .map(|block| block.kind)
+            .collect::<Vec<_>>(),
+        vec![5; thumbnails.len()]
+    );
+    let first_gcode = blocks
+        .iter()
+        .position(|block| block.kind == 1)
+        .expect("g-code block");
+    assert!(printer + 1 + thumbnails.len() <= first_gcode);
+}
+
+#[test]
 fn insert_keeps_gcode_blocks_identical() {
     let thumbnails = render_thumbnails(MK4S);
     let output = insert_thumbnails(MK4S, &thumbnails).expect("insertion succeeds");
