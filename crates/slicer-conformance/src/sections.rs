@@ -1,5 +1,6 @@
 //! Split normalized G-code into the sections the conformance gate compares.
 
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 const LINE_1: &str = ";TYPE:Custom";
@@ -8,7 +9,8 @@ const FILAMENT_USED_MM: &str = "; filament used [mm] =";
 const CONFIG_BEGIN: &str = "; prusaslicer_config = begin";
 
 /// One comparison unit. Layer numbers count from zero.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum SectionId {
     Header,
     StartGcode,
