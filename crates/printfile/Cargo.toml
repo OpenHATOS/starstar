@@ -11,6 +11,7 @@ authors.workspace = true
 [dependencies]
 bytemuck = { version = "1", features = ["derive"] }
 glam = "0.32"
+image = { version = "0.25", default-features = false, features = ["png", "qoi", "jpeg"] }
 oxideav-ifc = { version = "0.0.4", default-features = false }
 oxideav-step = { version = "0.0.1", default-features = false }
 stl_io = "0.11"
