@@ -105,10 +105,13 @@ fn reads_thumbnails_key_from_bgcode() {
 
 #[test]
 fn mk4s_has_no_thumbnails_then_has_them() {
-    assert!(!has_thumbnails(MK4S));
-    let thumbnails = render_thumbnails(MK4S);
+    // The repository fixture now has thumbnails; strip them to exercise a
+    // file that arrives without any.
+    let stripped = insert_thumbnails(MK4S, &[]).expect("thumbnail removal");
+    assert!(!has_thumbnails(&stripped));
+    let thumbnails = render_thumbnails(&stripped);
     assert_eq!(thumbnails.len(), 4);
-    let output = insert_thumbnails(MK4S, &thumbnails).expect("insertion succeeds");
+    let output = insert_thumbnails(&stripped, &thumbnails).expect("insertion succeeds");
     assert!(has_thumbnails(&output));
 
     let png = parse(&output)
