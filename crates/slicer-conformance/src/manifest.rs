@@ -216,7 +216,7 @@ mod tests {
             prusaslicer: "2.9.7".into(),
             flatpak_runtime: "org.gnome.Platform/x86_64/50".into(),
             bundle_version: "2.5.16".into(),
-            bundle_sha256: "9ec670360fbd7610370f903b7bc1bac567ae8224ba343e7e51f5585bb41d30e936"
+            bundle_sha256: "9ec670360fbd7610370f903b7bc1bac567ae8224ba343e7e51f5585bb41d30e6"
                 .into(),
         }
     }
