@@ -66,6 +66,8 @@ pub enum Command {
     /// from the matching ID requires an explicit prefix.
     #[command(subcommand)]
     Part(PartCommand),
+    /// Slice a model locally with PrusaSlicer, adding preview thumbnails.
+    Slice(SliceArgs),
     /// List, inspect, upload, print and delete files on a printer.
     #[command(subcommand)]
     Files(FilesCommand),
@@ -282,6 +284,68 @@ pub enum PartCommand {
         output: Option<PathBuf>,
         #[arg(long)]
         force: bool,
+    },
+}
+
+/// Slice a model with PrusaSlicer.
+#[derive(Debug, Args)]
+#[command(subcommand_negates_reqs = true)]
+pub struct SliceArgs {
+    #[command(subcommand)]
+    pub command: Option<SliceCommand>,
+
+    /// Model to slice (.stl, .step or .stp).
+    #[arg(required = true)]
+    pub model: Option<PathBuf>,
+
+    /// Printer alias (`mk4`, `mk4s`, `mini`) or PrusaSlicer printer profile name.
+    #[arg(long, required = true)]
+    pub printer: Option<String>,
+
+    /// Print profile. Without it, the printer's first profile is used.
+    #[arg(long)]
+    pub print: Option<String>,
+
+    /// Filament profile. Without it, the print profile's first filament is used.
+    #[arg(long)]
+    pub filament: Option<String>,
+
+    /// Extra PrusaSlicer setting as KEY=VALUE; may be given more than once.
+    #[arg(long = "set", value_name = "KEY=VALUE")]
+    pub set: Vec<String>,
+
+    /// Output file. Defaults to the model path with `.bgcode` (or `.gcode`) instead.
+    #[arg(short, long)]
+    pub output: Option<PathBuf>,
+
+    /// Write text G-code instead of binary G-code.
+    #[arg(long)]
+    pub ascii: bool,
+
+    /// Do not add preview thumbnails.
+    #[arg(long)]
+    pub no_thumbnails: bool,
+
+    /// PrusaSlicer executable. Defaults to `STARSTAR_PRUSASLICER`, PATH, then Flatpak.
+    #[arg(long)]
+    pub prusaslicer: Option<PathBuf>,
+
+    /// PrusaSlicer profiles directory. Defaults to the standard Flatpak or local location.
+    #[arg(long)]
+    pub datadir: Option<PathBuf>,
+
+    /// Replace the output file if it exists.
+    #[arg(long)]
+    pub force: bool,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum SliceCommand {
+    /// List compatible print profiles and their filament profiles for a printer.
+    Profiles {
+        /// Printer alias (`mk4`, `mk4s`, `mini`) or PrusaSlicer printer profile name.
+        #[arg(long)]
+        printer: String,
     },
 }
 

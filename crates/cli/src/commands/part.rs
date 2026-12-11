@@ -1,4 +1,6 @@
 //! Parts library commands.
+use std::path::Path;
+
 use super::Ctx;
 use crate::{
     args::PartCommand,
@@ -153,6 +155,101 @@ fn render_tree(p: &Part) -> String {
     }
     lines.join("\n")
 }
+/// Options for attaching a file to a part.
+pub(crate) struct UploadOpts {
+    pub role: Option<String>,
+    pub setup: Option<String>,
+    pub setup_rev: Option<i32>,
+    pub model_rev: Option<i32>,
+    pub profile: Option<String>,
+    pub replace: bool,
+    pub name: Option<String>,
+}
+
+/// Uploads `local` to `part`, resolving roles and setup names first.
+pub(crate) fn upload_file(ctx: &Ctx, part: &str, local: &Path, opts: UploadOpts) -> CliResult<()> {
+    if !local.is_file() {
+        return Err(CliError::Usage(format!(
+            "{} is not a file",
+            local.display()
+        )));
+    }
+    let name = opts
+        .name
+        .or_else(|| {
+            local
+                .file_name()
+                .and_then(|s| s.to_str())
+                .map(str::to_owned)
+        })
+        .ok_or_else(|| CliError::Usage("file has no usable name".into()))?;
+    let role = match opts.role.as_deref() {
+        Some("source") => Some(FileRole::Source),
+        Some("render") => Some(FileRole::Render),
+        Some("project_3mf") => Some(FileRole::Project3mf),
+        Some("slice") => Some(FileRole::Slice),
+        Some("other") => Some(FileRole::Other),
+        Some(_) => None,
+        None => FileRole::infer(&name),
+    }
+    .ok_or_else(|| CliError::Usage("file role required; use --role".into()))?;
+    if matches!(role, FileRole::Project3mf | FileRole::Slice) && opts.setup.is_none() {
+        return Err(CliError::Usage(".3mf and slices need --setup".into()));
+    }
+    if opts.setup_rev.is_some() && opts.setup.is_none() {
+        return Err(CliError::Usage("--setup-rev needs --setup".into()));
+    }
+    let id = resolve(ctx, part)?;
+    let mut e = ep(Method::POST, &["parts", &id.to_string(), "files"]);
+    e.query.push(("name", name.clone()));
+    e.query.push(("role", role_name(role).into()));
+    if opts.setup.is_some() || opts.model_rev.is_some() {
+        let p = tree(ctx, id)?;
+        if let Some(n) = opts.model_rev {
+            let r = p
+                .model_revisions
+                .iter()
+                .find(|r| r.number == n)
+                .ok_or_else(|| CliError::Usage(format!("model revision {n} not found")))?;
+            e.query.push(("model_revision", r.id.to_string()));
+        }
+        if let Some(name) = opts.setup {
+            let s = p
+                .setups
+                .iter()
+                .find(|s| s.name.to_lowercase() == name.to_lowercase())
+                .ok_or_else(|| CliError::Usage(format!("setup {name:?} not found")))?;
+            if let Some(n) = opts.setup_rev {
+                let r = s
+                    .revisions
+                    .iter()
+                    .find(|r| r.number == n)
+                    .ok_or_else(|| CliError::Usage("setup revision not found".into()))?;
+                e.query.push(("setup_revision", r.id.to_string()));
+            } else {
+                e.query.push(("setup", s.id.to_string()));
+            }
+        }
+    }
+    if let Some(p) = opts.profile {
+        e.query.push(("profile", p));
+    }
+    if opts.replace {
+        e.query.push(("replace", "true".into()));
+    }
+    let (file, created): (PartFile, bool) = ctx.client()?.upload_json(&e, local)?;
+    ctx.out
+        .emit_value(&json!({"file":file,"created":created}), || {
+            format!(
+                "{} {} (ID {})",
+                if created { "uploaded" } else { "existing" },
+                file.name,
+                file.id
+            )
+        });
+    Ok(())
+}
+
 pub fn run(ctx: &Ctx, command: PartCommand) -> CliResult<()> {
     match command {
         PartCommand::Ls { search, sort } => {
@@ -284,85 +381,20 @@ pub fn run(ctx: &Ctx, command: PartCommand) -> CliResult<()> {
             profile,
             replace,
             name,
-        } => {
-            if !local.is_file() {
-                return Err(CliError::Usage(format!(
-                    "{} is not a file",
-                    local.display()
-                )));
-            }
-            let name = name
-                .or_else(|| {
-                    local
-                        .file_name()
-                        .and_then(|s| s.to_str())
-                        .map(str::to_owned)
-                })
-                .ok_or_else(|| CliError::Usage("file has no usable name".into()))?;
-            let role = match role.as_deref() {
-                Some("source") => Some(FileRole::Source),
-                Some("render") => Some(FileRole::Render),
-                Some("project_3mf") => Some(FileRole::Project3mf),
-                Some("slice") => Some(FileRole::Slice),
-                Some("other") => Some(FileRole::Other),
-                Some(_) => None,
-                None => FileRole::infer(&name),
-            }
-            .ok_or_else(|| CliError::Usage("file role required; use --role".into()))?;
-            if matches!(role, FileRole::Project3mf | FileRole::Slice) && setup.is_none() {
-                return Err(CliError::Usage(".3mf and slices need --setup".into()));
-            }
-            if setup_rev.is_some() && setup.is_none() {
-                return Err(CliError::Usage("--setup-rev needs --setup".into()));
-            }
-            let id = resolve(ctx, &part)?;
-            let mut e = ep(Method::POST, &["parts", &id.to_string(), "files"]);
-            e.query.push(("name", name.clone()));
-            e.query.push(("role", role_name(role).into()));
-            if setup.is_some() || model_rev.is_some() {
-                let p = tree(ctx, id)?;
-                if let Some(n) = model_rev {
-                    let r = p
-                        .model_revisions
-                        .iter()
-                        .find(|r| r.number == n)
-                        .ok_or_else(|| CliError::Usage(format!("model revision {n} not found")))?;
-                    e.query.push(("model_revision", r.id.to_string()));
-                }
-                if let Some(name) = setup {
-                    let s = p
-                        .setups
-                        .iter()
-                        .find(|s| s.name.to_lowercase() == name.to_lowercase())
-                        .ok_or_else(|| CliError::Usage(format!("setup {name:?} not found")))?;
-                    if let Some(n) = setup_rev {
-                        let r =
-                            s.revisions.iter().find(|r| r.number == n).ok_or_else(|| {
-                                CliError::Usage("setup revision not found".into())
-                            })?;
-                        e.query.push(("setup_revision", r.id.to_string()));
-                    } else {
-                        e.query.push(("setup", s.id.to_string()));
-                    }
-                }
-            }
-            if let Some(p) = profile {
-                e.query.push(("profile", p));
-            }
-            if replace {
-                e.query.push(("replace", "true".into()));
-            }
-            let (file, created): (PartFile, bool) = ctx.client()?.upload_json(&e, &local)?;
-            ctx.out
-                .emit_value(&json!({"file":file,"created":created}), || {
-                    format!(
-                        "{} {} (ID {})",
-                        if created { "uploaded" } else { "existing" },
-                        file.name,
-                        file.id
-                    )
-                });
-        }
+        } => upload_file(
+            ctx,
+            &part,
+            &local,
+            UploadOpts {
+                role,
+                setup,
+                setup_rev,
+                model_rev,
+                profile,
+                replace,
+                name,
+            },
+        )?,
         PartCommand::Download { id, output, force } => {
             let client = ctx.client()?;
             let file: PartFile = client.get_json(&ep(Method::GET, &["files", &id.to_string()]))?;

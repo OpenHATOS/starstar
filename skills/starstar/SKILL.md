@@ -1,6 +1,6 @@
 ---
 name: starstar
-description: Use when the user wants to 3D print something, send a sliced file (G-code, .bgcode) to a printer or over PrusaLink, or check printer status, the current print job, file transfers, storage or cameras on Prusa MK4 or MINI printers managed by starstar. Also use for the starstar CLI or MCP server, for signing in to starstar, and for previewing local STL or STEP models.
+description: Use when the user wants to 3D print something, slice a local model with PrusaSlicer, send a sliced file (G-code, .bgcode) to a printer or over PrusaLink, or check printer status, the current print job, file transfers, storage or cameras on Prusa MK4 or MINI printers managed by starstar. Also use for the starstar CLI or MCP server, for signing in to starstar, and for previewing local STL or STEP models.
 ---
 
 # starstar: control Prusa printers
@@ -17,7 +17,7 @@ Printers heat and move. A wrong command wastes filament or damages hardware.
 - Never pass `--yes` to `job stop`, `files rm`, `printer remove`, `part rm`, `user remove` or `update apply` unless the user told you to do that exact action. Without a terminal these commands fail with exit code 5 until `--yes` is given; that failure is the safety net, so do not "fix" it by adding the flag.
 - Never use `files rm --force` (it deletes a non-empty folder and everything in it) without explicit instruction.
 - Agents sign in as **operator**, never admin. `login` defaults to `--role operator`; leave it. Admin is for registering printers, deleting files, camera settings, firmware and users, which the user does themselves.
-- Slice for the right printer: an MK4 file will not run on an MK4S (it checks the model and nozzle), and the MINI needs its own file. starstar cannot tell an MK4 from an MK4S: `printer info` shows `kind: mk4` for both. Ask the user which one it is, or rely on their printer naming convention (for example a name or hostname that says MK4S).
+- Slice for the right printer: an MK4 file will not run on an MK4S (it checks the model and nozzle), and the MINI needs its own file. starstar cannot tell an MK4 from an MK4S: `printer info` shows `kind: mk4` for both. Ask the user which one it is, or rely on their printer naming convention (for example a name or hostname that says MK4S). `starstar slice --printer mk4s` (or `mk4`, `mini`) selects the matching PrusaSlicer profile.
 - Do not guess printer names. Run `starstar printer list`.
 
 ## Install the CLI
@@ -41,6 +41,46 @@ The preview works without a server or sign-in. Run `starstar-gui --help` for
 command syntax or `starstar-gui --skill` for the viewer’s agent instructions.
 On Linux, see the project's [desktop installation instructions](https://github.com/OpenHATOS/starstar#desktop-model-preview) to register its icon.
 
+## Slice a model
+
+`starstar slice` runs PrusaSlicer locally and adds preview thumbnails. It needs no
+server and no sign-in. Install PrusaSlicer or the Flatpak
+`com.prusa3d.PrusaSlicer` first.
+
+```sh
+starstar slice prints/cube-12mm/cube-12mm.stl --printer mk4
+starstar slice model.step --printer mk4s --print '0.20mm SPEED @MK4IS 0.4' --filament 'Prusament PLA @PGIS'
+starstar slice model.stl --printer mini --ascii
+starstar slice profiles --printer mk4
+```
+
+`--printer` takes an alias or a full PrusaSlicer printer profile name:
+
+| Alias | Printer profile |
+|---|---|
+| `mk4` | `Original Prusa MK4 Input Shaper 0.4 nozzle` |
+| `mk4s` | `Original Prusa MK4S HF0.4 nozzle` |
+| `mini` | `Original Prusa MINI & MINI+ Input Shaper` |
+
+Without `--print` or `--filament`, starstar uses the printer's first compatible
+print profile and first filament. Use `starstar slice profiles --printer <name>`
+to list the names; add `--json` to parse them. The output goes next to the model
+with the same name and `.bgcode` (`.gcode` with `--ascii`); `-o` chooses another
+path. An existing file is kept unless `--force` is given. `--set KEY=VALUE`
+passes extra PrusaSlicer settings and may be repeated.
+
+Thumbnails are rendered from the model and inserted unless `--no-thumbnails` is
+given or the model is a `.3mf` project. The summary line reports the profiles,
+PrusaSlicer version, estimated time, filament mass and thumbnail count.
+
+PrusaSlicer is found with `--prusaslicer`, then `STARSTAR_PRUSASLICER`, then
+`prusa-slicer` on `PATH`, then Flatpak. Profiles are copied from the standard
+Flatpak or local PrusaSlicer directory into a work directory under
+`~/.cache/starstar/slice/` (or `$XDG_CACHE_HOME/starstar/slice/`), which is
+removed after the run. Because the Flatpak has a private `/tmp`, starstar passes
+`--filesystem` for the work directory and the model directory. If the profiles
+are missing, open PrusaSlicer's Configuration Wizard once or pass `--datadir`.
+
 ## Sign in
 
 ```sh
@@ -54,7 +94,7 @@ Use `--no-browser` on a headless machine or when you cannot open a browser; ask 
 ## Print loop: model → slice → upload
 
 1. Model with the `cad-skills:cadquery` skill (or have the user supply STL/STEP).
-2. Slice with `cad-skills:prusaslicer` to binary G-code (`.bgcode`) for the target printer (MK4, MK4S or MINI), with the right filament profile. Use that skill only to slice: upload and print with `starstar files upload`, never its PrusaLink/curl step, which bypasses starstar's roles and audit.
+2. Slice with `starstar slice <MODEL> --printer <mk4|mk4s|mini>` (or the `cad-skills:prusaslicer` skill) to binary G-code (`.bgcode`) for the target printer, with the right filament profile. Upload and print with `starstar files upload`, never the skill's PrusaLink/curl step, which bypasses starstar's roles and audit.
 3. Check the printer is idle (safety rules above).
 4. Upload:
 
@@ -96,7 +136,7 @@ Poll `job show --json` every minute or so, not in a tight loop. `job pause`, `jo
 | 4 | role too low (403): ask the user, do not try to escalate |
 | 5 | destructive command needs `--yes` and there is no terminal |
 
-`--json` makes results and errors machine-readable; use it when parsing.
+`--json` makes results and errors machine-readable; use it when parsing. `starstar slice` uses the same codes: 1 when PrusaSlicer fails or writes no file, 2 for a bad `--set`, model or output, and 0 on success.
 
 ## Use MCP instead
 

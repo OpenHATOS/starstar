@@ -24,6 +24,7 @@ rpassword.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+starstar-printfile = { path = "../printfile" }
 starstar-shared.workspace = true
 tempfile.workspace = true
 thiserror.workspace = true

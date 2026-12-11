@@ -15,6 +15,7 @@ pub mod files;
 pub mod jobs;
 pub mod part;
 pub mod printers;
+pub mod slice;
 pub mod update;
 pub mod users;
 
@@ -96,6 +97,7 @@ pub fn dispatch(cli: Cli, out: Output) -> CliResult<()> {
         Command::Update(c) => update::run(&ctx, c),
         Command::Camera(c) => cameras::run(&ctx, c),
         Command::Part(c) => part::run(&ctx, c),
+        Command::Slice(args) => slice::run(&ctx, args),
         Command::Files(c) => files::run(&ctx, c),
         Command::Job(c) => jobs::run_job(&ctx, c),
         Command::Transfer(c) => jobs::run_transfer(&ctx, c),

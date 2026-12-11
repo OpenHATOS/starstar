@@ -157,6 +157,32 @@ Usage: starstar part download [OPTIONS] <ID>
   -o, --output <OUTPUT>
       --force
 
+=== slice
+Slice a model locally with PrusaSlicer, adding preview thumbnails
+Usage: starstar slice [OPTIONS] --printer <PRINTER> <MODEL>
+       starstar slice [OPTIONS] [MODEL] <COMMAND>
+Commands:
+  profiles  List compatible print profiles and their filament profiles for a printer
+Arguments:
+  <MODEL>  Model to slice (.stl, .step or .stp)
+      --printer <PRINTER>          Printer alias (`mk4`, `mk4s`, `mini`) or PrusaSlicer printer profile name
+      --print <PRINT>              Print profile. Without it, the printer's first profile is used
+      --filament <FILAMENT>        Filament profile. Without it, the print profile's first filament is used
+      --set <KEY=VALUE>            Extra PrusaSlicer setting as KEY=VALUE; may be given more than once
+  -o, --output <OUTPUT>            Output file. Defaults to the model path with `.bgcode` (or `.gcode`) instead
+      --ascii                      Write text G-code instead of binary G-code
+      --no-thumbnails              Do not add preview thumbnails
+      --prusaslicer <PRUSASLICER>  PrusaSlicer executable. Defaults to `STARSTAR_PRUSASLICER`, PATH, then Flatpak
+      --datadir <DATADIR>          PrusaSlicer profiles directory. Defaults to the standard Flatpak or local location
+      --force                      Replace the output file if it exists
+
+=== slice profiles
+List compatible print profiles and their filament profiles for a printer
+Usage: starstar slice profiles [OPTIONS] --printer <PRINTER>
+      --printer <PRINTER>  Printer alias (`mk4`, `mk4s`, `mini`) or PrusaSlicer printer profile name
+
+`starstar slice` runs PrusaSlicer locally; it needs no server or sign-in. Aliases: `mk4` = `Original Prusa MK4 Input Shaper 0.4 nozzle`, `mk4s` = `Original Prusa MK4S HF0.4 nozzle`, `mini` = `Original Prusa MINI & MINI+ Input Shaper`; other values are profile names. Without `--print` or `--filament`, the printer's first compatible print profile and its first filament are used, then PrusaSlicer's saved defaults for those presets. Output defaults to the model path with `.bgcode` (`.gcode` with `--ascii`, or when `--set binary_gcode=0`); an existing file needs `--force`. Newlines in `--set` values are written as `\n`; a `--set` without `=` is a usage error. PrusaSlicer is found with `--prusaslicer`, then `STARSTAR_PRUSASLICER`, then `prusa-slicer` on PATH, then Flatpak. Profiles are copied to a work directory under `~/.cache/starstar/slice/` (or `$XDG_CACHE_HOME/starstar/slice/`), which is removed afterwards; the Flatpak gets `--filesystem` for the work and model directories because its `/tmp` is private. Preview thumbnails come from the model and are inserted unless `--no-thumbnails` is given or the model is `.3mf`. The summary reports the profiles, PrusaSlicer version, estimated time, filament grams and thumbnail count. Without profiles, run PrusaSlicer's Configuration Wizard once or pass `--datadir`.
+
 === files
 List, inspect, upload, print and delete files on a printer
 Usage: starstar files [OPTIONS] <COMMAND>
@@ -460,7 +486,7 @@ Arguments:
   <NAME>  Printer name
 ```
 
-Exit codes: 0 success; 1 API, I/O, cancellation, or other failure (including HTTP 409); 2 bad arguments or client-side validation; 3 unauthenticated or HTTP 401; 4 HTTP 403; 5 confirmation required without a terminal. `--json` also makes errors machine-readable.
+Exit codes: 0 success; 1 API, I/O, cancellation, PrusaSlicer failure or other failure (including HTTP 409); 2 bad arguments or client-side validation; 3 unauthenticated or HTTP 401; 4 HTTP 403; 5 confirmation required without a terminal. `--json` also makes errors machine-readable.
 
 ## Desktop preview
 
