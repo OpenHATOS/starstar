@@ -52,7 +52,7 @@ below show that PrusaSlicer's output is a pure function of its inputs, so
 
 All commands ran on this workstation (x86_64, 16 threads, host glibc 2.44)
 against the Flatpak `com.prusa3d.PrusaSlicer` 2.9.7 (runtime glibc 2.42).
-Scratch files are in `~/.cache/starstar-slicer-research/`. The Flatpak has a
+Scratch files are in `/mnt/storage/projects/starstar-slicer-research/`. The Flatpak has a
 private `/tmp`, so working files must be outside `/tmp`, and each directory
 must be passed with `--filesystem=<dir>`.
 

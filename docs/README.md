@@ -24,6 +24,8 @@ Index of reference material for the starstar 3D printer management system.
 
 - [Grove Vision AI V2, XIAO ESP32-S3, and Raspberry Pi camera](research/2026-11-30-printer-sensor-hardware.md) covers camera compatibility, wiring, serial throughput, and audio capture.
 
+- [Native slicer characterization](research/2026-12-10-native-slicer-characterization.md): PrusaSlicer 2.9.7 is deterministic, so the Rust slicer can be tested for identical G-code; source map and bit-exactness hazards.
+- [Slicer design](superpowers/specs/2026-12-10-starstar-slicer-design.md) and [milestone 0 plan](superpowers/plans/2026-12-10-slicer-conformance-harness.md); [slicer handoff](slicer-handoff.md) for dev agents; [interim plan (wiki)](https://github.com/OpenHATOS/starstar/wiki/Slicer-Plan-Interim-Slice-And-Thumbnails).
 - [Rust slicing crate based on PrusaSlicer](research/2026-11-27-prusaslicer-rust-crate.md): what to copy from PrusaSlicer (profiles, bgcode, thumbnails) and what to keep running as the PrusaSlicer CLI.
 - [3D model viewer for STL and STEP](research/2026-11-27-web-model-viewer.md): three.js for STL, occt-import-js for STEP, and server-side options.
 

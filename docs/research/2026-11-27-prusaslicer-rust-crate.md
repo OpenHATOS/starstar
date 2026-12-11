@@ -2,6 +2,13 @@
 
 Date: 2026-11-27. Status: research only; nothing is built yet.
 
+> **Update 2026-12-11:** the advice not to port the slicing engine is
+> superseded by [the native slicer research](2026-12-10-native-slicer-characterization.md)
+> and [design](../superpowers/specs/2026-12-10-starstar-slicer-design.md).
+> The subprocess `slice` command and the thumbnail work described here
+> are now the interim milestone I0 (CLI-only slicing; thumbnails in the
+> CLI and API).
+
 ## Question
 
 Can we copy parts of PrusaSlicer into a separate Rust crate that both the CLI
