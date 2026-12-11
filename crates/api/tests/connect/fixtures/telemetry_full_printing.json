@@ -1,0 +1,1 @@
+{"job_id":12,"time_printing":340,"time_remaining":1800,"progress":15,"temp_bed":60.0,"target_bed":60.0,"speed":100,"flow":100,"axis_z":1.2,"tools":{"0":{"type":"FFF_PRINT_HEAD","active":true,"nozzle_temp":215.1,"nozzle_target_temp":215,"heatbreak_fan_rpm":5400,"print_fan_rpm":3200}},"state":"PRINTING"}

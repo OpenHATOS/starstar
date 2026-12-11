@@ -9,6 +9,7 @@ use axum::Router;
 
 pub mod auth;
 pub mod config;
+pub mod connect;
 pub mod error;
 pub mod library;
 pub mod mcp;
@@ -30,6 +31,7 @@ pub struct AppState {
     pub http: reqwest::Client,
     pub config: Arc<Config>,
     pub auth: Arc<auth::AuthStore>,
+    pub connect: Arc<connect::ConnectHub>,
 }
 
 /// Builds the API router for the given state.
@@ -38,6 +40,7 @@ pub fn router(state: AppState) -> Router {
     routes::router(state.clone())
         .merge(auth::router(state.clone()))
         .merge(mcp::router(state.clone()))
+        .merge(connect::router(state.connect.clone()))
         .merge(web::router(state.clone())) // last: owns the only fallback
         .layer(axum::middleware::from_fn_with_state(
             state,

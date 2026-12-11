@@ -89,6 +89,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         auth: Arc::new(AuthStore::new(db.clone(), Clock::system(), hasher).await?),
         http: http_client()?,
         config: Arc::new(config.clone()),
+        connect: starstar_api::connect::ConnectHub::empty(),
     };
 
     if state.auth.user_count().await? == 0 {

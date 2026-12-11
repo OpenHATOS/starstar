@@ -368,6 +368,7 @@ impl TestApi {
     pub async fn start_with(config: Config) -> Self {
         let state = AppState {
             config: Arc::new(config),
+            connect: starstar_api::connect::ConnectHub::empty(),
             ..common::test_state().await
         };
         let fake = FakePrinter::start().await;

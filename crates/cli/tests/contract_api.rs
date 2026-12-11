@@ -68,6 +68,7 @@ impl RealApi {
                     public_url: url.clone(),
                     ..Config::default()
                 }),
+                connect: starstar_api::connect::ConnectHub::empty(),
             };
             if with_admin {
                 let hash = state.auth.hasher().hash(ADMIN_PASSWORD);

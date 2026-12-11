@@ -51,6 +51,7 @@ async fn health_endpoint_returns_503_when_database_is_unavailable() {
         ),
         http: http_client().unwrap(),
         config: Arc::new(Config::default()),
+        connect: starstar_api::connect::ConnectHub::empty(),
     };
     let app = router(state);
     let r = common::send(

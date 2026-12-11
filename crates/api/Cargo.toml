@@ -16,7 +16,7 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 image = { version = "0.25", default-features = false, features = ["png", "qoi", "jpeg", "webp"] }
 flate2 = "1"
 argon2.workspace = true
-axum.workspace = true
+axum = { workspace = true, features = ["ws"] }
 base64.workspace = true
 diqwest.workspace = true
 digest_auth.workspace = true
@@ -43,3 +43,6 @@ md-5.workspace = true
 tokio = { workspace = true, features = ["time"] }
 tempfile.workspace = true
 tower.workspace = true
+jsonschema = { version = "0.65.0", default-features = false }
+serde_yaml = "0.9.34"
+sha1 = "0.10"

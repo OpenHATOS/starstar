@@ -1,0 +1,1 @@
+{"temp_bed":24.3,"target_bed":0.0,"speed":100,"flow":100,"axis_x":125.0,"axis_y":105.0,"axis_z":10.0,"tools":{"0":{"type":"FFF_PRINT_HEAD","active":true,"nozzle_temp":25.4,"nozzle_target_temp":null,"heatbreak_fan_rpm":0,"print_fan_rpm":0}},"state":"IDLE"}

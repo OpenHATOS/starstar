@@ -45,6 +45,7 @@ pub async fn test_state() -> AppState {
         ),
         http: http_client().unwrap(),
         config: Arc::new(Config::default()),
+        connect: starstar_api::connect::ConnectHub::empty(),
     }
 }
 

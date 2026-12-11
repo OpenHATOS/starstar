@@ -1,0 +1,1 @@
+{"event":"STATE_CHANGED","data":{"code":"13101","title":"Filament runout","text":"Load filament","buttons":["Continue","Stop"]},"dialog_id":3,"state":"ATTENTION"}
