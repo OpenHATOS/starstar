@@ -4601,6 +4601,17 @@ dependencies = [
  "clap",
  "eframe",
  "glam",
+ "starstar-printfile",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "starstar-printfile"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
  "oxideav-ifc",
  "oxideav-step",
  "stl_io",
