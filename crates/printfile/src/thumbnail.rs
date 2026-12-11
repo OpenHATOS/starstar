@@ -236,6 +236,42 @@ mod tests {
     }
 
     #[test]
+    fn tall_model_renders_upright() {
+        let vertex = |position: [f32; 3]| Vertex {
+            position,
+            normal: [0.0, -1.0, 0.0],
+            color: [1.0; 3],
+        };
+        let a = vertex([-0.5, 0.0, -3.0]);
+        let b = vertex([0.5, 0.0, -3.0]);
+        let c = vertex([0.5, 0.0, 3.0]);
+        let d = vertex([-0.5, 0.0, 3.0]);
+        let mesh = Mesh {
+            vertices: vec![a, b, c, a, c, d],
+            skipped_faces: Vec::new(),
+        };
+        let image = render(&mesh, 160, 160, [255, 255, 255]);
+        let mut min_x = 160;
+        let mut max_x = 0;
+        let mut min_y = 160;
+        let mut max_y = 0;
+        for (x, y, pixel) in image.enumerate_pixels() {
+            if pixel[3] > 0 {
+                min_x = min_x.min(x);
+                max_x = max_x.max(x);
+                min_y = min_y.min(y);
+                max_y = max_y.max(y);
+            }
+        }
+        let width = max_x - min_x;
+        let height = max_y - min_y;
+        assert!(
+            height > width * 2,
+            "a Z-up tall model must render tall, got {width}x{height}"
+        );
+    }
+
+    #[test]
     fn render_is_deterministic() {
         let mesh = cube_mesh();
         let first = render(&mesh, 160, 120, [10, 200, 30]);

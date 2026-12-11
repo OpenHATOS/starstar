@@ -26,7 +26,13 @@ const ELEVATION: f32 = 35.0;
 /// term, using `color` for every surface.
 #[must_use]
 pub fn render(mesh: &Mesh, width: u16, height: u16, color: [u8; 3]) -> RgbaImage {
-    let mut image = RgbaImage::new(u32::from(width), u32::from(height));
+    // PrusaSlicer clears transparent thumbnails to a light grey, so naive
+    // filtering does not pull black into the silhouette.
+    let mut image = RgbaImage::from_pixel(
+        u32::from(width),
+        u32::from(height),
+        image::Rgba([102, 102, 102, 0]),
+    );
     let Some(camera) = Camera::new(mesh, width, height) else {
         return image;
     };
@@ -113,13 +119,15 @@ impl Camera {
         }
         let (sin_azimuth, cos_azimuth) = AZIMUTH.sin_cos();
         let (sin_elevation, cos_elevation) = ELEVATION.to_radians().sin_cos();
+        // Print models are Z-up; the camera sits front-right and above them.
         let view = [
             sin_azimuth * cos_elevation,
+            -cos_azimuth * cos_elevation,
             sin_elevation,
-            cos_azimuth * cos_elevation,
         ];
-        let right = normalize([view[2], 0.0, -view[0]])?;
-        let up = normalize(cross(right, [-view[0], -view[1], -view[2]]))?;
+        let forward = [-view[0], -view[1], -view[2]];
+        let right = normalize(cross(forward, [0.0, 0.0, 1.0]))?;
+        let up = normalize(cross(right, forward))?;
         let mut min_x = f32::INFINITY;
         let mut max_x = f32::NEG_INFINITY;
         let mut min_y = f32::INFINITY;
