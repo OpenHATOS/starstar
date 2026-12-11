@@ -7,6 +7,10 @@ use starstar_printfile::{
 };
 use std::fmt;
 
+/// Largest slice that is buffered again for thumbnail rendering. Larger files
+/// are stored unchanged, as the preview parser does.
+pub const MAX_THUMBNAIL_BYTES: usize = 64 * 1024 * 1024;
+
 /// Why a slice did not get thumbnails from its source model.
 #[derive(Debug, Clone)]
 pub enum ThumbnailSkip {
@@ -59,10 +63,11 @@ pub async fn thumbnails_for_slice(
     store: &PartsStore,
     slice_bytes: &[u8],
     model_revision_id: Option<i64>,
+    replace_existing: bool,
 ) -> Result<Option<Vec<u8>>, ThumbnailSkip> {
     let kind =
         detect(slice_bytes).ok_or_else(|| ThumbnailSkip::Unsupported("not a print file".into()))?;
-    if has_thumbnails(kind, slice_bytes) {
+    if !replace_existing && has_thumbnails(kind, slice_bytes) {
         return Err(ThumbnailSkip::AlreadyHas);
     }
     let revision = model_revision_id.ok_or(ThumbnailSkip::NoModelRevision)?;
@@ -80,7 +85,7 @@ pub async fn thumbnails_for_slice(
     let name = row("name").map_err(|e| ThumbnailSkip::Failed(e.to_string()))?;
     let sha = row("sha256").map_err(|e| ThumbnailSkip::Failed(e.to_string()))?;
     let format = Format::from_path(std::path::Path::new(&name))
-        .map_err(|e| ThumbnailSkip::Failed(e.to_string()))?;
+        .map_err(|_| ThumbnailSkip::Unsupported("source model format".into()))?;
     let source = store.blobs.path(&sha);
     let spec_text = config_value(kind, slice_bytes, "thumbnails").ok_or(ThumbnailSkip::NoSpec)?;
     let specs = parse_specs(&spec_text).map_err(|_| ThumbnailSkip::NoSpec)?;

@@ -310,6 +310,7 @@ async fn upload(
         name: q.name,
         profile: q.profile,
         replace: q.replace,
+        supersede: None,
     };
     let (f, created) = if role == FileRole::Slice {
         let max = s.config.max_upload_bytes;
@@ -323,18 +324,22 @@ async fn upload(
             .map_err(|_| too_large())?;
         let revision = slice_model_revision(&s, &spec.level, id).await?;
         let (data, added, skipped): (Bytes, bool, Option<String>) =
-            match thumbnails_for_slice(&s.parts, &data, revision).await {
-                Ok(Some(new)) => (Bytes::from(new), true, None),
-                Ok(None) => (data, false, None),
-                Err(ThumbnailSkip::AlreadyHas) => (data, false, None),
-                Err(skip) => (data, false, Some(skip.to_string())),
+            if data.len() > crate::library::thumbnails::MAX_THUMBNAIL_BYTES {
+                (data, false, Some("slice too large for thumbnails".into()))
+            } else {
+                match thumbnails_for_slice(&s.parts, &data, revision, false).await {
+                    Ok(Some(new)) => (Bytes::from(new), true, None),
+                    Ok(None) => (data, false, None),
+                    Err(ThumbnailSkip::AlreadyHas) => (data, false, None),
+                    Err(skip) => (data, false, Some(skip.to_string())),
+                }
             };
-        thumbnails_added = added;
-        thumbnails_skipped = skipped;
         let len = data.len() as u64;
         let body = stream::iter([Ok::<Bytes, std::io::Error>(data)]);
         let (mut f, created) = s.parts.add_file(spec, &c.username, body, len, max).await?;
-        if added {
+        thumbnails_added = added && created;
+        thumbnails_skipped = skipped;
+        if thumbnails_added {
             f = s
                 .parts
                 .update_file(
@@ -466,15 +471,21 @@ pub(crate) async fn add_missing_thumbnails(s: &AppState, id: i64) -> Result<Part
     let bytes = tokio::fs::read(s.parts.blobs.path(&old.sha256))
         .await
         .map_err(|_| ApiError::Internal("internal error".into()))?;
+    if bytes.len() > crate::library::thumbnails::MAX_THUMBNAIL_BYTES {
+        return Err(ApiError::Conflict("slice too large for thumbnails".into()));
+    }
     let model_revision: Option<i64> =
         sqlx::query_scalar("SELECT model_revision_id FROM setup_revisions WHERE id=$1")
             .bind(revision)
             .fetch_optional(&s.parts.pool)
             .await
             .map_err(|e| ApiError::from(crate::store::StoreError::from(e)))?;
-    let new = thumbnails_for_slice(&s.parts, &bytes, model_revision)
+    let new = thumbnails_for_slice(&s.parts, &bytes, model_revision, true)
         .await
-        .map_err(|e| ApiError::Conflict(e.to_string()))?
+        .map_err(|e| match e {
+            ThumbnailSkip::Failed(_) => ApiError::Internal("internal error".into()),
+            other => ApiError::Conflict(other.to_string()),
+        })?
         .ok_or_else(|| ApiError::Conflict(ThumbnailSkip::AlreadyHas.to_string()))?;
     let len = new.len() as u64;
     let body = stream::iter([Ok::<Bytes, std::io::Error>(Bytes::from(new))]);
@@ -489,6 +500,7 @@ pub(crate) async fn add_missing_thumbnails(s: &AppState, id: i64) -> Result<Part
                 name: old.name.clone(),
                 profile: old.target.and_then(|t| t.profile),
                 replace: true,
+                supersede: Some(old.id),
             },
             "starstar",
             body,

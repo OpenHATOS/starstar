@@ -20,6 +20,8 @@ pub struct UploadSpec {
     pub name: String,
     pub profile: Option<String>,
     pub replace: bool,
+    /// A current file this upload replaces, regardless of its slice identity.
+    pub supersede: Option<i64>,
 }
 impl PartsStore {
     pub async fn add_file<E>(
@@ -235,7 +237,18 @@ impl PartsStore {
             PrinterFamily::Mini => "mini",
         });
         let mut old = None;
-        if spec.role == FileRole::Slice
+        if let Some(supersede) = spec.supersede {
+            old = sqlx::query_scalar(
+                "SELECT id FROM part_files WHERE id=$1 AND part_id=$2 AND superseded_by IS NULL",
+            )
+            .bind(supersede)
+            .bind(spec.part_id)
+            .fetch_optional(&mut *tx)
+            .await?;
+            if old.is_none() {
+                return Err(missing("file to replace"));
+            }
+        } else if spec.role == FileRole::Slice
             && let (Some(f), Some(n)) = (family, nozzle)
         {
             let found = matching_slice(

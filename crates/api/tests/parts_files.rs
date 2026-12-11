@@ -46,6 +46,7 @@ async fn upload(
             name: name.into(),
             profile: profile.map(str::to_owned),
             replace,
+            supersede: None,
         },
         "u",
         stream::iter([Ok::<_, ()>(Bytes::from(data))]),
@@ -486,6 +487,7 @@ async fn project_override_and_empty_setup_revision() {
         name: "a.3mf".into(),
         profile: None,
         replace: false,
+        supersede: None,
     };
     let send = |spec| {
         s.add_file(
@@ -772,6 +774,7 @@ async fn empty_setup_revision_must_match_requested_model_for_threemf() {
                 name: "b.3mf".into(),
                 profile: None,
                 replace: false,
+                supersede: None,
             },
             "u",
             stream::iter([Ok::<_, ()>(Bytes::from(data))]),
