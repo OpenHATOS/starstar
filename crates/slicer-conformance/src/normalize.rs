@@ -3,6 +3,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 /// What the generator line becomes after normalization.
@@ -20,7 +21,8 @@ const ESTIMATE_PREFIXES: [&str; 2] = [
 ];
 
 /// How much of a G-code file to mask.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum MaskLevel {
     /// Only the generator line.
     Strict,
