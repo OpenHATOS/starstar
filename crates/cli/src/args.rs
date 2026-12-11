@@ -337,6 +337,26 @@ pub struct SliceArgs {
     /// Replace the output file if it exists.
     #[arg(long)]
     pub force: bool,
+
+    /// Upload the sliced file to a part after writing it.
+    #[arg(long, value_name = "PART")]
+    pub upload: Option<String>,
+
+    /// Part setup for --upload.
+    #[arg(long)]
+    pub setup: Option<String>,
+
+    /// Setup revision number for --upload.
+    #[arg(long)]
+    pub setup_rev: Option<i32>,
+
+    /// Slice profile label for --upload.
+    #[arg(long)]
+    pub profile: Option<String>,
+
+    /// Replace a file with the same name on --upload.
+    #[arg(long)]
+    pub replace: bool,
 }
 
 #[derive(Debug, Subcommand)]

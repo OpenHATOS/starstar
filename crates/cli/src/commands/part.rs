@@ -167,7 +167,12 @@ pub(crate) struct UploadOpts {
 }
 
 /// Uploads `local` to `part`, resolving roles and setup names first.
-pub(crate) fn upload_file(ctx: &Ctx, part: &str, local: &Path, opts: UploadOpts) -> CliResult<()> {
+pub(crate) fn upload(
+    ctx: &Ctx,
+    part: &str,
+    local: &Path,
+    opts: UploadOpts,
+) -> CliResult<(PartFile, bool)> {
     if !local.is_file() {
         return Err(CliError::Usage(format!(
             "{} is not a file",
@@ -237,7 +242,12 @@ pub(crate) fn upload_file(ctx: &Ctx, part: &str, local: &Path, opts: UploadOpts)
     if opts.replace {
         e.query.push(("replace", "true".into()));
     }
-    let (file, created): (PartFile, bool) = ctx.client()?.upload_json(&e, local)?;
+    ctx.client()?.upload_json(&e, local)
+}
+
+/// Uploads `local` to `part` and reports the result on standard output.
+pub(crate) fn upload_file(ctx: &Ctx, part: &str, local: &Path, opts: UploadOpts) -> CliResult<()> {
+    let (file, created) = upload(ctx, part, local, opts)?;
     ctx.out
         .emit_value(&json!({"file":file,"created":created}), || {
             format!(

@@ -7,6 +7,7 @@ use serde::Serialize;
 use starstar_printfile::{ascii, bgcode, load_path, make_thumbnails, parse_color, parse_specs};
 
 use super::Ctx;
+use super::part::{self, UploadOpts};
 use crate::args::{SliceArgs, SliceCommand};
 use crate::error::{CliError, CliResult};
 use crate::prusaslicer::{self, PrusaSlicer};
@@ -43,10 +44,32 @@ pub struct SliceSummary {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filament_grams: Option<f64>,
     pub thumbnails: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uploaded: Option<UploadedSummary>,
+}
+
+/// Where `slice --upload` sends the file and how the server files it.
+struct UploadTarget {
+    part: String,
+    setup: String,
+    setup_rev: Option<i32>,
+    profile: Option<String>,
+    replace: bool,
+}
+
+/// The part file created by `slice --upload`.
+#[derive(Debug, Serialize)]
+pub struct UploadedSummary {
+    pub part: String,
+    pub setup: String,
+    pub id: i64,
+    pub name: String,
+    pub created: bool,
 }
 
 pub fn run(ctx: &Ctx, args: SliceArgs) -> CliResult<()> {
     let Some(command) = args.command else {
+        let target = upload_target(&args)?;
         let options = SliceOptions {
             model: args
                 .model
@@ -64,7 +87,10 @@ pub fn run(ctx: &Ctx, args: SliceArgs) -> CliResult<()> {
             datadir: args.datadir,
             force: args.force,
         };
-        let summary = slice(&options)?;
+        let mut summary = slice(&options)?;
+        if let Some(target) = target {
+            summary.uploaded = Some(upload_summary(ctx, &summary.output, target)?);
+        }
         ctx.out.emit_value(&summary, || summary_line(&summary));
         return Ok(());
     };
@@ -73,13 +99,64 @@ pub fn run(ctx: &Ctx, args: SliceArgs) -> CliResult<()> {
     }
 }
 
+/// Validates the `--upload` flags and turns them into an upload target.
+fn upload_target(args: &SliceArgs) -> CliResult<Option<UploadTarget>> {
+    let Some(part) = &args.upload else {
+        if args.setup.is_some()
+            || args.setup_rev.is_some()
+            || args.profile.is_some()
+            || args.replace
+        {
+            return Err(CliError::Usage(
+                "--setup, --setup-rev, --profile and --replace need --upload".into(),
+            ));
+        }
+        return Ok(None);
+    };
+    let setup = args
+        .setup
+        .clone()
+        .ok_or_else(|| CliError::Usage("--upload needs --setup".into()))?;
+    Ok(Some(UploadTarget {
+        part: part.clone(),
+        setup,
+        setup_rev: args.setup_rev,
+        profile: args.profile.clone(),
+        replace: args.replace,
+    }))
+}
+
+fn upload_summary(ctx: &Ctx, path: &Path, target: UploadTarget) -> CliResult<UploadedSummary> {
+    let (file, created) = part::upload(
+        ctx,
+        &target.part,
+        path,
+        UploadOpts {
+            role: Some("slice".into()),
+            setup: Some(target.setup.clone()),
+            setup_rev: target.setup_rev,
+            model_rev: None,
+            profile: target.profile,
+            replace: target.replace,
+            name: None,
+        },
+    )?;
+    Ok(UploadedSummary {
+        part: target.part,
+        setup: target.setup,
+        id: file.id,
+        name: file.name,
+        created,
+    })
+}
+
 fn summary_line(summary: &SliceSummary) -> String {
     let version = summary.prusaslicer.as_deref().unwrap_or("-");
     let time = summary.estimated_time.as_deref().unwrap_or("-");
     let grams = summary
         .filament_grams
         .map_or_else(|| "-".to_owned(), |grams| format!("{grams:.2} g"));
-    format!(
+    let mut line = format!(
         "{}: {} | {} | {} | {} | {} | {} | {} thumbnails",
         summary.output.display(),
         summary.printer,
@@ -89,7 +166,22 @@ fn summary_line(summary: &SliceSummary) -> String {
         time,
         grams,
         summary.thumbnails
-    )
+    );
+    if let Some(uploaded) = &summary.uploaded {
+        line.push_str(&format!(
+            "\n{} {} (ID {}) to part {} setup {}",
+            if uploaded.created {
+                "uploaded"
+            } else {
+                "existing"
+            },
+            uploaded.name,
+            uploaded.id,
+            uploaded.part,
+            uploaded.setup
+        ));
+    }
+    line
 }
 
 fn profiles(ctx: &Ctx, printer: &str) -> CliResult<()> {
@@ -229,6 +321,7 @@ pub fn slice(options: &SliceOptions) -> CliResult<SliceSummary> {
         estimated_time,
         filament_grams,
         thumbnails,
+        uploaded: None,
     })
 }
 

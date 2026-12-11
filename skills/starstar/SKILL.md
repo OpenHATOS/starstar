@@ -51,6 +51,7 @@ server and no sign-in. Install PrusaSlicer or the Flatpak
 starstar slice prints/cube-12mm/cube-12mm.stl --printer mk4
 starstar slice model.step --printer mk4s --print '0.20mm SPEED @MK4IS 0.4' --filament 'Prusament PLA @PGIS'
 starstar slice model.stl --printer mini --ascii
+starstar slice model.stl --printer mk4 --upload cube --setup default
 starstar slice profiles --printer mk4
 ```
 
@@ -72,6 +73,13 @@ passes extra PrusaSlicer settings and may be repeated.
 Thumbnails are rendered from the model and inserted unless `--no-thumbnails` is
 given or the model is a `.3mf` project. The summary line reports the profiles,
 PrusaSlicer version, estimated time, filament mass and thumbnail count.
+
+`--upload <PART>` sends the finished file to a part as a `slice` file after it is
+written; it needs `--setup <NAME>`. `--setup-rev <N>` picks a setup revision,
+`--profile <P>` sets the slice profile label, and `--replace` replaces a file of
+the same name. The uploaded file uses the output file name. The summary then
+also reports the uploaded (or existing) file and its ID. The command needs the
+server and a sign-in only when `--upload` is given. Upload errors fail the run.
 
 PrusaSlicer is found with `--prusaslicer`, then `STARSTAR_PRUSASLICER`, then
 `prusa-slicer` on `PATH`, then Flatpak. Profiles are copied from the standard
