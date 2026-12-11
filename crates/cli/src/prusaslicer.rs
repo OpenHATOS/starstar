@@ -108,7 +108,7 @@ pub fn set_binary(pairs: &[String]) -> Option<bool> {
             continue;
         };
         if key.trim() == "binary_gcode" {
-            binary = Some(value.trim() != "0");
+            binary = Some(value.trim() == "1");
         }
     }
     binary
@@ -463,6 +463,8 @@ mod tests {
         let text = overrides_text(&["binary_gcode=1".into()], true).expect("valid pairs");
         assert_eq!(text, "binary_gcode = 1\n");
         assert_eq!(set_binary(&["binary_gcode=0".into()]), Some(false));
+        assert_eq!(set_binary(&["binary_gcode=false".into()]), Some(false));
+        assert_eq!(set_binary(&["binary_gcode=1".into()]), Some(true));
         assert_eq!(set_binary(&["fill_density=10%".into()]), None);
     }
 

@@ -95,7 +95,12 @@ pub fn run(ctx: &Ctx, args: SliceArgs) -> CliResult<()> {
         return Ok(());
     };
     match command {
-        SliceCommand::Profiles { printer } => profiles(ctx, &printer),
+        SliceCommand::Profiles { printer } => profiles(
+            ctx,
+            &printer,
+            args.prusaslicer.as_deref(),
+            args.datadir.as_deref(),
+        ),
     }
 }
 
@@ -184,9 +189,15 @@ fn summary_line(summary: &SliceSummary) -> String {
     line
 }
 
-fn profiles(ctx: &Ctx, printer: &str) -> CliResult<()> {
-    let slicer = PrusaSlicer::discover(None)?;
-    let query = slicer.query(prusaslicer::printer_preset(printer), None, &[])?;
+fn profiles(
+    ctx: &Ctx,
+    printer: &str,
+    prusaslicer: Option<&Path>,
+    datadir: Option<&Path>,
+) -> CliResult<()> {
+    let slicer = PrusaSlicer::discover(prusaslicer)?;
+    let filesystems: Vec<&Path> = datadir.into_iter().collect();
+    let query = slicer.query(prusaslicer::printer_preset(printer), datadir, &filesystems)?;
     ctx.out.emit_value(&query, || {
         let mut lines = vec![format!("printer: {}", query.printer_profile)];
         for print in &query.print_profiles {
@@ -343,6 +354,8 @@ fn resolve_presets(
             "PrusaSlicer listed no print profiles for {printer}"
         ))
     })?;
+    let print_given = print.is_some();
+    let filament_given = filament.is_some();
     let mut print = print.unwrap_or_else(|| first.name.clone());
     let chosen = query
         .print_profiles
@@ -364,10 +377,10 @@ fn resolve_presets(
     }
     let probe = work.join("probe.ini");
     let defaults = slicer.probe(printer, &print, &filament, datadir, &probe, filesystems)?;
-    if let Some(value) = defaults.print {
+    if !print_given && let Some(value) = defaults.print {
         print = value;
     }
-    if let Some(value) = defaults.filament {
+    if !filament_given && let Some(value) = defaults.filament {
         filament = value;
     }
     Ok((print, filament))
