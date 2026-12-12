@@ -48,8 +48,9 @@ fn corpus_printers() -> Vec<String> {
 
 fn reference_prints(printer: &str) -> BTreeMap<String, BTreeSet<String>> {
     let output = Command::new("flatpak")
+        .arg("run")
+        .arg(format!("--filesystem={}", datadir().display()))
         .args([
-            "run",
             "--command=prusa-slicer",
             "com.prusa3d.PrusaSlicer",
             "--datadir",

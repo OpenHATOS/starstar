@@ -38,6 +38,14 @@ fn evaluates_operators_and_indexing() {
     .unwrap());
     assert!(!evaluate_config(r"printer_notes=~/.*MINI.*/", &values).unwrap());
     assert!(evaluate_config(r"printer_notes!~/.*MINI.*/", &values).unwrap());
+
+    let multiline = BTreeMap::from([(
+        "printer_notes".to_owned(),
+        "first\nPRINTER_MODEL_MINIIS\nlast".to_owned(),
+    )]);
+    assert!(evaluate_config(r"printer_notes=~/.*MINIIS.*/", &multiline).unwrap());
+    let model = BTreeMap::from([("printer_model".to_owned(), "MK4S".to_owned())]);
+    assert!(!evaluate_config(r"printer_model=~/(MK4|MK4IS)/", &model).unwrap());
 }
 
 #[test]
