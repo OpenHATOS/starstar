@@ -65,7 +65,7 @@ impl Ini {
             sections[current]
                 .1
                 .values
-                .insert(key.to_owned(), unquote(value.trim()));
+                .insert(key.to_owned(), value.trim().to_owned());
         }
         Ok(Self { sections })
     }
@@ -84,14 +84,6 @@ impl Ini {
         self.sections
             .iter()
             .map(|(name, section)| (name.as_str(), section))
-    }
-}
-
-fn unquote(value: &str) -> String {
-    if value.len() >= 2 && value.starts_with('"') && value.ends_with('"') {
-        value[1..value.len() - 1].to_owned()
-    } else {
-        value.to_owned()
     }
 }
 
@@ -117,7 +109,7 @@ mod tests {
 # comment
 [print:base]
 layer_height = 0.2
-notes = "quoted value"
+notes = "\"quoted value\""
 end_gcode = "; done"
 
 [filament:PLA]
@@ -128,9 +120,12 @@ temperature = 210
         assert_eq!(ini.get("print:base").unwrap().values["layer_height"], "0.2");
         assert_eq!(
             ini.get("print:base").unwrap().values["notes"],
-            "quoted value"
+            r#""quoted value""#
         );
-        assert_eq!(ini.get("print:base").unwrap().values["end_gcode"], "; done");
+        assert_eq!(
+            ini.get("print:base").unwrap().values["end_gcode"],
+            "\"; done\""
+        );
         assert_eq!(
             ini.get("filament:PLA").unwrap().values["temperature"],
             "210"

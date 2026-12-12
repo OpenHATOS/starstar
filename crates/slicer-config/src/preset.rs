@@ -73,6 +73,12 @@ impl PresetBundle {
         self.section(kind, name).is_some()
     }
 
+    /// One raw value of a preset, before inheritance.
+    #[must_use]
+    pub fn raw_value(&self, kind: &str, name: &str, key: &str) -> Option<&str> {
+        self.section(kind, name)?.get(key).map(String::as_str)
+    }
+
     /// Resolves a preset through its inheritance chain.
     ///
     /// # Errors

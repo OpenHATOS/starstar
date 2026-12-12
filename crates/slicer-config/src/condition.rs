@@ -31,7 +31,9 @@ impl From<&Value> for Elem {
                     .map(|value| value.map_or(Self::Nil, |value| Self::Number(f64::from(value))))
                     .collect(),
             ),
-            Value::String(value) | Value::Enum(value) => Self::Text(value.clone()),
+            Value::String(value) | Value::Enum(value) | Value::Raw(value) => {
+                Self::Text(value.clone())
+            }
             Value::Strings(values) | Value::Enums(values) => {
                 Self::Vector(values.iter().cloned().map(Self::Text).collect())
             }

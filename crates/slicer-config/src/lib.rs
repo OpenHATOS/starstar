@@ -5,6 +5,7 @@
 //! by the native slicer.
 
 pub mod condition;
+pub mod flat;
 pub mod float;
 pub mod ini;
 pub mod preset;

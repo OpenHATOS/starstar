@@ -32,7 +32,7 @@ fn evaluates_operators_and_indexing() {
     )
     .unwrap());
     assert!(evaluate_config(
-        r"nozzle_diameter[0]!=0.6 and printer_model!="MK2SMM" and ! (printer_notes=~/.*MINI.*/)",
+        r#"nozzle_diameter[0]!=0.6 and printer_model!="MK2SMM" and ! (printer_notes=~/.*MINI.*/)"#,
         &values
     )
     .unwrap());
