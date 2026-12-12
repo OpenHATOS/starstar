@@ -1,0 +1,230 @@
+# Milestone 0 suites. `binary` belongs to milestone 9.
+# Profile selectors use prefixes; the first compatible match wins.
+
+[[suites]]
+name = "smoke"
+tier = "core"
+models = [["models/cube-12mm.stl"]]
+entries = ["presets", "flat"]
+printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+prints = { prefixes = ["0.20mm SPEED"] }
+filaments = { prefixes = ["Prusament PLA"] }
+
+[[suites]]
+name = "config-sweep"
+tier = "extended"
+models = [["models/box-20.stl"]]
+entries = ["presets"]
+printers = [
+    "Original Prusa MK4 Input Shaper 0.4 nozzle",
+    "Original Prusa MK4 Input Shaper 0.25 nozzle",
+    "Original Prusa MK4 Input Shaper 0.6 nozzle",
+    "Original Prusa MK4S HF0.4 nozzle",
+    "Original Prusa MINI & MINI+ Input Shaper",
+]
+prints = "all_compatible"
+filaments = { prefixes = ["Prusament PLA", "Prusament PETG", "Prusament ASA", "Prusament PC Blend", "Generic FLEX"] }
+
+[[suites]]
+name = "flat-sweep"
+tier = "extended"
+models = [["models/box-20.stl"]]
+entries = ["flat"]
+printers = [
+    "Original Prusa MK4 Input Shaper 0.4 nozzle",
+    "Original Prusa MK4 Input Shaper 0.25 nozzle",
+    "Original Prusa MK4 Input Shaper 0.6 nozzle",
+    "Original Prusa MK4S HF0.4 nozzle",
+    "Original Prusa MINI & MINI+ Input Shaper",
+]
+prints = "all_compatible"
+filaments = { prefixes = ["Prusament PLA", "Prusament PETG", "Prusament ASA", "Prusament PC Blend", "Generic FLEX"] }
+
+[[suites]]
+name = "placeholder"
+tier = "core"
+models = [["models/box-20.stl"]]
+entries = ["presets"]
+printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+prints = "default"
+filaments = "default"
+overrides = [
+    { start_gcode = '{2 + 3 * 4}' },
+    { start_gcode = '{1 < 2 ? "yes" : "no"}' },
+    { start_gcode = '{if true}on{else}off{endif}' },
+    { start_gcode = '{if false}a{elsif true}b{else}c{endif}' },
+    { start_gcode = '{("abc" =~ /b/) ? "match" : "no"}' },
+    { start_gcode = '{min(3, 5)} {max(3, 5)}' },
+    { start_gcode = '{local x = 5}{global y = 6}{x + y}' },
+]
+
+[[suites]]
+name = "perimeters"
+tier = "core"
+models = [
+    ["models/box-20.stl"],
+    ["models/cylinder-r8-h15.stl"],
+    ["models/tee.stl"],
+    ["models/thin-wall.stl"],
+]
+entries = ["presets"]
+printers = [
+    "Original Prusa MK4 Input Shaper 0.4 nozzle",
+    "Original Prusa MINI & MINI+ Input Shaper",
+]
+prints = "default"
+filaments = "default"
+overrides = [
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "classic", perimeters = "1" },
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "classic", perimeters = "2" },
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "classic", perimeters = "3" },
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "classic", perimeters = "4" },
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "arachne", perimeters = "1" },
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "arachne", perimeters = "2" },
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "arachne", perimeters = "3" },
+    { fill_density = "0%", top_solid_layers = "0", bottom_solid_layers = "0", perimeter_generator = "arachne", perimeters = "4" },
+    { seam_position = "aligned" },
+    { seam_position = "nearest" },
+    { seam_position = "random" },
+    { seam_position = "rear" },
+]
+
+[[suites]]
+name = "infill"
+tier = "core"
+models = [["models/box-20.stl"], ["models/tee.stl"]]
+entries = ["presets"]
+printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+prints = "default"
+filaments = "default"
+overrides = [
+    { fill_pattern = "rectilinear", fill_density = "15%" },
+    { fill_pattern = "rectilinear", fill_density = "40%" },
+    { fill_pattern = "rectilinear", fill_density = "100%" },
+    { fill_pattern = "alignedrectilinear", fill_density = "15%" },
+    { fill_pattern = "alignedrectilinear", fill_density = "40%" },
+    { fill_pattern = "alignedrectilinear", fill_density = "100%" },
+    { fill_pattern = "grid", fill_density = "15%" },
+    { fill_pattern = "grid", fill_density = "40%" },
+    { fill_pattern = "triangles", fill_density = "15%" },
+    { fill_pattern = "triangles", fill_density = "40%" },
+    { fill_pattern = "stars", fill_density = "15%" },
+    { fill_pattern = "stars", fill_density = "40%" },
+    { fill_pattern = "cubic", fill_density = "15%" },
+    { fill_pattern = "cubic", fill_density = "40%" },
+    { fill_pattern = "line", fill_density = "15%" },
+    { fill_pattern = "line", fill_density = "40%" },
+    { fill_pattern = "concentric", fill_density = "15%" },
+    { fill_pattern = "concentric", fill_density = "40%" },
+    { fill_pattern = "concentric", fill_density = "100%" },
+    { fill_pattern = "honeycomb", fill_density = "15%" },
+    { fill_pattern = "honeycomb", fill_density = "40%" },
+    { fill_pattern = "3dhoneycomb", fill_density = "15%" },
+    { fill_pattern = "3dhoneycomb", fill_density = "40%" },
+    { fill_pattern = "gyroid", fill_density = "15%" },
+    { fill_pattern = "gyroid", fill_density = "40%" },
+    { fill_pattern = "hilbertcurve", fill_density = "15%" },
+    { fill_pattern = "hilbertcurve", fill_density = "40%" },
+    { fill_pattern = "hilbertcurve", fill_density = "100%" },
+    { fill_pattern = "archimedeanchords", fill_density = "15%" },
+    { fill_pattern = "archimedeanchords", fill_density = "40%" },
+    { fill_pattern = "archimedeanchords", fill_density = "100%" },
+    { fill_pattern = "octagramspiral", fill_density = "15%" },
+    { fill_pattern = "octagramspiral", fill_density = "40%" },
+    { fill_pattern = "octagramspiral", fill_density = "100%" },
+    { fill_pattern = "adaptivecubic", fill_density = "15%" },
+    { fill_pattern = "adaptivecubic", fill_density = "40%" },
+    { fill_pattern = "supportcubic", fill_density = "15%" },
+    { fill_pattern = "supportcubic", fill_density = "40%" },
+    { fill_pattern = "zigzag", fill_density = "15%" },
+    { fill_pattern = "zigzag", fill_density = "40%" },
+    { top_fill_pattern = "rectilinear" },
+    { top_fill_pattern = "monotonic" },
+    { top_fill_pattern = "monotoniclines" },
+    { top_fill_pattern = "alignedrectilinear" },
+    { top_fill_pattern = "concentric" },
+    { top_fill_pattern = "hilbertcurve" },
+    { top_fill_pattern = "archimedeanchords" },
+    { top_fill_pattern = "octagramspiral" },
+    { bottom_fill_pattern = "rectilinear" },
+    { bottom_fill_pattern = "monotonic" },
+    { bottom_fill_pattern = "monotoniclines" },
+    { bottom_fill_pattern = "alignedrectilinear" },
+    { bottom_fill_pattern = "concentric" },
+    { bottom_fill_pattern = "hilbertcurve" },
+    { bottom_fill_pattern = "archimedeanchords" },
+    { bottom_fill_pattern = "octagramspiral" },
+]
+
+[[suites]]
+name = "features"
+tier = "core"
+models = [
+    ["models/box-20.stl"],
+    ["models/bridge.stl"],
+    ["models/ramp-45.stl"],
+    ["models/tee.stl"],
+    ["models/thin-wall.stl"],
+]
+entries = ["presets"]
+printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+prints = "default"
+filaments = "default"
+overrides = [
+    { bridge_angle = "30" },
+    { overhang_perimeters = "1" },
+    { ironing = "1", ironing_type = "top" },
+    { brim_width = "5" },
+    { skirt_distance = "5", skirts = "2" },
+    { arc_fitting = "disabled" },
+    { arc_fitting = "emit_center" },
+    { z_hop = "0.4", z_hop_types = "Normal Lift" },
+    { avoid_crossing_perimeters = "1" },
+]
+
+[[suites]]
+name = "supports"
+tier = "core"
+models = [
+    ["models/tee.stl"],
+    ["models/ramp-30.stl"],
+    ["models/overhang.obj"],
+    ["models/U_overhang.obj"],
+]
+entries = ["presets"]
+printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+prints = "default"
+filaments = "default"
+overrides = [
+    { support_material = "1", support_material_style = "snug" },
+    { support_material = "1", support_material_style = "grid" },
+    { support_material = "1", support_material_style = "organic" },
+]
+
+[[suites]]
+name = "placement"
+tier = "core"
+models = [
+    ["models/box-20.stl"],
+    ["models/box-20.stl", "models/cylinder-r8-h15.stl"],
+    ["models/box-20.stl", "models/tee.stl", "models/thin-wall.stl"],
+    ["models/box-20.stl", "models/cylinder-r8-h15.stl", "models/tee.stl", "models/thin-wall.stl"],
+]
+entries = ["presets"]
+printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+prints = "default"
+filaments = "default"
+args = [[], ["--dont-arrange"], ["--center", "100,100"]]
+
+[[suites]]
+name = "fleet"
+tier = "extended"
+models = [["models/cube-12mm.stl"], ["models/20mm_cube.obj"]]
+entries = ["presets"]
+printers = [
+    "Original Prusa MK4 Input Shaper 0.4 nozzle",
+    "Original Prusa MK4S HF0.4 nozzle",
+    "Original Prusa MINI & MINI+ Input Shaper",
+]
+prints = "default"
+filaments = "default"
