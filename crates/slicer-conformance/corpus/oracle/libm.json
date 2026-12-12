@@ -1,0 +1,1416 @@
+{
+ "reference": {
+  "glibc": "2.42",
+  "runtime": "org.gnome.Platform/x86_64/50",
+  "prusaslicer": "2.9.7"
+ },
+ "host": {
+  "glibc": "2.44"
+ },
+ "identical": true,
+ "calls": [
+  {
+   "function": "sin",
+   "args": [
+    "0000000000000000"
+   ],
+   "result": "0000000000000000",
+   "host_result": "0000000000000000"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "0000000000000000"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "0000000000000000"
+   ],
+   "result": "0000000000000000",
+   "host_result": "0000000000000000"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "3fe0000000000000"
+   ],
+   "result": "3fdeaee8744b05f0",
+   "host_result": "3fdeaee8744b05f0"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "3fe0000000000000"
+   ],
+   "result": "3fec1528065b7d50",
+   "host_result": "3fec1528065b7d50"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "3fe0000000000000"
+   ],
+   "result": "3fe17b4f5bf3474a",
+   "host_result": "3fe17b4f5bf3474a"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "3fd0000000000000"
+   ],
+   "result": "3fcfaaeed4f31577",
+   "host_result": "3fcfaaeed4f31577"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "3fd0000000000000"
+   ],
+   "result": "3fef01549f7deea1",
+   "host_result": "3fef01549f7deea1"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "3fd0000000000000"
+   ],
+   "result": "3fd05785a43c4c56",
+   "host_result": "3fd05785a43c4c56"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "3ff0000000000000"
+   ],
+   "result": "3feaed548f090cee",
+   "host_result": "3feaed548f090cee"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "3ff0000000000000"
+   ],
+   "result": "3fe14a280fb5068c",
+   "host_result": "3fe14a280fb5068c"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "3ff0000000000000"
+   ],
+   "result": "3ff8eb245cbee3a6",
+   "host_result": "3ff8eb245cbee3a6"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "4000000000000000"
+   ],
+   "result": "3fed18f6ead1b446",
+   "host_result": "3fed18f6ead1b446"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "4000000000000000"
+   ],
+   "result": "bfdaa22657537205",
+   "host_result": "bfdaa22657537205"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "4000000000000000"
+   ],
+   "result": "c0017af62e0950f8",
+   "host_result": "c0017af62e0950f8"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "4008000000000000"
+   ],
+   "result": "3fc210386db6d55b",
+   "host_result": "3fc210386db6d55b"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "4008000000000000"
+   ],
+   "result": "bfefae04be85e5d2",
+   "host_result": "bfefae04be85e5d2"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "4008000000000000"
+   ],
+   "result": "bfc23ef71254b86f",
+   "host_result": "bfc23ef71254b86f"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "4024000000000000"
+   ],
+   "result": "bfe1689ef5f34f52",
+   "host_result": "bfe1689ef5f34f52"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "4024000000000000"
+   ],
+   "result": "bfead9ac890c6b1f",
+   "host_result": "bfead9ac890c6b1f"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "4024000000000000"
+   ],
+   "result": "3fe4bf5f34be3782",
+   "host_result": "3fe4bf5f34be3782"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "4005bf0a8b145769"
+   ],
+   "result": "3fda4a3d9c2131df",
+   "host_result": "3fda4a3d9c2131df"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "4005bf0a8b145769"
+   ],
+   "result": "bfed2cec9a554007",
+   "host_result": "bfed2cec9a554007"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "4005bf0a8b145769"
+   ],
+   "result": "bfdcd5cdb683b402",
+   "host_result": "bfdcd5cdb683b402"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "400921fb54442d18"
+   ],
+   "result": "3ca1a62633145c07",
+   "host_result": "3ca1a62633145c07"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "400921fb54442d18"
+   ],
+   "result": "bff0000000000000",
+   "host_result": "bff0000000000000"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "400921fb54442d18"
+   ],
+   "result": "bca1a62633145c07",
+   "host_result": "bca1a62633145c07"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "bfe0000000000000"
+   ],
+   "result": "bfdeaee8744b05f0",
+   "host_result": "bfdeaee8744b05f0"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "bfe0000000000000"
+   ],
+   "result": "3fec1528065b7d50",
+   "host_result": "3fec1528065b7d50"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "bfe0000000000000"
+   ],
+   "result": "bfe17b4f5bf3474a",
+   "host_result": "bfe17b4f5bf3474a"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "bff0000000000000"
+   ],
+   "result": "bfeaed548f090cee",
+   "host_result": "bfeaed548f090cee"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "bff0000000000000"
+   ],
+   "result": "3fe14a280fb5068c",
+   "host_result": "3fe14a280fb5068c"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "bff0000000000000"
+   ],
+   "result": "bff8eb245cbee3a6",
+   "host_result": "bff8eb245cbee3a6"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "c000000000000000"
+   ],
+   "result": "bfed18f6ead1b446",
+   "host_result": "bfed18f6ead1b446"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "c000000000000000"
+   ],
+   "result": "bfdaa22657537205",
+   "host_result": "bfdaa22657537205"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "c000000000000000"
+   ],
+   "result": "40017af62e0950f8",
+   "host_result": "40017af62e0950f8"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3e7ad7f29abcaf3b",
+   "host_result": "3e7ad7f29abcaf3b"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3fefffffffffffd3",
+   "host_result": "3fefffffffffffd3"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3e7ad7f29abcaf61",
+   "host_result": "3e7ad7f29abcaf61"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "0010000000000000"
+   ],
+   "result": "0010000000000000",
+   "host_result": "0010000000000000"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "0010000000000000"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "0010000000000000"
+   ],
+   "result": "0010000000000000",
+   "host_result": "0010000000000000"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "412e848000000000"
+   ],
+   "result": "bfd6664b2568d867",
+   "host_result": "bfd6664b2568d867"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "412e848000000000"
+   ],
+   "result": "3fedf9df9906d32c",
+   "host_result": "3fedf9df9906d32c"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "412e848000000000"
+   ],
+   "result": "bfd7e9768ab734c0",
+   "host_result": "bfd7e9768ab734c0"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "7e37e43c8800759c"
+   ],
+   "result": "bfea2c16b010e385",
+   "host_result": "bfea2c16b010e385"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "7e37e43c8800759c"
+   ],
+   "result": "bfe2699022adc4c1",
+   "host_result": "bfe2699022adc4c1"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "7e37e43c8800759c"
+   ],
+   "result": "3ff6be411f37ac77",
+   "host_result": "3ff6be411f37ac77"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "01a56e1fc2f8f359"
+   ],
+   "result": "01a56e1fc2f8f359",
+   "host_result": "01a56e1fc2f8f359"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "01a56e1fc2f8f359"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "01a56e1fc2f8f359"
+   ],
+   "result": "01a56e1fc2f8f359",
+   "host_result": "01a56e1fc2f8f359"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "401c000000000000"
+   ],
+   "result": "3fe50608c26d0a08",
+   "host_result": "3fe50608c26d0a08"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "401c000000000000"
+   ],
+   "result": "3fe81ff79ed92017",
+   "host_result": "3fe81ff79ed92017"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "401c000000000000"
+   ],
+   "result": "3febe2e6e13eea79",
+   "host_result": "3febe2e6e13eea79"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "c008000000000000"
+   ],
+   "result": "bfc210386db6d55b",
+   "host_result": "bfc210386db6d55b"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "c008000000000000"
+   ],
+   "result": "bfefae04be85e5d2",
+   "host_result": "bfefae04be85e5d2"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "c008000000000000"
+   ],
+   "result": "3fc23ef71254b86f",
+   "host_result": "3fc23ef71254b86f"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "c024000000000000"
+   ],
+   "result": "3fe1689ef5f34f52",
+   "host_result": "3fe1689ef5f34f52"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "c024000000000000"
+   ],
+   "result": "bfead9ac890c6b1f",
+   "host_result": "bfead9ac890c6b1f"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "c024000000000000"
+   ],
+   "result": "bfe4bf5f34be3782",
+   "host_result": "bfe4bf5f34be3782"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "4085e00000000000"
+   ],
+   "result": "3fe16834defaadb0",
+   "host_result": "3fe16834defaadb0"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "4085e00000000000"
+   ],
+   "result": "bfead9f150b2e096",
+   "host_result": "bfead9f150b2e096"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "4085e00000000000"
+   ],
+   "result": "bfe4beaba1020051",
+   "host_result": "bfe4beaba1020051"
+  },
+  {
+   "function": "sin",
+   "args": [
+    "c085e00000000000"
+   ],
+   "result": "bfe16834defaadb0",
+   "host_result": "bfe16834defaadb0"
+  },
+  {
+   "function": "cos",
+   "args": [
+    "c085e00000000000"
+   ],
+   "result": "bfead9f150b2e096",
+   "host_result": "bfead9f150b2e096"
+  },
+  {
+   "function": "tan",
+   "args": [
+    "c085e00000000000"
+   ],
+   "result": "3fe4beaba1020051",
+   "host_result": "3fe4beaba1020051"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "0000000000000000"
+   ],
+   "result": "3ff921fb54442d18",
+   "host_result": "3ff921fb54442d18"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "0000000000000000"
+   ],
+   "result": "0000000000000000",
+   "host_result": "0000000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "0000000000000000"
+   ],
+   "result": "fff0000000000000",
+   "host_result": "fff0000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "0000000000000000"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "3fe0000000000000"
+   ],
+   "result": "3ff0c152382d7366",
+   "host_result": "3ff0c152382d7366"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "3fe0000000000000"
+   ],
+   "result": "3fe0c152382d7366",
+   "host_result": "3fe0c152382d7366"
+  },
+  {
+   "function": "log",
+   "args": [
+    "3fe0000000000000"
+   ],
+   "result": "bfe62e42fefa39ef",
+   "host_result": "bfe62e42fefa39ef"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "3fe0000000000000"
+   ],
+   "result": "3ffa61298e1e069c",
+   "host_result": "3ffa61298e1e069c"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "3fd0000000000000"
+   ],
+   "result": "3ff51700e0c14b25",
+   "host_result": "3ff51700e0c14b25"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "3fd0000000000000"
+   ],
+   "result": "3fd02be9ce0b87cd",
+   "host_result": "3fd02be9ce0b87cd"
+  },
+  {
+   "function": "log",
+   "args": [
+    "3fd0000000000000"
+   ],
+   "result": "bff62e42fefa39ef",
+   "host_result": "bff62e42fefa39ef"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "3fd0000000000000"
+   ],
+   "result": "3ff48b5e3c3e8186",
+   "host_result": "3ff48b5e3c3e8186"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "3ff0000000000000"
+   ],
+   "result": "0000000000000000",
+   "host_result": "0000000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "3ff0000000000000"
+   ],
+   "result": "3ff921fb54442d18",
+   "host_result": "3ff921fb54442d18"
+  },
+  {
+   "function": "log",
+   "args": [
+    "3ff0000000000000"
+   ],
+   "result": "0000000000000000",
+   "host_result": "0000000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "3ff0000000000000"
+   ],
+   "result": "4005bf0a8b145769",
+   "host_result": "4005bf0a8b145769"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "4000000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "4000000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "4000000000000000"
+   ],
+   "result": "3fe62e42fefa39ef",
+   "host_result": "3fe62e42fefa39ef"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "4000000000000000"
+   ],
+   "result": "401d8e64b8d4ddae",
+   "host_result": "401d8e64b8d4ddae"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "4008000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "4008000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "4008000000000000"
+   ],
+   "result": "3ff193ea7aad030b",
+   "host_result": "3ff193ea7aad030b"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "4008000000000000"
+   ],
+   "result": "403415e5bf6fb106",
+   "host_result": "403415e5bf6fb106"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "4024000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "4024000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "4024000000000000"
+   ],
+   "result": "40026bb1bbb55516",
+   "host_result": "40026bb1bbb55516"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "4024000000000000"
+   ],
+   "result": "40d5829dcf950560",
+   "host_result": "40d5829dcf950560"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "4005bf0a8b145769"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "4005bf0a8b145769"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "4005bf0a8b145769"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "4005bf0a8b145769"
+   ],
+   "result": "402e4efb75e4527a",
+   "host_result": "402e4efb75e4527a"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "400921fb54442d18"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "400921fb54442d18"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "400921fb54442d18"
+   ],
+   "result": "3ff250d048e7a1bd",
+   "host_result": "3ff250d048e7a1bd"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "400921fb54442d18"
+   ],
+   "result": "403724046eb09339",
+   "host_result": "403724046eb09339"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "bfe0000000000000"
+   ],
+   "result": "4000c152382d7366",
+   "host_result": "4000c152382d7366"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "bfe0000000000000"
+   ],
+   "result": "bfe0c152382d7366",
+   "host_result": "bfe0c152382d7366"
+  },
+  {
+   "function": "log",
+   "args": [
+    "bfe0000000000000"
+   ],
+   "result": "fff8000000000000",
+   "host_result": "fff8000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "bfe0000000000000"
+   ],
+   "result": "3fe368b2fc6f960a",
+   "host_result": "3fe368b2fc6f960a"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "bff0000000000000"
+   ],
+   "result": "400921fb54442d18",
+   "host_result": "400921fb54442d18"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "bff0000000000000"
+   ],
+   "result": "bff921fb54442d18",
+   "host_result": "bff921fb54442d18"
+  },
+  {
+   "function": "log",
+   "args": [
+    "bff0000000000000"
+   ],
+   "result": "fff8000000000000",
+   "host_result": "fff8000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "bff0000000000000"
+   ],
+   "result": "3fd78b56362cef38",
+   "host_result": "3fd78b56362cef38"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "c000000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "c000000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "c000000000000000"
+   ],
+   "result": "fff8000000000000",
+   "host_result": "fff8000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "c000000000000000"
+   ],
+   "result": "3fc152aaa3bf81cc",
+   "host_result": "3fc152aaa3bf81cc"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3ff921fb396c3a7e",
+   "host_result": "3ff921fb396c3a7e"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3e7ad7f29abcaf55",
+   "host_result": "3e7ad7f29abcaf55"
+  },
+  {
+   "function": "log",
+   "args": [
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "c0301e3b843eaa73",
+   "host_result": "c0301e3b843eaa73"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3ff000001ad7f2b1",
+   "host_result": "3ff000001ad7f2b1"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "0010000000000000"
+   ],
+   "result": "3ff921fb54442d18",
+   "host_result": "3ff921fb54442d18"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "0010000000000000"
+   ],
+   "result": "0010000000000000",
+   "host_result": "0010000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "0010000000000000"
+   ],
+   "result": "c086232bdd7abcd2",
+   "host_result": "c086232bdd7abcd2"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "0010000000000000"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "412e848000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "412e848000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "412e848000000000"
+   ],
+   "result": "402ba18a998fffa0",
+   "host_result": "402ba18a998fffa0"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "412e848000000000"
+   ],
+   "result": "7ff0000000000000",
+   "host_result": "7ff0000000000000"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "7e37e43c8800759c"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "7e37e43c8800759c"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "7e37e43c8800759c"
+   ],
+   "result": "4085963447f87fb5",
+   "host_result": "4085963447f87fb5"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "7e37e43c8800759c"
+   ],
+   "result": "7ff0000000000000",
+   "host_result": "7ff0000000000000"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "01a56e1fc2f8f359"
+   ],
+   "result": "3ff921fb54442d18",
+   "host_result": "3ff921fb54442d18"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "01a56e1fc2f8f359"
+   ],
+   "result": "01a56e1fc2f8f359",
+   "host_result": "01a56e1fc2f8f359"
+  },
+  {
+   "function": "log",
+   "args": [
+    "01a56e1fc2f8f359"
+   ],
+   "result": "c085963447f87fb5",
+   "host_result": "c085963447f87fb5"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "01a56e1fc2f8f359"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "401c000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "401c000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "401c000000000000"
+   ],
+   "result": "3fff2272ae325a57",
+   "host_result": "3fff2272ae325a57"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "401c000000000000"
+   ],
+   "result": "409122885aaeddaa",
+   "host_result": "409122885aaeddaa"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "c008000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "c008000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "c008000000000000"
+   ],
+   "result": "fff8000000000000",
+   "host_result": "fff8000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "c008000000000000"
+   ],
+   "result": "3fa97db0ccceb0af",
+   "host_result": "3fa97db0ccceb0af"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "c024000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "c024000000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "c024000000000000"
+   ],
+   "result": "fff8000000000000",
+   "host_result": "fff8000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "c024000000000000"
+   ],
+   "result": "3f07cd79b5647c9b",
+   "host_result": "3f07cd79b5647c9b"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "4085e00000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "4085e00000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "4085e00000000000"
+   ],
+   "result": "401a344e6741ebab",
+   "host_result": "401a344e6741ebab"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "4085e00000000000"
+   ],
+   "result": "7f0d945df4f8ec8e",
+   "host_result": "7f0d945df4f8ec8e"
+  },
+  {
+   "function": "acos",
+   "args": [
+    "c085e00000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "asin",
+   "args": [
+    "c085e00000000000"
+   ],
+   "result": "7ff8000000000000",
+   "host_result": "7ff8000000000000"
+  },
+  {
+   "function": "log",
+   "args": [
+    "c085e00000000000"
+   ],
+   "result": "fff8000000000000",
+   "host_result": "fff8000000000000"
+  },
+  {
+   "function": "exp",
+   "args": [
+    "c085e00000000000"
+   ],
+   "result": "00d14f2b0fb9307f",
+   "host_result": "00d14f2b0fb9307f"
+  },
+  {
+   "function": "atan2",
+   "args": [
+    "3ff0000000000000",
+    "3ff0000000000000"
+   ],
+   "result": "3fe921fb54442d18",
+   "host_result": "3fe921fb54442d18"
+  },
+  {
+   "function": "atan2",
+   "args": [
+    "3ff0000000000000",
+    "bff0000000000000"
+   ],
+   "result": "4002d97c7f3321d2",
+   "host_result": "4002d97c7f3321d2"
+  },
+  {
+   "function": "atan2",
+   "args": [
+    "bff0000000000000",
+    "bff0000000000000"
+   ],
+   "result": "c002d97c7f3321d2",
+   "host_result": "c002d97c7f3321d2"
+  },
+  {
+   "function": "atan2",
+   "args": [
+    "0000000000000000",
+    "3ff0000000000000"
+   ],
+   "result": "0000000000000000",
+   "host_result": "0000000000000000"
+  },
+  {
+   "function": "atan2",
+   "args": [
+    "3e7ad7f29abcaf48",
+    "412e848000000000"
+   ],
+   "result": "3d3c25c268497681",
+   "host_result": "3d3c25c268497681"
+  },
+  {
+   "function": "pow",
+   "args": [
+    "4000000000000000",
+    "4024000000000000"
+   ],
+   "result": "4090000000000000",
+   "host_result": "4090000000000000"
+  },
+  {
+   "function": "pow",
+   "args": [
+    "4005bf0a8b145769",
+    "4008000000000000"
+   ],
+   "result": "403415e5bf6fb105",
+   "host_result": "403415e5bf6fb105"
+  },
+  {
+   "function": "pow",
+   "args": [
+    "4000000000000000",
+    "c000000000000000"
+   ],
+   "result": "3fd0000000000000",
+   "host_result": "3fd0000000000000"
+  },
+  {
+   "function": "pow",
+   "args": [
+    "4024000000000000",
+    "3fe0000000000000"
+   ],
+   "result": "40094c583ada5b53",
+   "host_result": "40094c583ada5b53"
+  },
+  {
+   "function": "pow",
+   "args": [
+    "3e7ad7f29abcaf48",
+    "3fe0000000000000"
+   ],
+   "result": "3f34b96be9c2da2c",
+   "host_result": "3f34b96be9c2da2c"
+  },
+  {
+   "function": "pow",
+   "args": [
+    "c000000000000000",
+    "4008000000000000"
+   ],
+   "result": "c020000000000000",
+   "host_result": "c020000000000000"
+  },
+  {
+   "function": "hypot",
+   "args": [
+    "4008000000000000",
+    "4010000000000000"
+   ],
+   "result": "4014000000000000",
+   "host_result": "4014000000000000"
+  },
+  {
+   "function": "hypot",
+   "args": [
+    "7e37e43c8800759c",
+    "7e37e43c8800759c"
+   ],
+   "result": "7e40e4d50f99b211",
+   "host_result": "7e40e4d50f99b211"
+  },
+  {
+   "function": "hypot",
+   "args": [
+    "01a56e1fc2f8f359",
+    "01a56e1fc2f8f359"
+   ],
+   "result": "01ae4e8d12762225",
+   "host_result": "01ae4e8d12762225"
+  },
+  {
+   "function": "hypot",
+   "args": [
+    "3ff0000000000000",
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3ff0000000000017",
+   "host_result": "3ff0000000000017"
+  },
+  {
+   "function": "fmod",
+   "args": [
+    "4024000000000000",
+    "4008000000000000"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "fmod",
+   "args": [
+    "c024000000000000",
+    "4008000000000000"
+   ],
+   "result": "bff0000000000000",
+   "host_result": "bff0000000000000"
+  },
+  {
+   "function": "fmod",
+   "args": [
+    "7e37e43c8800759c",
+    "401c000000000000"
+   ],
+   "result": "3ff0000000000000",
+   "host_result": "3ff0000000000000"
+  },
+  {
+   "function": "fmod",
+   "args": [
+    "3ff0000000000000",
+    "3e7ad7f29abcaf48"
+   ],
+   "result": "3c8a160000000000",
+   "host_result": "3c8a160000000000"
+  }
+ ]
+}
