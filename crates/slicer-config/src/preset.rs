@@ -57,12 +57,15 @@ impl PresetBundle {
     /// Returns [`BundleError`] if a preset directory or file cannot be read or parsed.
     pub fn load_user_presets(&mut self, datadir: &std::path::Path) -> Result<(), BundleError> {
         let mut pending = Vec::new();
+        let mut names = BTreeSet::new();
         for kind in ["print", "filament", "printer"] {
             let dir = datadir.join(kind);
-            if !dir.exists() {
-                continue;
-            }
-            for entry in std::fs::read_dir(dir)? {
+            let entries = match std::fs::read_dir(dir) {
+                Ok(entries) => entries,
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(err) => return Err(err.into()),
+            };
+            for entry in entries {
                 let path = entry?.path();
                 if !path
                     .extension()
@@ -76,8 +79,12 @@ impl PresetBundle {
                 if self.contains(kind, name) {
                     continue;
                 }
+                let full = format!("{kind}:{name}");
+                if !names.insert(full.clone()) {
+                    return Err(BundleError::DuplicatePreset(full));
+                }
                 let values = Ini::parse_flat(&std::fs::read_to_string(&path)?)?;
-                pending.push((format!("{kind}:{name}"), values));
+                pending.push((full, values));
             }
         }
         pending.sort_by(|a, b| a.0.cmp(&b.0));
@@ -201,6 +208,8 @@ pub enum BundleError {
     MissingPreset(String),
     #[error("inheritance cycle at {0:?}")]
     Cycle(String),
+    #[error("duplicate user preset {0:?}")]
+    DuplicatePreset(String),
     #[error("inheritance exceeds 256 levels")]
     InheritanceTooDeep,
     #[error("invalid inherited preset list: {0}")]
@@ -278,6 +287,21 @@ inherits = CycleA
                 .get("layer_height"),
             Some("0.1")
         );
+    }
+
+    #[test]
+    fn rejects_duplicate_user_preset_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let print = dir.path().join("print");
+        std::fs::create_dir(&print).unwrap();
+        std::fs::write(print.join("Same.ini"), "key = one\n").unwrap();
+        std::fs::write(print.join("Same.INI"), "key = two\n").unwrap();
+        let mut bundle = PresetBundle::parse("").unwrap();
+        assert!(matches!(
+            bundle.load_user_presets(dir.path()),
+            Err(BundleError::DuplicatePreset(_))
+        ));
+        assert!(!bundle.contains("print", "Same"));
     }
 
     #[test]

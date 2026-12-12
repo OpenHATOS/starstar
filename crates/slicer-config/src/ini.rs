@@ -76,7 +76,21 @@ impl Ini {
     ///
     /// Returns [`IniError`] for malformed text or embedded sections.
     pub fn parse_flat(text: &str) -> Result<Section, IniError> {
-        let document = Self::parse(&format!("[__flat__]\n{text}"))?;
+        let document = Self::parse(&format!("[__flat__]\n{text}")).map_err(|err| match err {
+            IniError::MalformedLine { line, text } => IniError::MalformedLine {
+                line: line - 1,
+                text,
+            },
+            IniError::DuplicateSection { line, section } => IniError::DuplicateSection {
+                line: line - 1,
+                section,
+            },
+            IniError::ValueOutsideSection { line, key } => IniError::ValueOutsideSection {
+                line: line - 1,
+                key,
+            },
+            other @ IniError::SectionsInFlatPreset => other,
+        })?;
         if document.sections.len() != 1 {
             return Err(IniError::SectionsInFlatPreset);
         }
@@ -158,6 +172,10 @@ temperature = 210
 
     #[test]
     fn parses_sectionless_fixture_and_rejects_embedded_sections() {
+        assert!(matches!(
+            Ini::parse_flat("bad"),
+            Err(IniError::MalformedLine { line: 1, .. })
+        ));
         let fixture = include_str!("../../../prints/cube-12mm/cube-12mm.MINI.ini");
         let section = Ini::parse_flat(fixture).unwrap();
         assert_eq!(
