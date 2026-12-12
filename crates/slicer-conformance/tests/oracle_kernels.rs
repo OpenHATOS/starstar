@@ -72,6 +72,63 @@ fn offset_and_slice_records_hold_expected_geometry() {
 }
 
 #[test]
+fn wall_and_fill_recordings_cover_all_slicer_patterns() {
+    let recordings: Recording =
+        serde_json::from_str(include_str!("../corpus/oracle/fill-kernels.json"))
+            .expect("valid fill recordings");
+    let mut patterns = BTreeSet::new();
+    let mut walls = 0;
+    for case in &recordings.cases {
+        assert!(case.response.get("error").is_none(), "{}", case.name);
+        match case.request["fn"].as_str() {
+            Some("arachne_walls") => {
+                walls += 1;
+                let groups = case.response["walls"].as_array().unwrap();
+                assert!(
+                    groups
+                        .iter()
+                        .any(|group| !group.as_array().unwrap().is_empty())
+                );
+            }
+            Some("fill_pattern") => {
+                patterns.insert(case.request["pattern"].as_str().unwrap());
+                assert!(
+                    !case.response["paths"].as_array().unwrap().is_empty(),
+                    "{}",
+                    case.name
+                );
+            }
+            other => panic!("unexpected kernel {other:?}"),
+        }
+    }
+    assert_eq!(walls, 2);
+    for pattern in [
+        "rectilinear",
+        "monotonic",
+        "monotoniclines",
+        "alignedrectilinear",
+        "grid",
+        "triangles",
+        "stars",
+        "cubic",
+        "line",
+        "concentric",
+        "honeycomb",
+        "3dhoneycomb",
+        "gyroid",
+        "hilbertcurve",
+        "archimedeanchords",
+        "octagramspiral",
+        "adaptivecubic",
+        "supportcubic",
+        "lightning",
+        "zigzag",
+    ] {
+        assert!(patterns.contains(pattern), "missing {pattern}");
+    }
+}
+
+#[test]
 fn sort_record_is_ordered() {
     let record = record();
     let case = record
