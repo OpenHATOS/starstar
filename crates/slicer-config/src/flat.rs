@@ -119,6 +119,8 @@ impl FlatConfig {
 
     /// Write the trailing `; key = value` config block.
     ///
+    /// Unlike PrusaSlicer, this excludes print-host Digest credentials.
+    ///
     /// # Errors
     ///
     /// Returns [`FlatError`] when a value cannot be serialized.
@@ -127,7 +129,11 @@ impl FlatConfig {
         for (key, value) in &self.values {
             if matches!(
                 key.as_str(),
-                "print_host" | "printhost_apikey" | "printhost_cafile"
+                "print_host"
+                    | "printhost_apikey"
+                    | "printhost_cafile"
+                    | "printhost_user"
+                    | "printhost_password"
             ) {
                 continue;
             }

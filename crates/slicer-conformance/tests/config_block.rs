@@ -6,6 +6,19 @@ use std::path::PathBuf;
 use starstar_slicer_config::flat::FlatConfig;
 use starstar_slicer_config::preset::PresetBundle;
 
+#[test]
+fn config_block_excludes_digest_credentials_but_ini_keeps_them() {
+    let config =
+        FlatConfig::from_ini("printhost_user = test-user\nprinthost_password = test-password\n")
+            .unwrap();
+    let block = config.config_block().unwrap();
+    assert!(!block.contains("printhost_user"));
+    assert!(!block.contains("printhost_password"));
+    let ini = config.to_ini().unwrap();
+    assert!(ini.contains("test-user"));
+    assert!(ini.contains("test-password"));
+}
+
 fn corpus() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus")
 }
@@ -51,7 +64,13 @@ fn config_block_matches_reference_for_one_case() {
         .find("; prusaslicer_config = end\n")
         .map(|offset| start + offset + "; prusaslicer_config = end\n".len())
         .expect("block end");
-    let expected = &text[start..end];
+    let expected: String = text[start..end]
+        .lines()
+        .filter(|line| {
+            !line.starts_with("; printhost_user = ") && !line.starts_with("; printhost_password = ")
+        })
+        .map(|line| format!("{line}\n"))
+        .collect();
 
     let ours = config.config_block().expect("block");
     if ours != expected {
