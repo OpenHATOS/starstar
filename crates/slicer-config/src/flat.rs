@@ -30,11 +30,11 @@ impl FlatConfig {
             values: defaults()?,
         };
         config.apply(bundle, "print", print)?;
+        config.apply(bundle, "printer", printer)?;
         let num_extruders = config
             .float_count("nozzle_diameter")
             .ok_or_else(|| FlatError::Missing("nozzle_diameter".to_owned()))?;
         config.apply(bundle, "filament", filament)?;
-        config.apply(bundle, "printer", printer)?;
         if num_extruders == 1 {
             if matches!(config.get("extruder_colour"), Some(Value::Strings(values)) if values.is_empty())
             {
@@ -78,14 +78,17 @@ impl FlatConfig {
         overrides: &BTreeMap<String, String>,
     ) -> Result<(), FlatError> {
         let schema = schema();
+        let mut parsed = BTreeMap::new();
         for (key, raw) in overrides {
             let def = schema
                 .get(key)
                 .ok_or_else(|| FlatError::Missing(key.clone()))?;
             let value =
                 value::parse(def, raw).map_err(|error| FlatError::Value(key.clone(), error))?;
-            self.values.insert(key.clone(), value);
+            parsed.insert(key.clone(), value);
         }
+        self.values.extend(parsed);
+        self.normalize_fdm(self.float_count("nozzle_diameter").unwrap_or(1));
         Ok(())
     }
 
@@ -119,7 +122,7 @@ impl FlatConfig {
 
     /// Write the trailing `; key = value` config block.
     ///
-    /// Unlike PrusaSlicer, this excludes print-host Digest credentials.
+    /// Unlike `PrusaSlicer`, this excludes print-host Digest credentials.
     ///
     /// # Errors
     ///
@@ -292,6 +295,8 @@ impl FlatConfig {
         ] {
             if let Some(value) = self.float(key) {
                 self.set_float(key, value.max(0.001));
+            } else if let Some(Value::FloatOrPercent(Some(value))) = self.values.get_mut(key) {
+                value.value = value.value.max(0.001);
             }
         }
     }

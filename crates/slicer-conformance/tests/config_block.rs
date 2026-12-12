@@ -69,8 +69,11 @@ fn config_block_matches_reference_for_one_case() {
         .filter(|line| {
             !line.starts_with("; printhost_user = ") && !line.starts_with("; printhost_password = ")
         })
-        .map(|line| format!("{line}\n"))
-        .collect();
+        .fold(String::new(), |mut output, line| {
+            output.push_str(line);
+            output.push('\n');
+            output
+        });
 
     let ours = config.config_block().expect("block");
     if ours != expected {

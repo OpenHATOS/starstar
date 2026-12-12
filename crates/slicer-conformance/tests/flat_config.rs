@@ -31,6 +31,43 @@ fn flat_cases() -> Vec<(String, String, String)> {
 }
 
 #[test]
+fn multi_extruder_preset_and_overrides_are_normalized() {
+    let bundle = bundle();
+    let (_, print, _) = flat_cases().into_iter().next().unwrap();
+    let mut config = FlatConfig::new(
+        &bundle,
+        &print,
+        "Prusament PLA @XL",
+        "Original Prusa XL - 2T 0.4 nozzle",
+    )
+    .unwrap();
+    let ini = config.to_ini().unwrap();
+    let temperatures = ini
+        .lines()
+        .find(|line| line.starts_with("temperature = "))
+        .unwrap();
+    assert_eq!(
+        temperatures
+            .trim_start_matches("temperature = ")
+            .split(',')
+            .count(),
+        2
+    );
+    let overrides = [
+        ("spiral_vase".to_owned(), "1".to_owned()),
+        ("min_bead_width".to_owned(), "0%".to_owned()),
+    ]
+    .into_iter()
+    .collect();
+    config.apply_overrides(&overrides).unwrap();
+    let ini = config.to_ini().unwrap();
+    assert!(ini.contains("perimeters = 1\n"));
+    assert!(ini.contains("top_solid_layers = 0\n"));
+    assert!(ini.contains("fill_density = 0%\n"));
+    assert!(ini.contains("min_bead_width = 0.001%\n"));
+}
+
+#[test]
 fn preset_and_flat_entry_modes_emit_the_same_config_block() {
     let bundle = bundle();
     let (printer, print, filament) = flat_cases().into_iter().next().expect("flat case");
