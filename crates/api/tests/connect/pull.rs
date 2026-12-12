@@ -1219,6 +1219,46 @@ async fn api_print_dispatches_to_connected_printer() {
 }
 
 #[tokio::test]
+async fn back_to_back_transfer_end_resolves_the_upload() {
+    let s = start().await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    wait_for("connected", || s.hub.is_connected(PRINTER)).await;
+    let data = b"G28\n".to_vec();
+    let dir = tempfile::tempdir().unwrap();
+    let local = dir.path().join("cube.bgcode");
+    std::fs::write(&local, &data).unwrap();
+    let hub = s.hub.clone();
+    let download = tokio::spawn(async move {
+        hub.start_download(
+            PRINTER,
+            "/usb/cube.bgcode",
+            local,
+            "abc123".to_owned(),
+            1,
+            Duration::from_secs(5),
+        )
+        .await
+    });
+    let frame = printer.recv_data().await.expect("download command");
+    let ServerMessage::Command { id, .. } = ServerMessage::decode(&frame.payload).unwrap() else {
+        panic!("expected a command");
+    };
+    // Both frames arrive before the start caller resumes.
+    printer
+        .send_text(&transfer_info(id, data.len() as u64))
+        .await;
+    printer
+        .send_text(r#"{"event":"TRANSFER_ABORTED","transfer_id":7,"machine_reason":"STORAGE_FAILURE","data":{}}"#)
+        .await;
+    let completion = download
+        .await
+        .unwrap()
+        .expect("the printer accepted the download");
+    assert!(!completion.await.expect("transfer completion"));
+    wait_for("the download ended", || !s.hub.is_downloading(PRINTER)).await;
+}
+
+#[tokio::test]
 async fn start_print_waits_for_the_job_info() {
     let s = start().await;
     let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;

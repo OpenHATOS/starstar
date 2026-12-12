@@ -300,6 +300,7 @@ pub enum CommandOutcome {
 
 struct PendingCommand {
     expected: Option<EventKind>,
+    starts_download: bool,
     reply: oneshot::Sender<CommandOutcome>,
 }
 
@@ -313,9 +314,6 @@ struct InFlightGuard<'a> {
 
 impl Drop for InFlightGuard<'_> {
     fn drop(&mut self) {
-        if !self.armed {
-            return;
-        }
         let mut inner = lock(&self.hub.inner);
         if let Some(session) = inner.sessions.get_mut(self.printer)
             && session.id == self.session_id
@@ -604,6 +602,7 @@ impl ConnectHub {
             .await
             .map_err(|_| CommandError::Timeout)?;
         let expected = command.reply_kind();
+        let starts_download = matches!(command, Command::StartInlineDownload { .. });
         let (tx, rx) = oneshot::channel();
         let id = {
             let mut inner = lock(&self.inner);
@@ -652,6 +651,7 @@ impl ConnectHub {
                 id,
                 PendingCommand {
                     expected,
+                    starts_download,
                     reply: tx,
                 },
             );
@@ -896,6 +896,13 @@ impl ConnectHub {
         let Some(pending) = session.pending.remove(&command_id) else {
             return;
         };
+        if pending.starts_download
+            && let EventKind::TransferInfo = event.event
+            && let Some(transfer_id) = event.transfer_id
+            && let Some(download) = inner.downloads.get_mut(printer)
+        {
+            download.transfer_id = Some(transfer_id);
+        }
         let outcome = match event.event {
             EventKind::Finished => CommandOutcome::Finished,
             EventKind::Failed => CommandOutcome::Failed(event.clone()),
