@@ -158,3 +158,20 @@ the order of 100,000 lines of C++. The plan therefore starts with a
 conformance harness and a fixture corpus (phase 0), then ports in vertical
 milestones. Each milestone has a gate made of sections of the golden G-code
 that must match.
+
+## Flathub build flags (M0b, 2026-12-11)
+
+Checked the installed PrusaSlicer 2.9.7 Flatpak
+(`com.prusa3d.PrusaSlicer`, Flathub commit
+`22caa5995fef8170cbed1d404f993996e5552e47159391666a7b096a85d8f641`,
+runtime `org.gnome.Platform/x86_64/50`):
+
+- The Flathub manifest builds the project with CMake `Release` and no
+  `-ffast-math`, no `-march=native`, and no `-mfma`/`-mavx2`. This is the
+  default baseline x86-64 target.
+- Disassembly of the 90 MB `/app/bin/prusa-slicer` has no real FMA
+  instruction. A single `vfmadd132ss` match appears inside a data region
+  that `objdump` mis-decodes; the surrounding bytes are not a function.
+- Conclusion: no FMA contraction to reproduce, and no fast-math mode. The
+  Rust port keeps the design rule: no `mul_add`, no `target-cpu=native`,
+  no fast-math.
