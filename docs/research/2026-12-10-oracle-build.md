@@ -6,20 +6,23 @@ pinned PrusaSlicer 2.9.7 sources without the Flatpak GUI. It links the
 
 ## What is recorded already
 
-`crates/slicer-conformance/corpus/oracle/kernels.json` contains request and
-response pairs for:
+`crates/slicer-conformance/corpus/oracle/kernels.json` and
+`fill-kernels.json` contain request and response pairs for:
 
 - Clipper offsets (outward, inward, zero, miter limit, miter vs round join),
 - Clipper boolean operations (union, intersection, difference, touching),
 - mesh slicing at mid-height, exact top, exact bottom, and EvenOdd mode,
 - Boost.Polygon Voronoi cells (square and collinear inputs),
-- `std::sort` ordering with tied and negative keys.
+- `std::sort` ordering with tied and negative keys,
+- Arachne walls (square and thin region), including junction widths and inner contours,
+- all 20 fill patterns, plus variable-width concentric fill.
 
 `corpus/oracle/libm.json` contains the separate libm parity probe.
 
 ## Build outline
 
-Container: `debian:trixie-slim`, source at `/src`, build at `/build`.
+Container: `debian:trixie-slim` on `linux/amd64`, source at `/src`, build at
+`/build`.
 
 1. Install build tools plus the system libraries PrusaSlicer 2.9.7 uses.
    GUI is off, STEP is off, tests are off.
@@ -43,9 +46,16 @@ Container: `debian:trixie-slim`, source at `/src`, build at `/build`.
    cmake --build /build -j 8
    ```
 
-5. Compile the oracle wrapper against the built archives and link the same
-   libraries as `src/prusa-slicer`. The wrapper is `build/oracle.cpp`; it is
-   deliberately not committed because it is only a recording tool.
+5. Compile the committed wrapper against the built archives:
+
+   ```sh
+   bash crates/slicer-conformance/oracle/build-oracle.sh \
+     crates/slicer-conformance/oracle/oracle.cpp /build/oracle
+   ```
+
+   Paths in the script refer to the Debian container layout above. Install the
+   pinned NanoSVG headers under `/usr/local/include/nanosvg`, or set
+   `NANOSVG_INCLUDE` to their parent directory.
 
 The resulting `oracle` runs on the recorded requests:
 
@@ -53,8 +63,24 @@ The resulting `oracle` runs on the recorded requests:
 printf '%s\n' '{"fn":"sort","items":[{"key":1,"id":2}]}' | /build/oracle
 ```
 
-## Known gaps
+## Wall and fill requests
 
-Arachne wall generation and fill generation need a configured `PrintObject`
-and are not exposed by the wrapper yet. Their oracle records will be added
-with the milestone that first needs them.
+`arachne_walls` accepts `polygons` in millimetres, plus optional `width`,
+`inner_width`, `walls`, `inset`, and `layer_height`. Its response has scaled
+junction positions and widths, wall metadata, and the scaled inner contour.
+
+`fill_pattern` accepts a pattern name, a contour and optional holes in
+millimetres, spacing, density as a fraction, angle in radians, Z and layer ID.
+It returns paths in scaled coordinates. Adaptive and support cubic also need a
+`mesh` with `vertices` and triangle `indices`; support cubic may provide
+`overhangs` as vertices grouped in triangles. Lightning uses the supplied mesh
+and layer ID to prepare a complete print object; its paths are in that object's
+centered coordinates. `use_arachne` selects thick concentric paths; use
+`density: 1.0` and `dont_adjust: false` to exercise Arachne generation.
+
+Install `jq` in the environment where replay runs. Replay both recordings
+against a built oracle with:
+
+```sh
+bash crates/slicer-conformance/oracle/check-kernels.sh /build/oracle
+```
