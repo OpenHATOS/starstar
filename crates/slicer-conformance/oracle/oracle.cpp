@@ -65,10 +65,8 @@ static json clipper_boolean(const json &req) {
     Polygons clip;
     for (const auto &p : req.at("clip")) clip.emplace_back(to_polygon(p));
     const std::string op = req.at("op");
-    if (op == "union") {
-        subject.insert(subject.end(), clip.begin(), clip.end());
-        return {{"expolygons", expolygons_json(union_ex(subject))}};
-    }
+    if (op == "union")
+        return {{"expolygons", expolygons_json(union_ex(subject, clip))}};
     if (op == "intersection")
         return {{"polygons", polygons_json(intersection(subject, clip))}};
     if (op == "difference")

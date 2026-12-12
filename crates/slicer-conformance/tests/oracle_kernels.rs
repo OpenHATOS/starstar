@@ -23,7 +23,7 @@ fn record() -> Recording {
 fn kernel_record_covers_the_required_oracle_functions() {
     let record = record();
     assert_ne!(record.note, "");
-    assert_eq!(record.cases.len(), 17);
+    assert_eq!(record.cases.len(), 19);
     let mut functions = BTreeSet::new();
     for case in &record.cases {
         functions.insert(case.request["fn"].as_str().expect("fn string"));
@@ -124,6 +124,12 @@ fn wall_and_fill_recordings_cover_all_slicer_patterns() {
         .iter()
         .find(|case| case.name == "walls-thin")
         .unwrap();
+    let square = recordings
+        .cases
+        .iter()
+        .find(|case| case.name == "walls-square")
+        .unwrap();
+    assert_ne!(thin.request, square.request);
     assert_eq!(thin.response["inner_contour"], serde_json::json!([]));
     assert!(
         thin.response["walls"]
@@ -174,6 +180,22 @@ fn union_record_includes_both_operands() {
         .unwrap();
     assert!(contour.iter().any(|point| point[0] == 15_000_000));
     assert!(contour.iter().any(|point| point[1] == 15_000_000));
+    for name in ["boolean-union-reversed-clip", "boolean-union-empty-clip"] {
+        let case = recording
+            .cases
+            .iter()
+            .find(|case| case.name == name)
+            .unwrap();
+        let polygons = case.response["expolygons"].as_array().unwrap();
+        assert_eq!(polygons.len(), 1, "{name}");
+        let points = polygons[0]["contour"].as_array().unwrap();
+        assert!(
+            points
+                .iter()
+                .any(|point| point == &serde_json::json!([10_000_000, 10_000_000])),
+            "{name}"
+        );
+    }
 }
 
 #[test]
