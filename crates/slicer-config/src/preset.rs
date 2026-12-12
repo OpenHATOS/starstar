@@ -2,7 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::condition::{ConditionError, evaluate_config};
 use crate::ini::{Ini, IniError};
+use crate::install::InstalledProfiles;
+use crate::schema;
+use crate::value::{ValueError, unescape_strings};
 
 /// A resolved preset: flat key/value options.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,6 +22,42 @@ impl ResolvedPreset {
     pub fn get(&self, key: &str) -> Option<&str> {
         self.values.get(key).map(String::as_str)
     }
+}
+/// Whether a preset lists or accepts a target preset.
+///
+/// An explicit `list_key` list wins over the `condition_key` condition, as in
+/// `Preset::is_compatible_with_print` and `is_compatible_with_printer`.
+///
+/// # Errors
+///
+/// Returns [`CompatError`] when the list or the condition cannot be read.
+pub fn is_compatible_with(
+    preset: &ResolvedPreset,
+    list_key: &str,
+    condition_key: &str,
+    target: &str,
+    context: &BTreeMap<String, String>,
+) -> Result<bool, CompatError> {
+    let listed = unescape_strings(preset.get(list_key).unwrap_or(""))?;
+    if listed.is_empty() {
+        let condition = preset.get(condition_key).unwrap_or("");
+        if condition.trim().is_empty() {
+            Ok(true)
+        } else {
+            Ok(evaluate_config(condition, context)?)
+        }
+    } else {
+        Ok(listed.iter().any(|name| name == target))
+    }
+}
+
+/// Why a preset compatibility check failed.
+#[derive(Debug, thiserror::Error)]
+pub enum CompatError {
+    #[error(transparent)]
+    Value(#[from] ValueError),
+    #[error(transparent)]
+    Condition(#[from] ConditionError),
 }
 
 /// All presets of one vendor bundle.
@@ -121,6 +161,61 @@ impl PresetBundle {
         Ok(())
     }
 
+    /// Names of filament presets installed for the given app configuration.
+    ///
+    /// With an explicit `[filaments]` list, only the listed names are
+    /// installed. Otherwise a filament is installed when it is compatible with
+    /// some installed FFF printer, as in `load_installed_filaments`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BundleError`] when a preset cannot be resolved or checked.
+    pub fn installed_filaments(
+        &self,
+        installed: &InstalledProfiles,
+    ) -> Result<BTreeSet<String>, BundleError> {
+        let names = self.selectable_names("filament");
+        if let Some(listed) = installed.listed_filaments() {
+            return Ok(names
+                .into_iter()
+                .filter(|name| listed.contains(name))
+                .collect());
+        }
+        let mut defaults = BTreeMap::new();
+        for def in schema().options() {
+            defaults.insert(def.key.clone(), def.default.clone());
+        }
+        let mut contexts = Vec::new();
+        for name in self.selectable_names("printer") {
+            let printer = self.resolve("printer", &name)?;
+            let model = printer.get("printer_model").unwrap_or("");
+            let variant = printer.get("printer_variant").unwrap_or("");
+            if installed.printer_installed(model, variant) {
+                let mut context = defaults.clone();
+                context.extend(printer.values.clone());
+                context.insert("printer_preset".to_owned(), name.clone());
+                contexts.push((name, context));
+            }
+        }
+        let mut out = BTreeSet::new();
+        for name in names {
+            let filament = self.resolve("filament", &name)?;
+            for (printer, context) in &contexts {
+                if is_compatible_with(
+                    &filament,
+                    "compatible_printers",
+                    "compatible_printers_condition",
+                    printer,
+                    context,
+                )? {
+                    out.insert(name);
+                    break;
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// Resolves a preset and applies explicit overrides.
     ///
     /// # Errors
@@ -155,6 +250,8 @@ pub enum BundleError {
     MissingPreset(String),
     #[error("inheritance cycle at {0:?}")]
     Cycle(String),
+    #[error(transparent)]
+    Compat(#[from] CompatError),
 }
 
 #[cfg(test)]

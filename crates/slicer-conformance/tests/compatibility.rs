@@ -5,10 +5,9 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use serde::Deserialize;
-use starstar_slicer_config::condition::evaluate_config;
-use starstar_slicer_config::preset::{PresetBundle, ResolvedPreset};
+use starstar_slicer_config::install::InstalledProfiles;
+use starstar_slicer_config::preset::{PresetBundle, is_compatible_with};
 use starstar_slicer_config::schema;
-use starstar_slicer_config::value::unescape_strings;
 use starstar_slicer_conformance::runner::ReferenceSlicer;
 
 #[derive(Deserialize)]
@@ -29,6 +28,11 @@ fn datadir() -> PathBuf {
 
 fn bundle() -> PresetBundle {
     PresetBundle::load(&datadir().join("vendor/PrusaResearch.ini")).expect("vendor bundle")
+}
+
+fn installed() -> InstalledProfiles {
+    InstalledProfiles::load(&datadir().join("PrusaSlicer.ini"), "PrusaResearch")
+        .expect("app config")
 }
 
 fn corpus_printers() -> Vec<String> {
@@ -82,26 +86,9 @@ fn reference_prints(printer: &str) -> BTreeMap<String, BTreeSet<String>> {
         .collect()
 }
 
-fn compatible(
-    preset: &ResolvedPreset,
-    list_key: &str,
-    condition_key: &str,
-    target: &str,
-    context: &BTreeMap<String, String>,
-) -> bool {
-    let listed = unescape_strings(preset.get(list_key).unwrap_or("")).expect("valid list");
-    if listed.is_empty() {
-        let condition = preset.get(condition_key).unwrap_or("");
-        condition.trim().is_empty()
-            || evaluate_config(condition, context)
-                .unwrap_or_else(|error| panic!("preset {:?}: {error}", preset.name))
-    } else {
-        listed.iter().any(|name| name == target)
-    }
-}
-
 fn compatible_prints(
     bundle: &PresetBundle,
+    installed: &InstalledProfiles,
     printer_name: &str,
 ) -> BTreeMap<String, BTreeSet<String>> {
     let printer = bundle.resolve("printer", printer_name).expect("printer");
@@ -110,55 +97,49 @@ fn compatible_prints(
         values.insert(def.key.clone(), def.default.clone());
     }
     values.extend(printer.values.clone());
+    values.insert("printer_preset".to_owned(), printer_name.to_owned());
 
     let compatible_filaments: Vec<_> = bundle
-        .selectable_names("filament")
+        .installed_filaments(installed)
+        .expect("installed filaments")
         .into_iter()
         .map(|name| bundle.resolve("filament", &name).expect("filament"))
         .filter(|filament| {
-            compatible(
+            is_compatible_with(
                 filament,
                 "compatible_printers",
                 "compatible_printers_condition",
                 printer_name,
                 &values,
             )
+            .unwrap_or_else(|error| panic!("filament {:?}: {error}", filament.name))
         })
         .collect();
     let mut out = BTreeMap::new();
     for print_name in bundle.selectable_names("print") {
         let print = bundle.resolve("print", &print_name).expect("print");
-        let explicit = print.get("compatible_printers").unwrap_or("");
-        let listed: BTreeSet<&str> = explicit
-            .split(';')
-            .map(|item| item.trim().trim_matches('"'))
-            .filter(|item| !item.is_empty())
-            .collect();
-        let print_compatible = if !listed.is_empty() {
-            listed.contains(printer_name)
-        } else if let Some(condition) = print.get("compatible_printers_condition") {
-            if condition.trim().is_empty() {
-                true
-            } else {
-                evaluate_config(condition, &values).unwrap_or_else(|error| {
-                    panic!("print {print_name:?} against {printer_name:?}: {error}")
-                })
-            }
-        } else {
-            true
-        };
+        let print_compatible = is_compatible_with(
+            &print,
+            "compatible_printers",
+            "compatible_printers_condition",
+            printer_name,
+            &values,
+        )
+        .unwrap_or_else(|error| panic!("print {print_name:?} against {printer_name:?}: {error}"));
         if print_compatible {
             let mut print_values = values.clone();
             print_values.extend(print.values.clone());
             let mut filaments = BTreeSet::new();
             for filament in &compatible_filaments {
-                if compatible(
+                if is_compatible_with(
                     filament,
                     "compatible_prints",
                     "compatible_prints_condition",
                     &print_name,
                     &print_values,
-                ) {
+                )
+                .unwrap_or_else(|error| panic!("filament {:?}: {error}", filament.name))
+                {
                     filaments.insert(filament.name.clone());
                 }
             }
@@ -174,7 +155,7 @@ fn compatible_prints_match_reference_for_one_corpus_printer() {
     let _reference = ReferenceSlicer::discover().expect("PrusaSlicer 2.9.7 required");
     let printer = corpus_printers().into_iter().next().expect("printer");
     assert_eq!(
-        compatible_prints(&bundle(), &printer),
+        compatible_prints(&bundle(), &installed(), &printer),
         reference_prints(&printer),
         "{printer}"
     );
@@ -185,11 +166,12 @@ fn compatible_prints_match_reference_for_one_corpus_printer() {
 fn compatible_prints_match_reference_for_every_corpus_printer() {
     let _reference = ReferenceSlicer::discover().expect("PrusaSlicer 2.9.7 required");
     let bundle = bundle();
+    let installed = installed();
     let printers = corpus_printers();
     assert_ne!(printers.len(), 0);
     for printer in printers {
         let reference = reference_prints(&printer);
-        let ours = compatible_prints(&bundle, &printer);
+        let ours = compatible_prints(&bundle, &installed, &printer);
         assert_eq!(ours, reference, "print and filament profiles for {printer}");
     }
 }

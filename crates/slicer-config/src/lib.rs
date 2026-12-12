@@ -7,6 +7,7 @@
 pub mod condition;
 pub mod float;
 pub mod ini;
+pub mod install;
 pub mod preset;
 pub mod value;
 
