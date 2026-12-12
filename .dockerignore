@@ -13,6 +13,7 @@ crates/*
 !crates/printfile/
 !crates/shared/
 !crates/slicer-conformance/
+!crates/slicer-config/
 crates/*/*
 !crates/api/Cargo.toml
 !crates/api/src/
@@ -26,6 +27,9 @@ crates/*/*
 !crates/shared/src/
 !crates/slicer-conformance/Cargo.toml
 !crates/slicer-conformance/src/
+!crates/slicer-config/Cargo.toml
+!crates/slicer-config/src/
+!crates/slicer-config/data/
 !web/
 web/*
 !web/package.json
