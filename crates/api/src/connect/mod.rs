@@ -97,9 +97,34 @@ pub fn hash_token(token: &str) -> [u8; 32] {
 }
 
 /// A claim that could not be bound to its printer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BindKind {
+    Conflict,
+    Internal,
+}
+
 #[derive(Debug, thiserror::Error)]
-#[error("{0}")]
-pub struct BindError(pub String);
+#[error("{message}")]
+pub struct BindError {
+    pub kind: BindKind,
+    pub message: String,
+}
+
+impl BindError {
+    pub fn conflict(message: &str) -> Self {
+        Self {
+            kind: BindKind::Conflict,
+            message: message.to_owned(),
+        }
+    }
+
+    pub fn internal() -> Self {
+        Self {
+            kind: BindKind::Internal,
+            message: "credential store unavailable".to_owned(),
+        }
+    }
+}
 
 /// Source of printer credentials.
 pub trait ConnectStore: Send + Sync + 'static {
@@ -148,8 +173,8 @@ impl MemoryConnectStore {
             .get(&prefix)
             .is_some_and(|credential| credential.printer != printer)
         {
-            return Err(BindError(
-                "the fingerprint is already bound to another printer".to_owned(),
+            return Err(BindError::conflict(
+                "the fingerprint is already bound to another printer",
             ));
         }
         credentials.retain(|_, credential| credential.printer != printer);
@@ -295,9 +320,11 @@ impl Drop for InFlightGuard<'_> {
         if let Some(session) = inner.sessions.get_mut(self.printer)
             && session.id == self.session_id
         {
-            session.pending.remove(&self.command_id);
+            if self.armed {
+                session.pending.remove(&self.command_id);
+                session.cancel.cancel();
+            }
             session.in_flight = false;
-            session.cancel.cancel();
         }
     }
 }
@@ -447,7 +474,7 @@ impl ConnectHub {
             .await
         {
             self.registrations.revert(code);
-            return Err(ClaimError::Bind(err.0));
+            return Err(ClaimError::Bind(err));
         }
         self.registrations.finish(code, claim.token.clone());
         rollback.armed = false;

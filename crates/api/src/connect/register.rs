@@ -76,8 +76,8 @@ pub enum ClaimError {
     NotFound,
     #[error("the code was already claimed")]
     AlreadyClaimed,
-    #[error("could not bind the printer: {0}")]
-    Bind(String),
+    #[error("{0}")]
+    Bind(super::BindError),
 }
 
 struct Registration {
@@ -265,6 +265,7 @@ pub(super) fn router(hub: Arc<ConnectHub>) -> Router {
                 .get(poll)
                 .head(|| async { StatusCode::METHOD_NOT_ALLOWED }),
         )
+        .layer(axum::extract::DefaultBodyLimit::max(8 * 1024))
         .with_state(hub)
 }
 
@@ -363,6 +364,9 @@ fn validate(request: &RegisterRequest) -> Result<(), String> {
     }
     if request.sn.is_empty() || request.sn.len() > 64 {
         return Err("invalid serial number".to_owned());
+    }
+    if request.printer_type.len() > 32 {
+        return Err("printer_type is too long".to_owned());
     }
     if !valid_printer_type(&request.printer_type) {
         return Err("printer_type must be `major.minor.patch`".to_owned());

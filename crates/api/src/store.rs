@@ -571,6 +571,15 @@ impl PrinterStore {
         }
     }
 
+    pub async fn update_kind(&self, name: &str, kind: PrinterKind) -> Result<(), StoreError> {
+        sqlx::query("UPDATE printers SET kind = $2 WHERE name = $1")
+            .bind(name)
+            .bind(kind.as_str())
+            .execute(self.db.pool())
+            .await?;
+        Ok(())
+    }
+
     /// Whether the named printer uses the Connect transport.
     pub async fn is_connect(&self, printer: &str) -> Result<bool, StoreError> {
         Ok(
@@ -646,7 +655,12 @@ impl crate::connect::ConnectStore for PrinterStore {
         Box::pin(async move {
             self.bind_connect(printer, fingerprint, &token_hash)
                 .await
-                .map_err(|err| crate::connect::BindError(err.to_string()))
+                .map_err(|err| match err {
+                    StoreError::FingerprintBound => crate::connect::BindError::conflict(
+                        "the fingerprint is already bound to another printer",
+                    ),
+                    _ => crate::connect::BindError::internal(),
+                })
         })
     }
 }

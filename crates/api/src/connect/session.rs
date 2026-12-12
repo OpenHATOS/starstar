@@ -37,6 +37,16 @@ pub(super) async fn run(
         cancel,
         mut outbound,
     } = hub.begin_session(&printer);
+    // A rotation can land between the check above and registration; take the
+    // registered session down when the stored credential is no longer ours.
+    if !hub.credential(&fingerprint).await.is_some_and(|current| {
+        super::hash_token(&token).ct_eq(&current.token_hash).into() && current.printer == printer
+    }) {
+        hub.end_session(&printer, id);
+        let (mut tx, _rx) = socket.split();
+        let _ = tx.send(Message::Close(None)).await;
+        return;
+    }
     let limits = hub.limits().clone();
     let (mut tx, mut rx) = socket.split();
     let mut ping = interval_at(Instant::now() + limits.ping_interval, limits.ping_interval);

@@ -90,6 +90,7 @@ pub async fn claim_connect(
             "invalid printer name `{name}`: use 1-63 lowercase letters, digits or dashes"
         )));
     }
+    ensure_connect_record(state, name, PrinterKind::Mk4).await?;
     let claim = state
         .connect
         .claim_registration(code, name)
@@ -101,21 +102,17 @@ pub async fn claim_connect(
             crate::connect::ClaimError::AlreadyClaimed => {
                 ApiError::Conflict("the code was already claimed".to_owned())
             }
-            crate::connect::ClaimError::Bind(reason) => ApiError::Conflict(reason),
+            crate::connect::ClaimError::Bind(err) => match err.kind {
+                crate::connect::BindKind::Conflict => ApiError::Conflict(err.message),
+                crate::connect::BindKind::Internal => {
+                    ApiError::Internal("internal error".to_owned())
+                }
+            },
         })?;
 
-    if state.store.get(name).await?.is_none() {
-        let created = StoredPrinter {
-            name: name.to_owned(),
-            kind: kind_from_printer_type(&claim.printer_type),
-            host: String::new(),
-            username: String::new(),
-            password: String::new(),
-        };
-        match state.store.insert(created).await {
-            Ok(()) | Err(crate::store::StoreError::Duplicate(_)) => {}
-            Err(err) => return Err(err.into()),
-        }
+    let kind = kind_from_printer_type(&claim.printer_type);
+    if kind != PrinterKind::Mk4 {
+        state.store.update_kind(name, kind).await?;
     }
 
     Ok(ConnectClaimed {
@@ -166,24 +163,15 @@ pub async fn provision_connect(
     let port = url
         .port_or_known_default()
         .ok_or_else(|| ApiError::Internal("invalid public URL".to_owned()))?;
+    ensure_connect_record(state, name, PrinterKind::Mk4).await?;
     let token = state
         .connect
         .provision(name, fingerprint)
         .await
-        .map_err(|err| ApiError::Conflict(err.0))?;
-    if state.store.get(name).await?.is_none() {
-        let created = StoredPrinter {
-            name: name.to_owned(),
-            kind: PrinterKind::Mk4,
-            host: String::new(),
-            username: String::new(),
-            password: String::new(),
-        };
-        match state.store.insert(created).await {
-            Ok(()) | Err(crate::store::StoreError::Duplicate(_)) => {}
-            Err(err) => return Err(err.into()),
-        }
-    }
+        .map_err(|err| match err.kind {
+            crate::connect::BindKind::Conflict => ApiError::Conflict(err.message),
+            crate::connect::BindKind::Internal => ApiError::Internal("internal error".to_owned()),
+        })?;
     Ok(ConnectProvision {
         printer: name.to_owned(),
         fingerprint: fingerprint.to_owned(),
@@ -191,6 +179,27 @@ pub async fn provision_connect(
             "[service::connect]\nhostname = {host}\nport = {port}\ntls = {tls}\ntoken = {token}\n"
         ),
     })
+}
+
+async fn ensure_connect_record(
+    state: &AppState,
+    name: &str,
+    kind: PrinterKind,
+) -> Result<(), ApiError> {
+    if state.store.get(name).await?.is_some() {
+        return Ok(());
+    }
+    let created = StoredPrinter {
+        name: name.to_owned(),
+        kind,
+        host: String::new(),
+        username: String::new(),
+        password: String::new(),
+    };
+    match state.store.insert(created).await {
+        Ok(()) | Err(crate::store::StoreError::Duplicate(_)) => Ok(()),
+        Err(err) => Err(err.into()),
+    }
 }
 
 /// The firmware reports `type.version.subversion`; `1.3.x` builds are MINI.
