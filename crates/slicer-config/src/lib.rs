@@ -5,6 +5,7 @@
 //! by the native slicer.
 
 pub mod condition;
+pub mod custom_gcode;
 pub mod flat;
 pub mod float;
 pub mod ini;
