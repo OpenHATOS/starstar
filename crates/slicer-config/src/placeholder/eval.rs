@@ -582,12 +582,12 @@ impl Env<'_> {
         let value = self.lookup_clone(&var.name, var.span)?;
         if is_vector(&value) {
             let index = self.index_of(var, false)?;
-            return vector_element(&value, index).map_err(|message| self.fail(var.span, message));
+            return vector_element(&value, index).map_err(|message| self.fail(var.span, &message));
         }
         if var.index.is_some() {
             return Err(self.fail(var.span, "Cannot index a scalar variable"));
         }
-        scalar_to_expr(&value, &var.name, var.span).map_err(|message| self.fail(var.span, message))
+        scalar_to_expr(&value, &var.name, var.span).map_err(|message| self.fail(var.span, &message))
     }
 
     fn is_nil(&mut self, var: &VarRef) -> Result<E, PlaceholderError> {
@@ -630,6 +630,21 @@ impl Env<'_> {
         Ok(E::Int(
             i32::try_from(vector_len(&value)).unwrap_or(i32::MAX),
         ))
+    }
+
+    fn validate_destination(
+        &mut self,
+        current: &Value,
+        var: &VarRef,
+    ) -> Result<(), PlaceholderError> {
+        if var.index.is_none() {
+            return Ok(());
+        }
+        if !is_vector(current) {
+            return Err(self.fail(var.span, "Cannot index a scalar variable"));
+        }
+        let _ = self.index_of(var, true)?;
+        Ok(())
     }
 
     fn index_of(&mut self, var: &VarRef, _write: bool) -> Result<usize, PlaceholderError> {
@@ -702,6 +717,10 @@ impl Env<'_> {
             return Err(self.fail(var.span, "Cannot modify a read-only variable"));
         }
         let current = self.lookup_clone(&var.name, var.span)?;
+        // The destination, including a negative index, is resolved before the
+        // right-hand side is chosen. `out[-1] = (9)` and `out[-1] = repeat(...)`
+        // therefore fail even though those handlers replace a whole vector.
+        self.validate_destination(&current, var)?;
         let updated = self.apply_rhs(&current, var, rhs, false)?;
         self.store(&var.name, updated);
         Ok(())
@@ -813,14 +832,15 @@ impl Env<'_> {
                 {
                     let copied = self.lookup_clone(&src.name, src.span)?;
                     if is_vector(&copied) {
-                        if is_vector(current) || rebind {
-                            return copy_vector(current, &copied, rebind)
-                                .map_err(|message| self.fail(var.span, message));
+                        // A whole-vector copy is only legal for an unindexed destination.
+                        if var.index.is_some() || (!is_vector(current) && !rebind) {
+                            return Err(self.fail(
+                                var.span,
+                                "Referencing a vector variable when scalar is expected",
+                            ));
                         }
-                        return Err(self.fail(
-                            var.span,
-                            "Referencing a vector variable when scalar is expected",
-                        ));
+                        return copy_vector(current, &copied, rebind)
+                            .map_err(|message| self.fail(var.span, message));
                     }
                     if is_vector(current) && var.index.is_none() {
                         return Err(self.fail(var.span, "Cannot assign scalar to a vector"));
@@ -1148,48 +1168,58 @@ fn vector_is_nil(value: &Value, index: usize) -> bool {
     }
 }
 
-fn scalar_to_expr(value: &Value, key: &str, _span: Span) -> Result<E, &'static str> {
+fn serialized_text(value: &Value) -> Result<String, String> {
+    value::serialize(value).map_err(|error| error.to_string())
+}
+
+fn scalar_to_expr(value: &Value, key: &str, _span: Span) -> Result<E, String> {
     match value {
         Value::Float(Some(value)) | Value::Percent(Some(value)) => Ok(E::Float(*value)),
         Value::Float(None)
         | Value::Int(None)
         | Value::Percent(None)
         | Value::FloatOrPercent(None) => {
-            Err("Trying to reference an undefined (nil) optional variable")
+            Err("Trying to reference an undefined (nil) optional variable".to_owned())
         }
         Value::Int(Some(value)) => Ok(E::Int(*value)),
         Value::String(value) | Value::Enum(value) => Ok(E::Str(value.clone())),
         Value::Bool(value) => Ok(E::Bool(*value)),
-        Value::Point(point) => Ok(E::Str(
-            value::serialize(&Value::Point(*point)).unwrap_or_default(),
-        )),
-        Value::Point3(point) => Ok(E::Str(
-            value::serialize(&Value::Point3(*point)).unwrap_or_default(),
-        )),
+        Value::Point(point) => serialized_text(&Value::Point(*point)).map(E::Str),
+        Value::Point3(point) => serialized_text(&Value::Point3(*point)).map(E::Str),
         Value::FloatOrPercent(Some(value)) => {
-            if key.ends_with("extrusion_width") {
+            // A nonzero absolute extrusion width is the width. Zero and percent
+            // values need `Flow::extrusion_width` / `ratio_over`, which this
+            // crate does not have.
+            if key.ends_with("extrusion_width") && (value.value == 0.0 || value.percent) {
                 return Err(
-                    "FloatOrPercent variable failed to resolve the \"ratio_over\" dependencies",
+                    "FloatOrPercent variable failed to resolve the \"ratio_over\" dependencies"
+                        .to_owned(),
                 );
             }
             if value.percent {
-                Err("FloatOrPercent variable failed to resolve the \"ratio_over\" dependencies")
+                Err(
+                    "FloatOrPercent variable failed to resolve the \"ratio_over\" dependencies"
+                        .to_owned(),
+                )
             } else {
                 Ok(E::Float(value.value))
             }
         }
-        _ => Err("Unsupported scalar variable type"),
+        _ => Err("Unsupported scalar variable type".to_owned()),
     }
 }
 
-fn vector_element(value: &Value, index: usize) -> Result<E, &'static str> {
+fn vector_element(value: &Value, index: usize) -> Result<E, String> {
     let len = vector_len(value);
     if len == 0 {
-        return Err("Indexing an empty vector variable");
+        return Err("Indexing an empty vector variable".to_owned());
     }
     let index = if index >= len { 0 } else { index };
     if vector_is_nil(value, index) {
-        return Err("Trying to reference an undefined (nil) element of vector of optional values");
+        return Err(
+            "Trying to reference an undefined (nil) element of vector of optional values"
+                .to_owned(),
+        );
     }
     match value {
         Value::Floats(values) | Value::Percents(values) => {
@@ -1198,10 +1228,8 @@ fn vector_element(value: &Value, index: usize) -> Result<E, &'static str> {
         Value::Ints(values) => Ok(E::Int(values[index].unwrap_or(0))),
         Value::Strings(values) | Value::Enums(values) => Ok(E::Str(values[index].clone())),
         Value::Bools(values) => Ok(E::Bool(values[index].unwrap_or(false))),
-        Value::Points(values) => Ok(E::Str(
-            value::serialize(&Value::Point(values[index])).unwrap_or_default(),
-        )),
-        _ => Err("Unsupported vector variable type"),
+        Value::Points(values) => serialized_text(&Value::Point(values[index])).map(E::Str),
+        _ => Err("Unsupported vector variable type".to_owned()),
     }
 }
 
@@ -1226,8 +1254,13 @@ fn legacy_element(value: &Value, index: usize) -> Result<String, &'static str> {
     }
     match value {
         Value::Ints(values) => Ok(values[index].unwrap_or(0).to_string()),
-        Value::Floats(values) | Value::Percents(values) => {
+        Value::Floats(values) => {
             format_double(values[index].unwrap_or(0.0)).ok_or("Unsupported vector variable type")
+        }
+        Value::Percents(values) => {
+            let number = values[index].unwrap_or(0.0);
+            let text = format_double(number).ok_or("Unsupported vector variable type")?;
+            Ok(format!("{text}%"))
         }
         Value::Strings(values) | Value::Enums(values) => Ok(values[index].clone()),
         Value::Bools(values) => Ok(if values[index].unwrap_or(false) {
@@ -1303,14 +1336,59 @@ fn write_element(slot: &mut Value, index: usize, value: &E) -> Result<(), &'stat
 }
 
 fn assign_repeat(current: &Value, filled: &Value) -> Result<Value, &'static str> {
-    match (current, filled) {
-        (Value::Floats(_), Value::Floats(_))
-        | (Value::Ints(_), Value::Ints(_))
-        | (Value::Strings(_), Value::Strings(_))
-        | (Value::Bools(_), Value::Bools(_)) => Ok(filled.clone()),
-        (Value::Floats(_), Value::Ints(values)) => Ok(Value::Floats(
-            values.iter().map(|value| value.map(f64::from)).collect(),
-        )),
+    let count = vector_len(filled);
+    if count == 0 {
+        return empty_like(current);
+    }
+    let element = value_at(filled, 0)?;
+    match current {
+        Value::Ints(_) => {
+            if !element.is_numeric() {
+                return Err("Right side is not a numeric expression");
+            }
+            Ok(Value::Ints(vec![Some(element.as_i32()); count]))
+        }
+        Value::Floats(_) | Value::Percents(_) => {
+            if !element.is_numeric() {
+                return Err("Right side is not a numeric expression");
+            }
+            let values = vec![Some(element.as_f64()); count];
+            if matches!(current, Value::Percents(_)) {
+                Ok(Value::Percents(values))
+            } else {
+                Ok(Value::Floats(values))
+            }
+        }
+        Value::Strings(_) => Ok(Value::Strings(vec![element.to_text(); count])),
+        Value::Bools(_) => {
+            let E::Bool(value) = element else {
+                return Err("Right side is not a boolean expression");
+            };
+            Ok(Value::Bools(vec![Some(value); count]))
+        }
+        _ => Err("Unsupported output vector variable type"),
+    }
+}
+
+fn empty_like(current: &Value) -> Result<Value, &'static str> {
+    match current {
+        Value::Ints(_) => Ok(Value::Ints(Vec::new())),
+        Value::Floats(_) => Ok(Value::Floats(Vec::new())),
+        Value::Percents(_) => Ok(Value::Percents(Vec::new())),
+        Value::Strings(_) => Ok(Value::Strings(Vec::new())),
+        Value::Bools(_) => Ok(Value::Bools(Vec::new())),
+        _ => Err("Unsupported output vector variable type"),
+    }
+}
+
+fn value_at(value: &Value, index: usize) -> Result<E, &'static str> {
+    match value {
+        Value::Ints(values) => Ok(E::Int(values[index].unwrap_or(0))),
+        Value::Floats(values) | Value::Percents(values) => {
+            Ok(E::Float(values[index].unwrap_or(0.0)))
+        }
+        Value::Strings(values) => Ok(E::Str(values[index].clone())),
+        Value::Bools(values) => Ok(E::Bool(values[index].unwrap_or(false))),
         _ => Err("Unsupported output vector variable type"),
     }
 }
@@ -1471,57 +1549,30 @@ fn format_fixed(value: f64, decimals: usize) -> String {
     if !value.is_finite() {
         return value.to_string();
     }
-    if value.abs() < 1e15 {
-        return format!("{value:.decimals$}");
-    }
-    let negative = value.is_sign_negative();
-    let sci = format!("{:.16e}", value.abs());
-    let Some((mantissa, exponent)) = sci.split_once('e') else {
-        return value.to_string();
-    };
-    let Ok(exponent) = exponent.parse::<i32>() else {
-        return value.to_string();
-    };
-    let digits: String = mantissa
-        .chars()
-        .filter(|ch| *ch != '.' && *ch != '+')
-        .collect();
-    let mut integer = String::new();
-    let mut fraction = String::new();
-    if exponent >= 0 {
-        let int_len = usize::try_from(exponent).unwrap_or(0) + 1;
-        if digits.len() >= int_len {
-            integer.push_str(&digits[..int_len]);
-            fraction.push_str(&digits[int_len..]);
-        } else {
-            integer.push_str(&digits);
-            integer.push_str(&"0".repeat(int_len - digits.len()));
-        }
-    } else {
-        integer.push('0');
-        let zeros = usize::try_from(-exponent - 1).unwrap_or(0);
-        fraction.push_str(&"0".repeat(zeros));
-        fraction.push_str(&digits);
-    }
-    if fraction.len() < decimals {
-        fraction.push_str(&"0".repeat(decimals - fraction.len()));
-    } else {
-        fraction.truncate(decimals);
-    }
-    let body = if decimals == 0 {
-        integer
-    } else {
-        format!("{integer}.{fraction}")
-    };
-    if negative { format!("-{body}") } else { body }
+    // Fixed precision of the original value, including magnitudes where a
+    // shortened scientific mantissa would drop digits such as `.375`.
+    format!("{value:.decimals$}")
 }
 
+/// Backtracking and compiled-automaton bounds for placeholder regexes.
+const REGEX_BACKTRACK_LIMIT: usize = 1_000_000;
+const REGEX_SIZE_LIMIT: usize = 1 << 20;
+
 fn regex_match(text: &str, pattern: &str) -> Result<bool, String> {
-    let anchored = format!(r"(?s:\A(?:{pattern})\z)");
-    let regex = regex::Regex::new(&anchored)
-        .or_else(|_| regex::Regex::new(&format!("(?s:\\A(?:{pattern}\n)\\z)")));
-    match regex {
-        Ok(regex) => Ok(regex.is_match(text)),
-        Err(error) => Err(format!("Regular expression compilation failed: {error}")),
-    }
+    let regex = compile_regex(&format!(r"(?s:\A(?:{pattern})\z)")).or_else(|_| {
+        // A trailing `(?x)` comment swallows the closing groups; a newline ends it.
+        compile_regex(&format!("(?s:\\A(?:{pattern}\n)\\z)"))
+    })?;
+    regex
+        .is_match(text)
+        .map_err(|error| format!("Regular expression compilation failed: {error}"))
+}
+
+fn compile_regex(pattern: &str) -> Result<fancy_regex::Regex, String> {
+    fancy_regex::RegexBuilder::new(pattern)
+        .backtrack_limit(REGEX_BACKTRACK_LIMIT)
+        .delegate_size_limit(REGEX_SIZE_LIMIT)
+        .delegate_dfa_size_limit(REGEX_SIZE_LIMIT)
+        .build()
+        .map_err(|error| format!("Regular expression compilation failed: {error}"))
 }

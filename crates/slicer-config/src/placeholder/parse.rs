@@ -160,6 +160,14 @@ impl<'a> Parser<'a> {
             match self.peek() {
                 Some(b'{') => {
                     let mark = self.i;
+                    self.i += 1;
+                    self.skip()?;
+                    if self.eat(b'}') {
+                        // `{` `}` is an empty macro (`a{}b` -> `ab`). `{else}` still
+                        // fails this check so it can close a conditional text block.
+                        continue;
+                    }
+                    self.i = mark;
                     if !self.can_start_macro()? {
                         break;
                     }

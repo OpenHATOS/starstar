@@ -10,6 +10,7 @@ authors.workspace = true
 
 [dependencies]
 serde.workspace = true
+fancy-regex.workspace = true
 regex.workspace = true
 thiserror.workspace = true
 serde_json.workspace = true

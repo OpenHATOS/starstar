@@ -181,31 +181,206 @@ fn utf8_in_code_is_rejected() {
     assert!(message.starts_with("Parsing error at line "), "{message}");
 }
 
-/// Percent resolution needs `OptionDef::ratio_over`, which the schema dump omits,
-/// plus `Flow::extrusion_width`.
-#[test]
-#[ignore = "needs ratio_over"]
-fn perimeter_extrusion_width() {}
+fn approx_expand(text: &str, expected: f64) {
+    let value = expand(text).parse::<f64>().unwrap();
+    assert!((value - expected).abs() < 1e-6, "{text} => {value}");
+}
 
-/// Percent resolution needs `OptionDef::ratio_over`, which the schema dump omits.
+/// `perimeter_extrusion_width` over `layer_height` needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
-fn first_layer_extrusion_width() {}
+fn perimeter_extrusion_width() {
+    approx_expand("{perimeter_extrusion_width}", f64::from(0.675_f32));
+}
 
-/// Percent resolution needs `OptionDef::ratio_over`, which the schema dump omits.
+/// `first_layer_extrusion_width` over `first_layer_height` needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
-fn support_material_xy_spacing() {}
+fn first_layer_extrusion_width() {
+    approx_expand("{first_layer_extrusion_width}", 0.9);
+}
 
-/// Percent resolution needs `OptionDef::ratio_over`, which the schema dump omits.
+/// `support_material_xy_spacing` over extrusion width needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
-fn external_perimeter_speed() {}
+fn support_material_xy_spacing() {
+    approx_expand("{support_material_xy_spacing}", 0.3375);
+}
 
-/// Percent resolution needs `OptionDef::ratio_over`, which the schema dump omits.
+/// `external_perimeter_speed` over `perimeter_speed` needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
-fn infill_overlap() {}
+fn external_perimeter_speed() {
+    approx_expand("{external_perimeter_speed}", 30.0);
+}
+
+/// `infill_overlap` over `perimeter_extrusion_width` needs `ratio_over`.
+#[test]
+#[ignore = "needs ratio_over"]
+fn infill_overlap() {
+    approx_expand("{infill_overlap}", 0.16875);
+}
+
+#[test]
+fn negative_destination_index_is_rejected_before_rhs() {
+    let mut ctx = Context::new();
+    ctx.set_output("out", Value::Ints(vec![Some(1), Some(2)]));
+    let config = BTreeMap::new();
+    for script in ["{out[-1] = (9)}", "{out[-1] = repeat(1,9)}"] {
+        let error = process(script, &config, &mut ctx).unwrap_err();
+        assert!(
+            error.to_string().contains("negative index"),
+            "{script}: {error}"
+        );
+    }
+    assert_eq!(
+        ctx.output("out"),
+        Some(&Value::Ints(vec![Some(1), Some(2)]))
+    );
+}
+
+#[test]
+fn indexed_destination_rejects_whole_vector() {
+    let mut config = BTreeMap::new();
+    config.insert(
+        "temperature".to_owned(),
+        Value::Ints(vec![Some(357), Some(359)]),
+    );
+    let mut ctx = Context::new();
+    ctx.set_output("out", Value::Ints(vec![Some(1), Some(2)]));
+    let error = process("{out[1] = temperature}", &config, &mut ctx).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("Referencing a vector variable when scalar is expected"),
+        "{error}"
+    );
+    assert_eq!(
+        ctx.output("out"),
+        Some(&Value::Ints(vec![Some(1), Some(2)]))
+    );
+}
+
+#[test]
+fn point_serialization_errors_keep_the_macro_span() {
+    let mut config = BTreeMap::new();
+    config.insert("p".to_owned(), Value::Point([f64::NAN, 1.0]));
+    let error = process("{p}", &config, &mut Context::new()).unwrap_err();
+    let message = error.to_string();
+    assert!(message.starts_with("Parsing error at line 1:"), "{message}");
+    assert!(
+        message.contains("NaN") || message.contains("invalid"),
+        "{message}"
+    );
+
+    config.insert("p".to_owned(), Value::Point([1.0, 2.0]));
+    assert_eq!(process("{p}", &config, &mut Context::new()).unwrap(), "1x2");
+
+    config.insert("pts".to_owned(), Value::Points(vec![[f64::INFINITY, 0.0]]));
+    let error = process("{pts[0]}", &config, &mut Context::new()).unwrap_err();
+    assert!(
+        error.to_string().starts_with("Parsing error at line 1:"),
+        "{error}"
+    );
+    config.insert("pts".to_owned(), Value::Points(vec![[3.0, 4.0]]));
+    assert_eq!(
+        process("{pts[0]}", &config, &mut Context::new()).unwrap(),
+        "3x4"
+    );
+}
+
+#[test]
+fn nonzero_absolute_extrusion_width_is_returned() {
+    let mut config = BTreeMap::new();
+    config.insert(
+        "extrusion_width".to_owned(),
+        Value::FloatOrPercent(Some(FloatOrPercent {
+            value: 0.45,
+            percent: false,
+        })),
+    );
+    assert_eq!(
+        process("{extrusion_width}", &config, &mut Context::new()).unwrap(),
+        "0.45"
+    );
+    config.insert(
+        "extrusion_width".to_owned(),
+        Value::FloatOrPercent(Some(FloatOrPercent {
+            value: 0.0,
+            percent: false,
+        })),
+    );
+    let error = process("{extrusion_width}", &config, &mut Context::new()).unwrap_err();
+    assert!(error.to_string().contains("ratio_over"), "{error}");
+    config.insert(
+        "extrusion_width".to_owned(),
+        Value::FloatOrPercent(Some(FloatOrPercent {
+            value: 120.0,
+            percent: true,
+        })),
+    );
+    let error = process("{extrusion_width}", &config, &mut Context::new()).unwrap_err();
+    assert!(error.to_string().contains("ratio_over"), "{error}");
+}
+
+#[test]
+fn legacy_percent_vector_keeps_percent_sign() {
+    let mut config = BTreeMap::new();
+    config.insert(
+        "retract_before_wipe".to_owned(),
+        Value::Percents(vec![Some(80.0), Some(90.0)]),
+    );
+    let mut ctx = Context::new();
+    ctx.set_extruder_id(1);
+    assert_eq!(
+        process("[retract_before_wipe]", &config, &mut ctx).unwrap(),
+        "90%"
+    );
+    assert_eq!(
+        process("{retract_before_wipe[1]}", &config, &mut ctx).unwrap(),
+        "90"
+    );
+}
+
+#[test]
+fn repeat_coerces_to_destination_type() {
+    assert_eq!(
+        expand_vars("{local v = (1, 2); v = repeat(2, 3.5)}{v[0]},{v[1]}", false),
+        "3,3"
+    );
+    assert_eq!(
+        expand_vars("{local v = (\"a\"); v = repeat(1, 3.5)}{v[0]}", false),
+        "3.5"
+    );
+    assert_eq!(
+        expand_vars("{local v = (\"a\"); v = repeat(1, true)}{v[0]}", false),
+        "true"
+    );
+}
+
+#[test]
+fn digits_keeps_fraction_at_large_magnitude() {
+    assert_eq!(
+        expand("{digits(1000000000000000.375,0,2)}"),
+        "1000000000000000.38"
+    );
+}
+
+#[test]
+fn lookahead_regex_matches_like_boost() {
+    assert!(boolean(r#""a" =~ /(?=a)a/"#));
+}
+
+#[test]
+fn empty_macro_is_removed() {
+    assert_eq!(expand("a{}b"), "ab");
+    assert_eq!(expand("a{ }b"), "ab");
+    let error = process("a{else}b", &scripting_config(), &mut Context::new()).unwrap_err();
+    assert!(
+        error.to_string().starts_with("Parsing error at line "),
+        "{error}"
+    );
+}
 
 #[test]
 fn first_layer_speed_percent_fails_without_ratio_over() {
