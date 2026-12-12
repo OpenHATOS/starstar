@@ -23,6 +23,7 @@ impl ResolvedPreset {
         self.values.get(key).map(String::as_str)
     }
 }
+
 /// Whether a preset lists or accepts a target preset.
 ///
 /// An explicit `list_key` list wins over the `condition_key` condition, as in
@@ -88,6 +89,51 @@ impl PresetBundle {
         Self::parse(&text)
     }
 
+    /// Loads sectionless user presets from the print, filament, and printer directories.
+    /// System presets with the same name take precedence.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BundleError`] if a preset directory or file cannot be read or parsed.
+    pub fn load_user_presets(&mut self, datadir: &std::path::Path) -> Result<(), BundleError> {
+        let mut pending = Vec::new();
+        let mut names = BTreeSet::new();
+        for kind in ["print", "filament", "printer"] {
+            let dir = datadir.join(kind);
+            let entries = match std::fs::read_dir(dir) {
+                Ok(entries) => entries,
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(err) => return Err(err.into()),
+            };
+            for entry in entries {
+                let path = entry?.path();
+                if !path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("ini"))
+                {
+                    continue;
+                }
+                let Some(name) = path.file_stem().and_then(|name| name.to_str()) else {
+                    continue;
+                };
+                if self.contains(kind, name) {
+                    continue;
+                }
+                let full = format!("{kind}:{name}");
+                if !names.insert(full.clone()) {
+                    return Err(BundleError::DuplicatePreset(full));
+                }
+                let values = Ini::parse_flat(&std::fs::read_to_string(&path)?)?;
+                pending.push((full, values));
+            }
+        }
+        pending.sort_by(|a, b| a.0.cmp(&b.0));
+        for (name, section) in pending {
+            self.ini.insert_section(name, section);
+        }
+        Ok(())
+    }
+
     /// The full section name of a preset, if it exists.
     fn section(&self, kind: &str, name: &str) -> Option<&BTreeMap<String, String>> {
         self.ini
@@ -119,9 +165,9 @@ impl PresetBundle {
     ///
     /// Returns [`BundleError`] for missing presets or inheritance cycles.
     pub fn resolve(&self, kind: &str, name: &str) -> Result<ResolvedPreset, BundleError> {
-        let mut values = BTreeMap::new();
         let mut visiting = BTreeSet::new();
-        self.resolve_into(kind, name, &mut values, &mut visiting)?;
+        let mut cache = BTreeMap::new();
+        let values = self.resolve_into(kind, name, &mut visiting, &mut cache)?;
         Ok(ResolvedPreset {
             kind: kind.to_owned(),
             name: name.to_owned(),
@@ -133,23 +179,28 @@ impl PresetBundle {
         &self,
         kind: &str,
         name: &str,
-        values: &mut BTreeMap<String, String>,
         visiting: &mut BTreeSet<String>,
-    ) -> Result<(), BundleError> {
+        cache: &mut BTreeMap<String, BTreeMap<String, String>>,
+    ) -> Result<BTreeMap<String, String>, BundleError> {
         let full = format!("{kind}:{name}");
+        if let Some(values) = cache.get(&full) {
+            return Ok(values.clone());
+        }
+        if visiting.len() >= 256 {
+            return Err(BundleError::InheritanceTooDeep);
+        }
         if !visiting.insert(full.clone()) {
             return Err(BundleError::Cycle(full));
         }
         let section = self
             .section(kind, name)
             .ok_or_else(|| BundleError::MissingPreset(full.clone()))?;
+        let mut values = BTreeMap::new();
         if let Some(inherits) = section.get("inherits") {
-            for parent in inherits.split(';') {
-                let parent = parent.trim().trim_matches('"');
-                if parent.is_empty() {
-                    continue;
+            for parent in inheritance_names(inherits)? {
+                if !parent.is_empty() {
+                    values.extend(self.resolve_into(kind, &parent, visiting, cache)?);
                 }
-                self.resolve_into(kind, parent, values, visiting)?;
             }
         }
         for (key, value) in section {
@@ -158,7 +209,8 @@ impl PresetBundle {
             }
         }
         visiting.remove(&full);
-        Ok(())
+        cache.insert(full, values.clone());
+        Ok(values)
     }
 
     /// Names of filament presets installed for the given app configuration.
@@ -233,6 +285,39 @@ impl PresetBundle {
     }
 }
 
+fn inheritance_names(text: &str) -> Result<Vec<String>, ValueError> {
+    let mut names = Vec::new();
+    let mut start = 0;
+    let mut quoted = false;
+    let mut escaped = false;
+    for (index, ch) in text
+        .char_indices()
+        .chain(std::iter::once((text.len(), ';')))
+    {
+        if escaped {
+            escaped = false;
+        } else if quoted && ch == '\\' {
+            escaped = true;
+        } else if ch == '"' && (quoted || text[start..index].trim().is_empty()) {
+            quoted = !quoted;
+        } else if ch == ';' && !quoted {
+            let part = text[start..index].trim();
+            for name in unescape_strings(part)? {
+                names.push(if part.starts_with('"') {
+                    name
+                } else {
+                    name.trim().to_owned()
+                });
+            }
+            start = index + 1;
+        }
+    }
+    if quoted {
+        return Err(ValueError::Invalid(text.to_owned()));
+    }
+    Ok(names)
+}
+
 /// Whether a preset name marks an abstract section (`*common*`).
 #[must_use]
 pub fn is_abstract(name: &str) -> bool {
@@ -250,6 +335,12 @@ pub enum BundleError {
     MissingPreset(String),
     #[error("inheritance cycle at {0:?}")]
     Cycle(String),
+    #[error("duplicate user preset {0:?}")]
+    DuplicatePreset(String),
+    #[error("inheritance exceeds 256 levels")]
+    InheritanceTooDeep,
+    #[error("invalid inherited preset list: {0}")]
+    InvalidInheritance(#[from] ValueError),
     #[error(transparent)]
     Compat(#[from] CompatError),
 }
@@ -257,6 +348,7 @@ pub enum BundleError {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fmt::Write as _;
 
     const BUNDLE: &str = r"
 [print:*base*]
@@ -298,6 +390,90 @@ inherits = CycleA
         assert_eq!(preset.get("perimeters"), Some("4"));
         assert_eq!(preset.get("layer_height"), Some("0.2"));
         assert_eq!(preset.get("speed"), Some("30"));
+    }
+
+    #[test]
+    fn loads_user_presets_and_preserves_quoted_values() {
+        let dir = tempfile::tempdir().unwrap();
+        let print = dir.path().join("print");
+        std::fs::create_dir(&print).unwrap();
+        std::fs::write(
+            print.join("User.ini"),
+            "inherits = \"A;B\"\nend_filament_gcode = \"; end\"\n",
+        )
+        .unwrap();
+        std::fs::write(print.join("A;B.ini"), "layer_height = 0.2\n").unwrap();
+        std::fs::write(print.join("System.ini"), "layer_height = 0.9\n").unwrap();
+        let mut bundle = PresetBundle::parse("[print:System]\nlayer_height = 0.1\n").unwrap();
+        bundle.load_user_presets(dir.path()).unwrap();
+        let user = bundle.resolve("print", "User").unwrap();
+        assert_eq!(user.get("layer_height"), Some("0.2"));
+        assert_eq!(user.get("end_filament_gcode"), Some("\"; end\""));
+        assert_eq!(
+            bundle
+                .resolve("print", "System")
+                .unwrap()
+                .get("layer_height"),
+            Some("0.1")
+        );
+    }
+
+    #[test]
+    fn resolves_interior_quote_in_unquoted_parent() {
+        let bundle = PresetBundle::parse(
+            "[print:Fast\"Mode]\nkey = yes\n[print:Child]\ninherits = Fast\"Mode\n",
+        )
+        .unwrap();
+        assert_eq!(
+            bundle.resolve("print", "Child").unwrap().get("key"),
+            Some("yes")
+        );
+    }
+
+    #[test]
+    fn resolves_quoted_parent_whitespace() {
+        let bundle =
+            PresetBundle::parse("[print: A]\nkey = yes\n[print:Child]\ninherits = \" A\"\n")
+                .unwrap();
+        assert_eq!(
+            bundle.resolve("print", "Child").unwrap().get("key"),
+            Some("yes")
+        );
+    }
+
+    #[test]
+    fn rejects_duplicate_user_preset_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let print = dir.path().join("print");
+        std::fs::create_dir(&print).unwrap();
+        std::fs::write(print.join("Same.ini"), "key = one\n").unwrap();
+        std::fs::write(print.join("Same.INI"), "key = two\n").unwrap();
+        let mut bundle = PresetBundle::parse("").unwrap();
+        assert!(matches!(
+            bundle.load_user_presets(dir.path()),
+            Err(BundleError::DuplicatePreset(_))
+        ));
+        assert!(!bundle.contains("print", "Same"));
+    }
+
+    #[test]
+    fn rejects_deep_inheritance_and_resolves_shared_ancestors() {
+        let mut text = String::from("[print:P0]\nkey = value\n");
+        for n in 1..40 {
+            writeln!(text, "[print:P{n}]\ninherits = P{};P{}", n - 1, n - 1).unwrap();
+        }
+        let bundle = PresetBundle::parse(&text).unwrap();
+        assert_eq!(
+            bundle.resolve("print", "P39").unwrap().get("key"),
+            Some("value")
+        );
+        for n in 40..260 {
+            writeln!(text, "[print:P{n}]\ninherits = P{}", n - 1).unwrap();
+        }
+        assert!(matches!(
+            PresetBundle::parse(&text).unwrap().resolve("print", "P259"),
+            Err(BundleError::InheritanceTooDeep)
+        ));
     }
 
     #[test]

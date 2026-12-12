@@ -58,20 +58,54 @@ impl Ini {
                     text: raw_line.to_owned(),
                 });
             }
-            let value = unquote(value.trim());
             if let Some(current) = current {
-                sections[current].1.values.insert(key.to_owned(), value);
+                sections[current]
+                    .1
+                    .values
+                    .insert(key.to_owned(), value.trim().to_owned());
             } else {
-                root.insert(key.to_owned(), value);
+                root.insert(key.to_owned(), value.trim().to_owned());
             }
         }
         Ok(Self { root, sections })
+    }
+
+    /// Parses a sectionless user preset.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`IniError`] for malformed text or embedded sections.
+    pub fn parse_flat(text: &str) -> Result<Section, IniError> {
+        let document = Self::parse(&format!("[__flat__]\n{text}")).map_err(|err| match err {
+            IniError::MalformedLine { line, text } => IniError::MalformedLine {
+                line: line - 1,
+                text,
+            },
+            IniError::DuplicateSection { line, section } => IniError::DuplicateSection {
+                line: line - 1,
+                section,
+            },
+            other @ IniError::SectionsInFlatPreset => other,
+        })?;
+        if document.sections.len() != 1 {
+            return Err(IniError::SectionsInFlatPreset);
+        }
+        document
+            .sections
+            .into_iter()
+            .next()
+            .map(|(_, section)| section)
+            .ok_or(IniError::SectionsInFlatPreset)
     }
 
     /// Top-level keys that appear before the first section.
     #[must_use]
     pub fn root(&self) -> &BTreeMap<String, String> {
         &self.root
+    }
+
+    pub(crate) fn insert_section(&mut self, name: String, section: Section) {
+        self.sections.push((name, section));
     }
 
     /// Returns one section by full name.
@@ -91,17 +125,11 @@ impl Ini {
     }
 }
 
-fn unquote(value: &str) -> String {
-    if value.len() >= 2 && value.starts_with('"') && value.ends_with('"') {
-        value[1..value.len() - 1].to_owned()
-    } else {
-        value.to_owned()
-    }
-}
-
 /// Why an INI document could not be parsed.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum IniError {
+    #[error("sections are not allowed in a flat preset")]
+    SectionsInFlatPreset,
     #[error("line {line}: malformed line {text:?}")]
     MalformedLine { line: usize, text: String },
     #[error("line {line}: duplicate section {section:?}")]
@@ -130,13 +158,34 @@ temperature = 210
         assert_eq!(ini.get("print:base").unwrap().values["layer_height"], "0.2");
         assert_eq!(
             ini.get("print:base").unwrap().values["notes"],
-            "quoted value"
+            "\"quoted value\""
         );
-        assert_eq!(ini.get("print:base").unwrap().values["end_gcode"], "; done");
+        assert_eq!(
+            ini.get("print:base").unwrap().values["end_gcode"],
+            "\"; done\""
+        );
         assert_eq!(
             ini.get("filament:PLA").unwrap().values["temperature"],
             "210"
         );
+    }
+
+    #[test]
+    fn parses_sectionless_fixture_and_rejects_embedded_sections() {
+        assert!(matches!(
+            Ini::parse_flat("bad"),
+            Err(IniError::MalformedLine { line: 1, .. })
+        ));
+        let fixture = include_str!("../../../prints/cube-12mm/cube-12mm.MINI.ini");
+        let section = Ini::parse_flat(fixture).unwrap();
+        assert_eq!(
+            section.values.get("bed_temperature").map(String::as_str),
+            Some("60")
+        );
+        assert!(matches!(
+            Ini::parse_flat("a = 1\n[other]\nb = 2"),
+            Err(IniError::SectionsInFlatPreset)
+        ));
     }
 
     #[test]
