@@ -512,10 +512,13 @@ fn eval_scalar(
             }
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             let index = index as usize;
+            // `vector_element_to_expr` reads element zero for an out-of-range
+            // index.
             items
                 .get(index)
+                .or_else(|| items.first())
                 .cloned()
-                .ok_or_else(|| ConditionError::Type("index out of range".to_owned()))
+                .ok_or_else(|| ConditionError::Type("index of an empty vector".to_owned()))
         }
         _ => Err(ConditionError::Type("not a scalar".to_owned())),
     }
