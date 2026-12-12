@@ -147,7 +147,7 @@ mod tests {
 # comment
 [print:base]
 layer_height = 0.2
-notes = "\"quoted value\""
+notes = "quoted value"
 end_gcode = "; done"
 
 [filament:PLA]
@@ -158,7 +158,7 @@ temperature = 210
         assert_eq!(ini.get("print:base").unwrap().values["layer_height"], "0.2");
         assert_eq!(
             ini.get("print:base").unwrap().values["notes"],
-            r#""quoted value""#
+            "\"quoted value\""
         );
         assert_eq!(
             ini.get("print:base").unwrap().values["end_gcode"],

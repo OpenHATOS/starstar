@@ -107,12 +107,19 @@ pub fn parse(def: &OptionDef, text: &str) -> Result<Value, ValueError> {
             Ok(Value::Enum(text.to_owned()))
         }
         OptionType::Enums => {
-            if text.is_empty() {
-                return Ok(Value::Enums(Vec::new()));
-            }
             let mut values = Vec::new();
-            for item in text.split(',') {
+            for (index, item) in text.split(',').enumerate() {
                 let item = item.trim();
+                // Schema defaults carry the templated serializer's omitted
+                // first value, e.g. `,disabled` for `[disabled, disabled]`.
+                if index == 0 && item.is_empty() {
+                    let first = def
+                        .enum_values
+                        .first()
+                        .ok_or_else(|| ValueError::Invalid(item.to_owned()))?;
+                    values.push(first.clone());
+                    continue;
+                }
                 if !def.enum_values.iter().any(|value| value == item) {
                     return Err(ValueError::Invalid(item.to_owned()));
                 }

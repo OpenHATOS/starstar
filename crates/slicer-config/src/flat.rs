@@ -48,8 +48,8 @@ impl FlatConfig {
             }
         }
         config.normalize_fdm(num_extruders);
-        config.set_settings_ids(print, filament, printer);
-        config.set_cummulative_printers(bundle, print, filament);
+        config.set_settings_ids(print, filament, printer, num_extruders);
+        config.set_cummulative_conditions(bundle, print, filament, num_extruders);
         for key in [
             "compatible_prints",
             "compatible_prints_condition",
@@ -70,6 +70,12 @@ impl FlatConfig {
 
     /// Applies explicit key/value overrides, as the CLI does for `--set`.
     ///
+    /// Sparse overrides are normalized before they are merged, matching
+    /// `Setup.cpp` (normalize `overrides_config` before apply). The merged
+    /// configuration is normalized again, matching `LoadPrintData.cpp`
+    /// (`print_config.apply` then `normalize_fdm`), so `spiral_vase=1` still
+    /// forces one perimeter, no top layers and no infill.
+    ///
     /// # Errors
     ///
     /// Returns [`FlatError`] for unknown keys or values that do not parse.
@@ -87,6 +93,12 @@ impl FlatConfig {
                 value::parse(def, raw).map_err(|error| FlatError::Value(key.clone(), error))?;
             parsed.insert(key.clone(), value);
         }
+        let extruders = parsed
+            .get("nozzle_diameter")
+            .and_then(float_count_of)
+            .or_else(|| self.float_count("nozzle_diameter"))
+            .unwrap_or(1);
+        normalize_sparse(&mut parsed, extruders);
         self.values.extend(parsed);
         self.normalize_fdm(self.float_count("nozzle_diameter").unwrap_or(1));
         Ok(())
@@ -122,7 +134,11 @@ impl FlatConfig {
 
     /// Write the trailing `; key = value` config block.
     ///
-    /// Unlike `PrusaSlicer`, this excludes print-host Digest credentials.
+    /// `GCode.cpp` `encode_full_config` omits `print_host`, `printhost_apikey`
+    /// and `printhost_cafile`. This also omits `printhost_user` and
+    /// `printhost_password`. That is a deliberate deviation from the reference
+    /// banned-key list: a shared G-code block must not carry Digest
+    /// credentials. [`Self::to_ini`] still writes them.
     ///
     /// # Errors
     ///
@@ -130,14 +146,7 @@ impl FlatConfig {
     pub fn config_block(&self) -> Result<String, FlatError> {
         let mut out = String::from("; prusaslicer_config = begin\n");
         for (key, value) in &self.values {
-            if matches!(
-                key.as_str(),
-                "print_host"
-                    | "printhost_apikey"
-                    | "printhost_cafile"
-                    | "printhost_user"
-                    | "printhost_password"
-            ) {
+            if is_print_host_credential(key) {
                 continue;
             }
             let binary = Value::Bool(false);
@@ -301,23 +310,39 @@ impl FlatConfig {
         }
     }
 
-    fn set_cummulative_printers(&mut self, bundle: &PresetBundle, print: &str, filament: &str) {
-        let get = |kind: &str, name: &str| {
+    fn set_cummulative_conditions(
+        &mut self,
+        bundle: &PresetBundle,
+        print: &str,
+        filament: &str,
+        num_extruders: usize,
+    ) {
+        let get = |kind: &str, name: &str, key: &str| {
             bundle
                 .resolve(kind, name)
                 .ok()
-                .and_then(|preset| {
-                    preset
-                        .get("compatible_printers_condition")
-                        .map(str::to_owned)
-                })
+                .and_then(|preset| preset.get(key).map(str::to_owned))
                 .unwrap_or_default()
         };
-        let conditions = vec![get("print", print), get("filament", filament)];
-        if conditions.iter().any(|value| !value.is_empty()) {
+        // `full_fff_config`: print condition, then one filament condition per extruder.
+        let mut printers = vec![get("print", print, "compatible_printers_condition")];
+        let filament_printers = get("filament", filament, "compatible_printers_condition");
+        let filament_prints = get("filament", filament, "compatible_prints_condition");
+        let mut prints = Vec::with_capacity(num_extruders);
+        for _ in 0..num_extruders {
+            printers.push(filament_printers.clone());
+            prints.push(filament_prints.clone());
+        }
+        if printers.iter().any(|value| !value.is_empty()) {
             self.values.insert(
                 "compatible_printers_condition_cummulative".to_owned(),
-                Value::Strings(conditions),
+                Value::Strings(printers),
+            );
+        }
+        if prints.iter().any(|value| !value.is_empty()) {
+            self.values.insert(
+                "compatible_prints_condition_cummulative".to_owned(),
+                Value::Strings(prints),
             );
         }
         self.values
@@ -325,19 +350,84 @@ impl FlatConfig {
             .or_insert_with(|| Value::String(String::new()));
     }
 
-    fn set_settings_ids(&mut self, print: &str, filament: &str, printer: &str) {
+    fn set_settings_ids(
+        &mut self,
+        print: &str,
+        filament: &str,
+        printer: &str,
+        num_extruders: usize,
+    ) {
         self.values.insert(
             "print_settings_id".to_owned(),
             Value::String(print.to_owned()),
         );
         self.values.insert(
             "filament_settings_id".to_owned(),
-            Value::Strings(vec![filament.to_owned()]),
+            Value::Strings(vec![filament.to_owned(); num_extruders.max(1)]),
         );
         self.values.insert(
             "printer_settings_id".to_owned(),
             Value::String(printer.to_owned()),
         );
+    }
+}
+
+/// Print-host secrets omitted from the G-code config block.
+///
+/// The first three match `encode_full_config`. `printhost_user` and
+/// `printhost_password` are extra: the reference still writes Digest
+/// credentials into the block.
+fn is_print_host_credential(key: &str) -> bool {
+    matches!(
+        key,
+        "print_host"
+            | "printhost_apikey"
+            | "printhost_cafile"
+            | "printhost_user"
+            | "printhost_password"
+    )
+}
+
+fn float_count_of(value: &Value) -> Option<usize> {
+    match value {
+        Value::Floats(values) => Some(values.len()),
+        _ => None,
+    }
+}
+
+/// `DynamicPrintConfig::normalize_fdm` on a sparse override map.
+///
+/// Only keys present in `values` are consulted, so deleting `extruder` still
+/// inserts `infill_extruder` and `perimeter_extruder` before the merge.
+fn normalize_sparse(values: &mut BTreeMap<String, Value>, num_extruders: usize) {
+    if let Some(Value::Int(Some(extruder))) = values.get("extruder").cloned() {
+        values.remove("extruder");
+        if extruder != 0 {
+            values
+                .entry("infill_extruder".to_owned())
+                .or_insert(Value::Int(Some(extruder)));
+            values
+                .entry("perimeter_extruder".to_owned())
+                .or_insert(Value::Int(Some(extruder)));
+        }
+    }
+    if let Some(Value::Int(Some(extruder))) = values.get("wipe_tower_extruder").cloned()
+        && (extruder < 0 || extruder > i32::try_from(num_extruders).unwrap_or(i32::MAX))
+    {
+        values.insert("wipe_tower_extruder".to_owned(), Value::Int(Some(0)));
+    }
+    if !values.contains_key("solid_infill_extruder")
+        && let Some(Value::Int(Some(extruder))) = values.get("infill_extruder").cloned()
+    {
+        values.insert(
+            "solid_infill_extruder".to_owned(),
+            Value::Int(Some(extruder)),
+        );
+    }
+    if let Some(Value::Int(Some(extruder))) = values.get("bed_temperature_extruder").cloned()
+        && (extruder < 0 || extruder > i32::try_from(num_extruders).unwrap_or(i32::MAX))
+    {
+        values.insert("bed_temperature_extruder".to_owned(), Value::Int(Some(0)));
     }
 }
 
@@ -406,4 +496,108 @@ pub enum FlatError {
     Serialize(ValueError),
     #[error("line {0}: malformed INI line {1:?}")]
     Ini(usize, String),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn overrides(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
+        pairs
+            .iter()
+            .map(|(key, value)| ((*key).to_owned(), (*value).to_owned()))
+            .collect()
+    }
+
+    #[test]
+    fn spiral_vase_override_normalizes_after_merge() {
+        let mut config = FlatConfig::from_ini(
+            "spiral_vase = 0\nperimeters = 3\ntop_solid_layers = 5\nfill_density = 20%\n",
+        )
+        .unwrap();
+        config
+            .apply_overrides(&overrides(&[("spiral_vase", "1")]))
+            .unwrap();
+        assert_eq!(config.get("perimeters"), Some(&Value::Int(Some(1))));
+        assert_eq!(config.get("top_solid_layers"), Some(&Value::Int(Some(0))));
+        assert_eq!(config.get("fill_density"), Some(&Value::Percent(Some(0.0))));
+    }
+
+    #[test]
+    fn extruder_override_propagates_before_merge() {
+        let mut config = FlatConfig::from_ini(
+            "infill_extruder = 1\nperimeter_extruder = 1\nsolid_infill_extruder = 1\nnozzle_diameter = 0.4,0.4\n",
+        )
+        .unwrap();
+        config
+            .apply_overrides(&overrides(&[("extruder", "2")]))
+            .unwrap();
+        assert!(config.get("extruder").is_none());
+        assert_eq!(config.get("infill_extruder"), Some(&Value::Int(Some(2))));
+        assert_eq!(config.get("perimeter_extruder"), Some(&Value::Int(Some(2))));
+        assert_eq!(
+            config.get("solid_infill_extruder"),
+            Some(&Value::Int(Some(2)))
+        );
+    }
+
+    #[test]
+    fn config_block_omits_digest_credentials() {
+        let config = FlatConfig::from_ini(
+            "print_host = printer.local\nprinthost_apikey = secret-key\nprinthost_cafile = ca.pem\nprinthost_user = user\nprinthost_password = secret-password\nlayer_height = 0.2\n",
+        )
+        .unwrap();
+        let block = config.config_block().unwrap();
+        assert!(!block.contains("secret-password"));
+        assert!(!block.contains("secret-key"));
+        assert!(!block.contains("printhost_user"));
+        assert!(!block.contains("print_host"));
+        assert!(config.to_ini().unwrap().contains("secret-password"));
+        assert!(block.contains("layer_height = 0.2\n"));
+    }
+
+    #[test]
+    fn cumulative_conditions_keep_inherited_print_limits_per_extruder() {
+        let bundle = PresetBundle::parse(
+            r"
+[print:Quality]
+compatible_printers_condition = print-cond
+
+[filament:Parent]
+compatible_prints_condition = notes!~/.*HT_HOTEND_HT.*/
+compatible_printers_condition = parent-printer
+
+[filament:Child]
+inherits = Parent
+
+[printer:XL2]
+nozzle_diameter = 0.4,0.4
+",
+        )
+        .unwrap();
+        let config = FlatConfig::new(&bundle, "Quality", "Child", "XL2").unwrap();
+        assert_eq!(
+            config.get("compatible_prints_condition_cummulative"),
+            Some(&Value::Strings(vec![
+                "notes!~/.*HT_HOTEND_HT.*/".to_owned(),
+                "notes!~/.*HT_HOTEND_HT.*/".to_owned(),
+            ]))
+        );
+        assert_eq!(
+            config.get("compatible_printers_condition_cummulative"),
+            Some(&Value::Strings(vec![
+                "print-cond".to_owned(),
+                "parent-printer".to_owned(),
+                "parent-printer".to_owned(),
+            ]))
+        );
+        assert_eq!(
+            config.get("filament_settings_id"),
+            Some(&Value::Strings(vec![
+                "Child".to_owned(),
+                "Child".to_owned()
+            ]))
+        );
+        assert!(config.get("compatible_prints_condition").is_none());
+    }
 }
