@@ -157,10 +157,9 @@ impl PresetBundle {
             .ok_or_else(|| BundleError::MissingPreset(full.clone()))?;
         let mut values = BTreeMap::new();
         if let Some(inherits) = section.get("inherits") {
-            for parent in unescape_strings(inherits)? {
-                let parent = parent.trim();
+            for parent in inheritance_names(inherits)? {
                 if !parent.is_empty() {
-                    values.extend(self.resolve_into(kind, parent, visiting, cache)?);
+                    values.extend(self.resolve_into(kind, &parent, visiting, cache)?);
                 }
             }
         }
@@ -189,6 +188,39 @@ impl PresetBundle {
         preset.values.extend(overrides.clone());
         Ok(preset)
     }
+}
+
+fn inheritance_names(text: &str) -> Result<Vec<String>, ValueError> {
+    let mut names = Vec::new();
+    let mut start = 0;
+    let mut quoted = false;
+    let mut escaped = false;
+    for (index, ch) in text
+        .char_indices()
+        .chain(std::iter::once((text.len(), ';')))
+    {
+        if escaped {
+            escaped = false;
+        } else if quoted && ch == '\\' {
+            escaped = true;
+        } else if ch == '"' {
+            quoted = !quoted;
+        } else if ch == ';' && !quoted {
+            let part = text[start..index].trim();
+            for name in unescape_strings(part)? {
+                names.push(if part.starts_with('"') {
+                    name
+                } else {
+                    name.trim().to_owned()
+                });
+            }
+            start = index + 1;
+        }
+    }
+    if quoted {
+        return Err(ValueError::Invalid(text.to_owned()));
+    }
+    Ok(names)
 }
 
 /// Whether a preset name marks an abstract section (`*common*`).
@@ -286,6 +318,17 @@ inherits = CycleA
                 .unwrap()
                 .get("layer_height"),
             Some("0.1")
+        );
+    }
+
+    #[test]
+    fn resolves_quoted_parent_whitespace() {
+        let bundle =
+            PresetBundle::parse("[print: A]\nkey = yes\n[print:Child]\ninherits = \" A\"\n")
+                .unwrap();
+        assert_eq!(
+            bundle.resolve("print", "Child").unwrap().get("key"),
+            Some("yes")
         );
     }
 
