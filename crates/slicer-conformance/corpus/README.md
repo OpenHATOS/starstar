@@ -22,3 +22,13 @@ Source of truth for the M0 fixture corpus.
 
 A different bundle or app version is a re-baseline: regenerate every golden
 in one commit.
+
+## M0 suites
+
+10 suites, 574 cases (141 config-sweep, 141 flat-sweep, 45 features,
+112 infill, 96 perimeters, 7 placeholder, 12 placement, 2 smoke,
+12 supports, 6 fleet). `map` gates are strict (all sections, line 1 masked).
+
+Fuzzy skin, lightning infill and spiral vase are not in M0: their output is
+not reproducible across runs, so they cannot gate a byte-comparison corpus.
+They return when the port can prove a seeded baseline.

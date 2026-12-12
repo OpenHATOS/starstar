@@ -235,7 +235,9 @@ pub fn check(
 /// The default work root under `target/`.
 #[must_use]
 pub fn default_work() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/conformance")
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/conformance");
+    std::fs::create_dir_all(&root).ok();
+    std::fs::canonicalize(&root).unwrap_or(root)
 }
 
 #[cfg(test)]
