@@ -62,6 +62,10 @@ int main(int argc, char **argv) {
     if (argc > 1) {
         std::ofstream f(argv[1]);
         f << out.dump(1) << std::endl;
+        if (! f.good()) {
+            std::cerr << "cannot write " << argv[1] << std::endl;
+            return 1;
+        }
     } else {
         std::cout << out.dump(1) << std::endl;
     }

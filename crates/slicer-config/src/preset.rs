@@ -199,7 +199,10 @@ impl PresetBundle {
         if let Some(inherits) = section.get("inherits") {
             for parent in inheritance_names(inherits)? {
                 if !parent.is_empty() {
-                    values.extend(self.resolve_into(kind, &parent, visiting, cache)?);
+                    let mut inherited = self.resolve_into(kind, &parent, visiting, cache)?;
+                    // `renamed_from` only makes sense on a concrete preset.
+                    inherited.remove("renamed_from");
+                    values.extend(inherited);
                 }
             }
         }
@@ -270,15 +273,22 @@ impl PresetBundle {
         for name in names {
             let filament = self.resolve("filament", &name)?;
             for (printer, context) in &contexts {
-                if is_compatible_with(
+                // `is_compatible_with_printer` treats an expression error as
+                // compatible with everything, but a malformed list stays an
+                // error.
+                match is_compatible_with(
                     &filament,
                     "compatible_printers",
                     "compatible_printers_condition",
                     printer,
                     context,
-                )? {
-                    out.insert(name);
-                    break;
+                ) {
+                    Ok(true) | Err(CompatError::Condition(_)) => {
+                        out.insert(name);
+                        break;
+                    }
+                    Ok(false) => {}
+                    Err(error) => return Err(error.into()),
                 }
             }
         }
@@ -598,6 +608,54 @@ custom_parameters_print = {"nested":{"x":null,"y":2}}
             bundle.installed_filaments(&installed).unwrap(),
             BTreeSet::from(["New".to_owned()])
         );
+    }
+
+    #[test]
+    fn inherited_renamed_from_is_ignored() {
+        let bundle = PresetBundle::parse(
+            "[filament:Parent]\nrenamed_from = \"Old\"\n[filament:Child]\ninherits = Parent\n",
+        )
+        .unwrap();
+        assert_eq!(
+            bundle
+                .resolve("filament", "Child")
+                .unwrap()
+                .get("renamed_from"),
+            None
+        );
+        let installed = InstalledProfiles::parse("[filaments]\nOld = 1\n", "Vendor").unwrap();
+        assert_eq!(
+            bundle.installed_filaments(&installed).unwrap(),
+            BTreeSet::from(["Parent".to_owned()])
+        );
+    }
+
+    #[test]
+    fn installed_filaments_tolerate_condition_errors() {
+        let bundle = PresetBundle::parse(
+            "[printer:P]\nprinter_model = M\nprinter_variant = 0.4\n[filament:F]\ncompatible_printers_condition = unknown_option == 1\n",
+        )
+        .unwrap();
+        let installed =
+            InstalledProfiles::parse("[vendor:Vendor]\nmodel:M = 0.4\n", "Vendor").unwrap();
+        assert_eq!(
+            bundle.installed_filaments(&installed).unwrap(),
+            BTreeSet::from(["F".to_owned()])
+        );
+    }
+
+    #[test]
+    fn installed_filaments_report_malformed_lists() {
+        let bundle = PresetBundle::parse(
+            "[printer:P]\nprinter_model = M\nprinter_variant = 0.4\n[filament:F]\ncompatible_printers = \"unterminated\n",
+        )
+        .unwrap();
+        let installed =
+            InstalledProfiles::parse("[vendor:Vendor]\nmodel:M = 0.4\n", "Vendor").unwrap();
+        assert!(matches!(
+            bundle.installed_filaments(&installed),
+            Err(BundleError::Compat(CompatError::Value(_)))
+        ));
     }
 
     #[test]

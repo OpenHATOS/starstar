@@ -54,3 +54,15 @@ fn recorded_values_match_prusaslicer() {
     }
     assert!(checked >= 70, "checked {checked} cases");
 }
+
+#[test]
+fn enum_vector_defaults_recover_the_omitted_first_value() {
+    let def = schema()
+        .get("dynamic_delay_before_profile")
+        .expect("enum vector option");
+    let value = parse(def, ",disabled").expect("schema default");
+    assert_eq!(
+        serialize(&value).expect("serializable"),
+        "disabled,disabled"
+    );
+}

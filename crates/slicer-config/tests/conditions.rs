@@ -46,6 +46,8 @@ fn evaluates_operators_and_indexing() {
     assert!(evaluate_config(r"printer_notes=~/.*MINIIS.*/", &multiline).unwrap());
     let model = BTreeMap::from([("printer_model".to_owned(), "MK4S".to_owned())]);
     assert!(!evaluate_config(r"printer_model=~/(MK4|MK4IS)/", &model).unwrap());
+    let single = BTreeMap::from([("nozzle_diameter".to_owned(), "0.4".to_owned())]);
+    assert!(evaluate_config("nozzle_diameter[5]==0.4", &single).unwrap());
     let core = BTreeMap::from([("printer_model".to_owned(), "COREONE".to_owned())]);
     assert!(evaluate_config(r"printer_model =~ /(?x)COREONE # trailing comment/", &core).unwrap());
     assert!(

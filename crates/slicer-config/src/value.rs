@@ -24,6 +24,8 @@ pub enum Value {
     Bools(Vec<Option<bool>>),
     Enum(String),
     Enums(Vec<String>),
+    /// A value kept as raw INI text (preset-only metadata).
+    Raw(String),
 }
 
 /// A number that is either a plain length or a percentage.
@@ -106,8 +108,18 @@ pub fn parse(def: &OptionDef, text: &str) -> Result<Value, ValueError> {
         }
         OptionType::Enums => {
             let mut values = Vec::new();
-            for item in text.split(',') {
+            for (index, item) in text.split(',').enumerate() {
                 let item = item.trim();
+                // Schema defaults carry the templated serializer's omitted
+                // first value, e.g. `,disabled` for `[disabled, disabled]`.
+                if index == 0 && item.is_empty() {
+                    let first = def
+                        .enum_values
+                        .first()
+                        .ok_or_else(|| ValueError::Invalid(item.to_owned()))?;
+                    values.push(first.clone());
+                    continue;
+                }
                 if !def.enum_values.iter().any(|value| value == item) {
                     return Err(ValueError::Invalid(item.to_owned()));
                 }
@@ -175,7 +187,7 @@ pub fn serialize(value: &Value) -> Result<String, ValueError> {
                 })
                 .collect::<Result<Vec<_>, ValueError>>()?,
         )),
-        Value::Enum(value) => Ok(value.clone()),
+        Value::Enum(value) | Value::Raw(value) => Ok(value.clone()),
         Value::Enums(values) => Ok(values.join(",")),
     }
 }
