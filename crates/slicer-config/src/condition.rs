@@ -530,7 +530,13 @@ fn compare(left: &Elem, op: CompareOp, right: &Elem) -> Result<bool, ConditionEr
                     "regex pattern is not a string".to_owned(),
                 ));
             };
+            // `boost::regex_match` anchors both ends and its `.` matches a newline.
             let regex = regex::Regex::new(&format!(r"(?s:\A(?:{pattern})\z)"))
+                .or_else(|_| {
+                    // A trailing `(?x)` comment swallows the closing groups; a
+                    // newline ends the comment and extended mode ignores it.
+                    regex::Regex::new(&format!("(?s:\\A(?:{pattern}\n)\\z)"))
+                })
                 .map_err(|error| ConditionError::Syntax(error.to_string()))?;
             let matched = regex.is_match(value);
             Ok(if matches!(op, CompareOp::Match) {
