@@ -169,6 +169,10 @@ fn reference_scripting_cases() {
     for (input, expected) in cases {
         assert_eq!(expand(input), expected, "{input}");
     }
+    assert_eq!(expand("{1 <> 2}"), "true");
+    assert_eq!(expand(r#"{if false}{"\q"}{else}ok{endif}"#), "ok");
+    assert_eq!(expand("{100000.0}"), "100000");
+    assert!(process(r#"{"\q"}"#, &scripting_config(), &mut Context::new()).is_err());
     assert!((expand("{2.*3/12}").parse::<f64>().unwrap() - 0.5).abs() < 1e-6);
     assert!(expand("{10%2.5}").parse::<f64>().unwrap().abs() < 1e-6);
     assert!((expand("{11%2.5}").parse::<f64>().unwrap() - 1.0).abs() < 1e-6);

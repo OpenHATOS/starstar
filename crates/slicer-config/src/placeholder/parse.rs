@@ -575,7 +575,8 @@ impl<'a> Parser<'a> {
             } else if self.eat_op(">=") {
                 let rhs = self.parse_add()?;
                 ExprKind::Ge(Box::new(expr), Box::new(rhs))
-            } else if self.eat(b'<') {
+            } else if self.peek() == Some(b'<') && self.bytes.get(self.i + 1) != Some(&b'>') {
+                self.i += 1;
                 let rhs = self.parse_add()?;
                 ExprKind::Lt(Box::new(expr), Box::new(rhs))
             } else if self.eat(b'>') {
@@ -884,28 +885,26 @@ impl<'a> Parser<'a> {
         Err(self.err("Expecting a regular expression."))
     }
 
+    /// Scans a string literal, keeping the raw bytes between the quotes.
+    ///
+    /// Escape validation happens at evaluation, so an invalid escape in a
+    /// skipped branch does not fail the whole script, matching
+    /// `FactorActions::string_`.
     fn parse_string(&mut self) -> Result<String, PlaceholderError> {
         self.i += 1;
-        let mut out = String::new();
+        let start = self.i;
         while let Some(byte) = self.peek() {
             if byte == b'"' {
+                let raw = self.src[start..self.i].to_owned();
                 self.i += 1;
-                return Ok(out);
+                return Ok(raw);
             }
             if byte == b'\\' {
-                let escape_at = self.i;
                 self.i += 1;
-                let Some(escaped) = self.peek() else {
-                    return Err(self.err_at(escape_at, "Invalid escape sequence"));
-                };
-                self.i += 1;
-                match escaped {
-                    b'n' => out.push('\n'),
-                    b'r' => out.push('\r'),
-                    b'"' => out.push('"'),
-                    b'\\' => out.push('\\'),
-                    _ => return Err(self.err_at(escape_at, "Invalid escape sequence")),
+                if self.peek().is_none() {
+                    return Err(self.err_at(self.i - 1, "Invalid escape sequence"));
                 }
+                self.i += 1;
                 continue;
             }
             if byte >= 0x80 {
@@ -914,10 +913,8 @@ impl<'a> Parser<'a> {
                 if end > self.bytes.len() {
                     return Err(self.err("Invalid utf8 sequence"));
                 }
-                out.push_str(&self.src[self.i..end]);
                 self.i = end;
             } else {
-                out.push(byte as char);
                 self.i += 1;
             }
         }
