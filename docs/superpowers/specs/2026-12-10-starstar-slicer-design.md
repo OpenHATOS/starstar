@@ -215,3 +215,9 @@ finished, so that the plan can use what the harness found.
 - An interim milestone (I0) comes first: `starstar slice` wraps the local PrusaSlicer CLI (CLI only; no API/MCP slicing before M9), and thumbnails are added in the CLI and in the API (upload hook and backfill). Its plan lives only in the wiki.
 - Research files live in `/mnt/storage/projects/starstar-slicer-research/`.
 - Leftover slicer milestones and labels in the archived `hatchertechnology/starstar` stay.
+
+2026-12-11: libm parity probe (11 functions, 173 calls, recorded in
+`crates/slicer-conformance/corpus/oracle/libm.json`) gives identical bit
+patterns on the reference glibc 2.42 and the host glibc 2.44. Decision: the
+conformance suite can run on the host; keep the pinned-container option in
+reserve for new inputs that differ.
