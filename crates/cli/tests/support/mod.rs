@@ -607,7 +607,7 @@ fn defaults(rec: &Recorded, path: &str) -> Canned {
                 name: "mk4".into(),
                 kind: PrinterKind::Mk4,
                 firmware: "6.1.2".into(),
-                api_version: "2.0.0".into(),
+                api_version: Some("2.0.0".into()),
                 hostname: Some("prusa-mk4".into()),
                 serial: Some("CZPX1234".into()),
                 nozzle_diameter: Some(0.4),
@@ -678,7 +678,7 @@ pub fn transfer(id: Option<u64>) -> Transfer {
         transferred: 1024,
         time_remaining: None,
         time_transferring: 12,
-        to_print: false,
+        to_print: Some(false),
     }
 }
 

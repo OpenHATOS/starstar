@@ -44,7 +44,7 @@ export interface PrinterInfo {
   name: string
   kind: PrinterKind
   firmware: string
-  api_version: string
+  api_version: string | null
   hostname?: string | null
   serial?: string | null
   nozzle_diameter?: number | null
@@ -114,7 +114,7 @@ export interface Transfer {
   transferred: number
   time_remaining?: number | null
   time_transferring: number
-  to_print: boolean
+  to_print: boolean | null
 }
 
 export type FileKind = 'print_file' | 'firmware' | 'file' | 'folder' | 'other'

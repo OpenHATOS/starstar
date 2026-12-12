@@ -11,7 +11,9 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use subtle::ConstantTimeEq;
 
-use super::{ConnectHub, FINGERPRINT_HEADER_LEN, MAX_TOKEN_LEN, SUBPROTOCOL, hash_token, session};
+use super::{
+    ConnectHub, Credential, FINGERPRINT_HEADER_LEN, MAX_TOKEN_LEN, SUBPROTOCOL, hash_token, session,
+};
 
 /// Routes of the printer listener. They carry their own authentication
 /// (fingerprint and token) and no user identity.
@@ -26,8 +28,8 @@ async fn upgrade(
 ) -> Response {
     // Authenticate before looking at the upgrade itself, so an
     // unauthenticated caller learns nothing else about the endpoint.
-    let printer = match authenticate(&hub, &headers).await {
-        Ok(printer) => printer,
+    let (credential, fingerprint, token) = match authenticate(&hub, &headers).await {
+        Ok(parts) => parts,
         Err(status) => return status.into_response(),
     };
     let ws = match ws {
@@ -42,12 +44,15 @@ async fn upgrade(
     ws.protocols([SUBPROTOCOL])
         .max_message_size(limits.max_message_bytes)
         .max_frame_size(limits.max_frame_bytes)
-        .on_upgrade(move |socket| session::run(hub, printer, socket))
+        .on_upgrade(move |socket| session::run(hub, credential, fingerprint, token, socket))
 }
 
 /// 403 for a missing or unknown fingerprint, 401 for a missing or wrong token.
 /// The response body is always empty.
-async fn authenticate(hub: &ConnectHub, headers: &HeaderMap) -> Result<String, StatusCode> {
+async fn authenticate(
+    hub: &ConnectHub,
+    headers: &HeaderMap,
+) -> Result<(Credential, String, String), StatusCode> {
     let fingerprint = header_str(headers, "fingerprint")
         .filter(|f| {
             f.len() == FINGERPRINT_HEADER_LEN && f.bytes().all(|b| b.is_ascii_alphanumeric())
@@ -61,7 +66,7 @@ async fn authenticate(hub: &ConnectHub, headers: &HeaderMap) -> Result<String, S
         .filter(|t| !t.is_empty() && t.len() <= MAX_TOKEN_LEN)
         .ok_or(StatusCode::UNAUTHORIZED)?;
     if hash_token(token).ct_eq(&credential.token_hash).into() {
-        Ok(credential.printer)
+        Ok((credential, fingerprint.to_owned(), token.to_owned()))
     } else {
         Err(StatusCode::UNAUTHORIZED)
     }

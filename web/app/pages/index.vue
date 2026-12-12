@@ -9,23 +9,29 @@ const { can } = useSession()
 const printers = ref<PrinterSummary[] | null>(null)
 const error = ref<string | null>(null)
 const loading = ref(false)
+const pairing = ref(false)
 const states = reactive<Record<string, string>>({})
+let loadSequence = 0
 
 async function load() {
+  const sequence = ++loadSequence
   loading.value = true
   error.value = null
   try {
-    printers.value = (await api<PrinterSummary[]>('/api/printers')) ?? []
-    for (const k of Object.keys(states)) if (!printers.value.some((p) => p.name === k)) delete states[k]
+    const list = (await api<PrinterSummary[]>('/api/printers')) ?? []
+    if (sequence !== loadSequence) return
+    printers.value = list
+    for (const k of Object.keys(states)) if (!list.some((p) => p.name === k)) delete states[k]
   } catch (e) {
-    error.value = errorMessage(e)
+    if (sequence === loadSequence) error.value = errorMessage(e)
   } finally {
-    loading.value = false
+    if (sequence === loadSequence) loading.value = false
   }
 }
 onMounted(load)
 
 function onState(name: string, tone: string) { states[name] = tone }
+function onPaired() { pairing.value = false; void load() }
 
 const summary = computed(() => {
   const counts = { active: 0, rest: 0, attention: 0, offline: 0 }
@@ -52,8 +58,13 @@ const summary = computed(() => {
         <h1>Printers</h1>
         <p class="summary muted num" aria-live="polite">{{ summary }}</p>
       </div>
-      <button type="button" class="btn btn-secondary" :disabled="loading" @click="load">Refresh list</button>
+      <div class="title-actions">
+        <button v-if="can('admin') && !pairing" type="button" class="btn btn-primary" @click="pairing = true">Add Connect printer</button>
+        <button type="button" class="btn btn-secondary" :disabled="loading" @click="load">Refresh list</button>
+      </div>
     </div>
+
+    <ConnectPairing v-if="pairing && can('admin')" @paired="onPaired" @cancel="pairing = false" />
 
     <Notice v-if="error" kind="error">
       {{ error }}
@@ -68,7 +79,7 @@ const summary = computed(() => {
         <article class="tool empty is-shadow-empty">
           <PrinterSilhouette kind="unknown" variant="shadow" />
           <h2>No printers yet</h2>
-          <p v-if="can('admin')">Add one from a terminal: <code>starstar printer add &lt;name&gt; --kind mk4 --host &lt;address&gt; --username &lt;printer user&gt;</code></p>
+          <p v-if="can('admin')">Add a Connect printer above, or use a terminal: <code>starstar printer add &lt;name&gt; --kind mk4 --host &lt;address&gt; --username &lt;printer user&gt;</code></p>
           <p v-else>Ask an admin to add one.</p>
         </article>
       </li>
@@ -83,6 +94,7 @@ const summary = computed(() => {
 .board-section { margin: calc(var(--s6) * -1); padding: var(--s6); min-height: calc(100vh - 4rem); }
 .titlebar { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s4); margin-bottom: var(--s4); }
 .titlebar h1 { margin-bottom: var(--s1); }
+.title-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .summary { margin: 0; min-height: 1.4em; }
 .empty { background: transparent; border-style: dashed; min-height: 15rem; display: flex; flex-direction: column; gap: var(--s2); }
 .empty h2 { margin: 0; font-size: var(--step-1); }

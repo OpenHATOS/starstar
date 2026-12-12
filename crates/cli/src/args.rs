@@ -92,6 +92,24 @@ pub enum Command {
 pub enum PrinterCommand {
     /// Register a printer. The API checks it can reach the printer first.
     Add(AddArgs),
+    /// Claim a code shown on a printer that pushes to starstar. Creates the
+    /// printer record when it does not exist yet.
+    Claim {
+        /// Code shown on the printer's Connect screen.
+        code: String,
+        /// Name for the printer record, e.g. `office-mk4`.
+        #[arg(long)]
+        name: String,
+    },
+    /// Print an INI file for a printer that connects to starstar without the
+    /// registration code. Needs the printer's full fingerprint.
+    ConnectConfig {
+        /// Printer name. Created when it does not exist yet.
+        name: String,
+        /// The printer's full 50-character fingerprint.
+        #[arg(long)]
+        fingerprint: String,
+    },
     /// Remove a printer from starstar. The printer itself is not changed. Needs --yes without a terminal.
     Remove {
         /// Printer name.

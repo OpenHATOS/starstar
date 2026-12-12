@@ -376,3 +376,118 @@ async fn accepts_bracketed_ipv6_hosts() {
         assert_eq!(status, StatusCode::BAD_GATEWAY, "{host}: {body}");
     }
 }
+
+#[tokio::test]
+async fn claims_a_push_printer_registration_code() {
+    use starstar_api::connect::{Poll, RegisterRequest};
+
+    let (app, state) = common::test_app().await;
+    let remaining = state.connect.start_registration(RegisterRequest {
+        sn: "CZPX1234X004XK56789".to_owned(),
+        fingerprint: "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567ABCDEFGHIJKLMNOPQR".to_owned(),
+        printer_type: "1.4.0".to_owned(),
+        firmware: "8.0.3+17111".to_owned(),
+    });
+    let uri = "/api/printers/office-mk4/connect/claim";
+    let body = json!({"code": remaining});
+
+    let (status, _) = send(
+        &app,
+        &state,
+        Role::Viewer,
+        Method::POST,
+        uri,
+        Some(body.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "only admins pair printers");
+
+    let (status, text) = send(&app, &state, Role::Admin, Method::POST, uri, Some(body)).await;
+    assert_eq!(status, StatusCode::OK, "{text}");
+    let claimed: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(claimed["printer"], "office-mk4");
+    assert_eq!(claimed["sn"], "CZPX1234X004XK56789");
+    assert!(
+        state.store.get("office-mk4").await.unwrap().is_some(),
+        "the claim creates the printer record"
+    );
+
+    let (status, _) = send(
+        &app,
+        &state,
+        Role::Admin,
+        Method::POST,
+        uri,
+        Some(json!({"code": remaining})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "a code is claimed once");
+
+    // The printer collects its token on the poll after the claim.
+    let token = match state.connect.poll_registration(&remaining) {
+        Some(Poll::Issued { token, .. }) => token,
+        other => panic!("expected the token, got {other:?}"),
+    };
+    assert_eq!(token.len(), 20);
+    // Once collected, the code is gone.
+    let (status, _) = send(
+        &app,
+        &state,
+        Role::Admin,
+        Method::POST,
+        uri,
+        Some(json!({"code": remaining})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn provisions_a_connect_printer_from_an_ini() {
+    let (app, state) = common::test_app().await;
+    let uri = "/api/printers/office-mk4/connect/provision";
+    let fingerprint = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567ABCDEFGHIJKLMNOPQR";
+    let body = json!({ "fingerprint": fingerprint });
+
+    let (status, _) = send(
+        &app,
+        &state,
+        Role::Operator,
+        Method::POST,
+        uri,
+        Some(body.clone()),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "only admins provision printers"
+    );
+
+    let (status, _) = send(
+        &app,
+        &state,
+        Role::Admin,
+        Method::POST,
+        uri,
+        Some(json!({ "fingerprint": "too-short" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    let (status, text) = send(&app, &state, Role::Admin, Method::POST, uri, Some(body)).await;
+    assert_eq!(status, StatusCode::OK, "{text}");
+    let provision: Value = serde_json::from_str(&text).unwrap();
+    let ini = provision["ini"].as_str().unwrap();
+    assert!(ini.starts_with("[service::connect]\n"), "{ini}");
+    assert!(ini.contains("\ntls = 0\n"), "{ini}");
+    let token = ini
+        .lines()
+        .find_map(|line| line.strip_prefix("token = "))
+        .unwrap();
+    assert_eq!(token.len(), 20);
+    assert!(
+        state.store.get("office-mk4").await.unwrap().is_some(),
+        "provisioning creates the printer record"
+    );
+}

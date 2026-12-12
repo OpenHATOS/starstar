@@ -59,4 +59,4 @@ Dark follows `prefers-color-scheme`. State colours always come with a text label
 
 ## Not shipped
 
-Adding printers, uploads, camera settings, firmware, folder creation and live video are CLI-only for now.
+Adding polled printers, uploads, camera settings, firmware, folder creation and live video are CLI-only for now. Admins can pair Connect printers from the dashboard by scanning the registration QR or entering its code.

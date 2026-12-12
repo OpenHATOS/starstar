@@ -175,13 +175,43 @@ pub struct PrinterSummary {
     pub username: String,
 }
 
+/// Pairs a printer that connected to Starstar with its registration code.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConnectClaim {
+    pub code: String,
+}
+
+/// The result of claiming a registration code.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConnectClaimed {
+    pub printer: String,
+    /// Full 50-character fingerprint of the printer.
+    pub fingerprint: String,
+    pub sn: String,
+    pub firmware: String,
+}
+
+/// Offline provisioning: the operator supplies the printer's fingerprint.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConnectProvisionRequest {
+    pub fingerprint: String,
+}
+
+/// The INI file for a printer that connects to Starstar without pairing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConnectProvision {
+    pub printer: String,
+    pub fingerprint: String,
+    pub ini: String,
+}
+
 /// Firmware and hardware details for a printer.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PrinterInfo {
     pub name: String,
     pub kind: PrinterKind,
     pub firmware: String,
-    pub api_version: String,
+    pub api_version: Option<String>,
     pub hostname: Option<String>,
     pub serial: Option<String>,
     pub nozzle_diameter: Option<f64>,

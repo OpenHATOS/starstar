@@ -67,6 +67,14 @@ pub fn register_printer() -> Endpoint {
     Endpoint::new(Method::POST, &["api", "printers"])
 }
 
+pub fn claim_connect(name: &str) -> Endpoint {
+    printer_at(Method::POST, name, &["connect", "claim"])
+}
+
+pub fn provision_connect(name: &str) -> Endpoint {
+    printer_at(Method::POST, name, &["connect", "provision"])
+}
+
 pub fn remove_printer(name: &str) -> Endpoint {
     printer_at(Method::DELETE, name, &[])
 }
