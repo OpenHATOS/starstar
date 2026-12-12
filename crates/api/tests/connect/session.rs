@@ -28,6 +28,53 @@ async fn telemetry_updates_the_snapshot() {
 }
 
 #[tokio::test]
+async fn missing_initial_info_is_requested() {
+    let limits = ConnectLimits {
+        info_wait: Duration::from_millis(50),
+        ..ConnectLimits::default()
+    };
+    let s = start_with(limits).await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    let frame = printer.recv_data().await.expect("SEND_INFO command");
+    let ServerMessage::Command { id, command } = ServerMessage::decode(&frame.payload).unwrap()
+    else {
+        panic!("expected a command");
+    };
+    assert_eq!(command, Command::SendInfo);
+    let mut info: serde_json::Value = serde_json::from_str(INFO).unwrap();
+    info["command_id"] = id.into();
+    printer.send_text(&info.to_string()).await;
+    wait_for("printer INFO", || {
+        s.hub
+            .snapshot(PRINTER)
+            .is_some_and(|snapshot| snapshot.info.is_some())
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn initial_info_avoids_an_extra_request() {
+    let limits = ConnectLimits {
+        info_wait: Duration::from_millis(50),
+        ..ConnectLimits::default()
+    };
+    let s = start_with(limits).await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    printer.send_text(INFO).await;
+    wait_for("printer INFO", || {
+        s.hub
+            .snapshot(PRINTER)
+            .is_some_and(|snapshot| snapshot.info.is_some())
+    })
+    .await;
+    assert!(
+        tokio::time::timeout(Duration::from_millis(120), printer.recv_data())
+            .await
+            .is_err()
+    );
+}
+
+#[tokio::test]
 async fn full_telemetry_reaches_tools_and_temperatures() {
     let s = start().await;
     let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
@@ -91,6 +138,20 @@ async fn binary_frames_count_as_activity_only() {
 }
 
 #[tokio::test]
+async fn mismatched_full_fingerprint_closes_the_session() {
+    let s = start().await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    let other = format!("{}{}", &FINGERPRINT[..16], "Z".repeat(34));
+    printer.send_text(&INFO.replace(FINGERPRINT, &other)).await;
+    printer.expect_closed().await;
+    assert!(
+        s.hub
+            .snapshot(PRINTER)
+            .is_none_or(|snapshot| snapshot.info.is_none())
+    );
+}
+
+#[tokio::test]
 async fn malformed_message_is_dropped_without_closing() {
     let s = start().await;
     let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
@@ -124,12 +185,198 @@ async fn commands_are_framed_with_the_returned_id() {
 }
 
 #[tokio::test]
+async fn commands_wait_for_the_previous_reply() {
+    let s = start().await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    wait_for("connected", || s.hub.is_connected(PRINTER)).await;
+    let hub = s.hub.clone();
+    let first = tokio::spawn(async move { hub.request(PRINTER, Command::PausePrint).await });
+    let frame = printer.recv_data().await.expect("first command");
+    let ServerMessage::Command { id, .. } = ServerMessage::decode(&frame.payload).unwrap() else {
+        panic!("expected command");
+    };
+    let hub = s.hub.clone();
+    let second = tokio::spawn(async move { hub.request(PRINTER, Command::ResumePrint).await });
+    assert!(
+        tokio::time::timeout(Duration::from_millis(100), printer.recv_data())
+            .await
+            .is_err()
+    );
+    printer
+        .send_text(&format!(r#"{{"event":"FINISHED","command_id":{id}}}"#))
+        .await;
+    first.await.unwrap().unwrap();
+    let frame = printer.recv_data().await.expect("second command");
+    let ServerMessage::Command { id, command } = ServerMessage::decode(&frame.payload).unwrap()
+    else {
+        panic!("expected command");
+    };
+    assert_eq!(command, Command::ResumePrint);
+    printer
+        .send_text(&format!(r#"{{"event":"FINISHED","command_id":{id}}}"#))
+        .await;
+    second.await.unwrap().unwrap();
+}
+
+#[tokio::test]
+async fn queued_dialog_action_is_rechecked_before_sending() {
+    let s = start().await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    printer.send_text(r#"{"event":"STATE_CHANGED","dialog_id":3,"state":"ATTENTION","data":{"buttons":["Continue"]}}"#).await;
+    wait_for("Continue offered", || {
+        s.hub.snapshot(PRINTER).is_some_and(|snapshot| {
+            snapshot
+                .dialog_buttons
+                .as_ref()
+                .is_some_and(|buttons| buttons.iter().any(|button| button == "Continue"))
+        })
+    })
+    .await;
+    let hub = s.hub.clone();
+    let first = tokio::spawn(async move { hub.request(PRINTER, Command::PausePrint).await });
+    let frame = printer.recv_data().await.expect("first command");
+    let ServerMessage::Command { id, .. } = ServerMessage::decode(&frame.payload).unwrap() else {
+        panic!("expected a command");
+    };
+    let hub = s.hub.clone();
+    let action = tokio::spawn(async move {
+        hub.request(
+            PRINTER,
+            Command::DialogAction {
+                dialog_id: 3,
+                button: "Continue".to_owned(),
+            },
+        )
+        .await
+    });
+    printer.send_text(r#"{"event":"STATE_CHANGED","dialog_id":3,"state":"ATTENTION","data":{"buttons":["Stop"]}}"#).await;
+    wait_for("Continue withdrawn", || {
+        s.hub.snapshot(PRINTER).is_some_and(|snapshot| {
+            snapshot
+                .dialog_buttons
+                .as_ref()
+                .is_some_and(|buttons| buttons == &["Stop"])
+        })
+    })
+    .await;
+    printer
+        .send_text(&format!(r#"{{"event":"FINISHED","command_id":{id}}}"#))
+        .await;
+    first.await.unwrap().unwrap();
+    assert!(matches!(
+        action.await.unwrap(),
+        Err(starstar_api::connect::CommandError::DialogUnavailable)
+    ));
+    assert!(
+        tokio::time::timeout(Duration::from_millis(100), printer.recv_data())
+            .await
+            .is_err()
+    );
+}
+
+#[tokio::test]
+async fn queued_job_and_transfer_commands_recheck_their_targets() {
+    for transfer in [false, true] {
+        let s = start().await;
+        let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+        let initial = if transfer {
+            r#"{"transfer_id":7,"state":"BUSY"}"#
+        } else {
+            r#"{"job_id":12,"state":"PRINTING"}"#
+        };
+        printer.send_text(initial).await;
+        wait_for("initial target", || {
+            s.hub.snapshot(PRINTER).is_some_and(|snapshot| {
+                if transfer {
+                    snapshot
+                        .transfer
+                        .is_some_and(|value| value.transfer_id == 7)
+                } else {
+                    snapshot.job.is_some_and(|value| value.job_id == 12)
+                }
+            })
+        })
+        .await;
+        let hub = s.hub.clone();
+        let first = tokio::spawn(async move { hub.request(PRINTER, Command::SendInfo).await });
+        let frame = printer.recv_data().await.expect("first command");
+        let ServerMessage::Command { id, .. } = ServerMessage::decode(&frame.payload).unwrap()
+        else {
+            panic!("expected command");
+        };
+        let hub = s.hub.clone();
+        let second = tokio::spawn(async move {
+            if transfer {
+                hub.request_for_transfer(PRINTER, 7, Command::StopTransfer)
+                    .await
+            } else {
+                hub.request_for_job(PRINTER, 12, Command::StopPrint).await
+            }
+        });
+        let changed = if transfer {
+            r#"{"transfer_id":8,"state":"BUSY"}"#
+        } else {
+            r#"{"job_id":13,"state":"PRINTING"}"#
+        };
+        printer.send_text(changed).await;
+        wait_for("changed target", || {
+            s.hub.snapshot(PRINTER).is_some_and(|snapshot| {
+                if transfer {
+                    snapshot
+                        .transfer
+                        .is_some_and(|value| value.transfer_id == 8)
+                } else {
+                    snapshot.job.is_some_and(|value| value.job_id == 13)
+                }
+            })
+        })
+        .await;
+        printer
+            .send_text(&format!(r#"{{"event":"FINISHED","command_id":{id}}}"#))
+            .await;
+        first.await.unwrap().unwrap();
+        assert!(matches!(
+            second.await.unwrap(),
+            Err(starstar_api::connect::CommandError::TargetChanged)
+        ));
+        assert!(
+            tokio::time::timeout(Duration::from_millis(100), printer.recv_data())
+                .await
+                .is_err()
+        );
+    }
+}
+
+#[tokio::test]
+async fn cancelled_inflight_command_closes_the_session() {
+    let s = start().await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    wait_for("connected", || s.hub.is_connected(PRINTER)).await;
+    let hub = s.hub.clone();
+    let command = tokio::spawn(async move { hub.request(PRINTER, Command::PausePrint).await });
+    printer.recv_data().await.expect("command");
+    command.abort();
+    let _ = command.await;
+    printer.expect_closed().await;
+}
+
+#[tokio::test]
 async fn commands_are_rejected_when_the_printer_is_not_connected() {
     let s = start().await;
     assert!(matches!(
         s.hub.send_command(PRINTER, Command::SendInfo),
         Err(SendError::NotConnected)
     ));
+}
+
+#[tokio::test]
+async fn revoked_session_is_closed() {
+    let s = start().await;
+    let mut printer = SimPrinter::connect(s.addr, FINGERPRINT, TOKEN).await;
+    wait_for("connected", || s.hub.is_connected(PRINTER)).await;
+    s.hub.disconnect(PRINTER);
+    printer.expect_closed().await;
+    wait_for("disconnected", || !s.hub.is_connected(PRINTER)).await;
 }
 
 #[tokio::test]

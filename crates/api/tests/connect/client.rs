@@ -173,6 +173,72 @@ pub async fn request(addr: SocketAddr, req: &Request) -> HttpResponse {
     exchange(addr, req).await.0
 }
 
+/// Sends one plain HTTP/1.1 request and reads the whole answer. Used for
+/// `/p/register`, which is ordinary request/response, not WebSocket.
+pub async fn http(
+    addr: SocketAddr,
+    method: &str,
+    path: &str,
+    headers: &[(&str, &str)],
+    body: Option<&str>,
+) -> HttpResponse {
+    let mut raw = format!("{method} {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n");
+    for (name, value) in headers {
+        raw += &format!("{name}: {value}\r\n");
+    }
+    if let Some(body) = body {
+        raw += &format!(
+            "Content-Type: application/json\r\nContent-Length: {}\r\n",
+            body.len()
+        );
+    }
+    raw += "\r\n";
+    if let Some(body) = body {
+        raw += body;
+    }
+
+    let mut stream = TcpStream::connect(addr).await.unwrap();
+    stream.write_all(raw.as_bytes()).await.unwrap();
+    let mut bytes = Vec::new();
+    loop {
+        let mut chunk = [0u8; 4096];
+        let read = timeout(READ_TIMEOUT, stream.read(&mut chunk))
+            .await
+            .expect("timed out reading the response")
+            .unwrap();
+        if read == 0 {
+            break;
+        }
+        bytes.extend_from_slice(&chunk[..read]);
+    }
+    parse_response(&bytes)
+}
+
+fn parse_response(bytes: &[u8]) -> HttpResponse {
+    let head_end = bytes
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .map(|pos| pos + 4)
+        .unwrap_or(bytes.len());
+    let head = String::from_utf8(bytes[..head_end].to_vec()).unwrap();
+    let mut lines = head.split("\r\n");
+    let status = lines
+        .next()
+        .and_then(|line| line.split(' ').nth(1))
+        .and_then(|code| code.parse().ok())
+        .expect("a status line");
+    let headers = lines
+        .filter(|line| !line.is_empty())
+        .filter_map(|line| line.split_once(':'))
+        .map(|(name, value)| (name.trim().to_owned(), value.trim().to_owned()))
+        .collect();
+    HttpResponse {
+        status,
+        headers,
+        body: bytes[head_end.min(bytes.len())..].to_vec(),
+    }
+}
+
 impl SimPrinter {
     /// Connects and checks the `101` the way the firmware does: all four
     /// headers, and a correct `Sec-WebSocket-Accept`.

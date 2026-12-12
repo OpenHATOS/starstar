@@ -354,7 +354,7 @@ async fn migration_v4_creates_parts_tables() {
         .fetch_one(pool)
         .await
         .unwrap();
-    assert_eq!(version, 4);
+    assert!(version >= 4);
     let id: i64 = sqlx::query_scalar(
         "INSERT INTO parts (name, created_by, created_at) VALUES ('Clip', 'test', 0) RETURNING id",
     )

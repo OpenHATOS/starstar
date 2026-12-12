@@ -36,7 +36,12 @@ pub async fn start_with(limits: ConnectLimits) -> TestServer {
     let addr = listener.local_addr().unwrap();
     let app = starstar_api::connect::router(hub.clone());
     let task = tokio::spawn(async move {
-        axum::serve(listener, app).await.unwrap();
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
     });
     TestServer { addr, hub, task }
 }

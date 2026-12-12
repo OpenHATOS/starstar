@@ -245,6 +245,32 @@ impl Event {
         let data = self.data.clone().unwrap_or(Value::Null);
         Some(serde_json::from_value(data))
     }
+
+    /// The `data` of a `JOB_INFO` event, parsed. `None` for any other event.
+    pub fn job_info(&self) -> Option<Result<JobInfo, serde_json::Error>> {
+        if self.event != EventKind::JobInfo {
+            return None;
+        }
+        let data = self.data.clone().unwrap_or(Value::Null);
+        Some(serde_json::from_value(data))
+    }
+}
+
+/// The `data` of a `JOB_INFO` event: the file of the current job.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
+pub struct JobInfo {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub m_timestamp: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_cmd_id: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -274,10 +300,10 @@ pub struct Storage {
     pub mountpoint: String,
     #[serde(rename = "type")]
     pub kind: String,
-    #[serde(default)]
-    pub read_only: bool,
-    #[serde(default)]
-    pub free_space: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_only: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub free_space: Option<u64>,
     #[serde(default)]
     pub is_sfn: bool,
 }
@@ -413,6 +439,39 @@ pub enum Command {
     },
     #[serde(alias = "RESET")]
     ResetPrinter,
+}
+
+impl Command {
+    /// The event that completes this command, if it has a reply. `FINISHED` is
+    /// handled separately: every command that replies may also finish.
+    pub fn reply_kind(&self) -> Option<EventKind> {
+        match self {
+            Self::SendInfo => Some(EventKind::Info),
+            Self::SendJobInfo { .. } | Self::StartPrint { .. } => Some(EventKind::JobInfo),
+            Self::SendFileInfo { .. } => Some(EventKind::FileInfo),
+            Self::SendTransferInfo | Self::StartInlineDownload { .. } => {
+                Some(EventKind::TransferInfo)
+            }
+            Self::SendStateInfo | Self::SetPrinterReady => Some(EventKind::StateChanged),
+            Self::DeleteFile { .. } | Self::DeleteFolder { .. } | Self::CreateFolder { .. } => {
+                Some(EventKind::FileChanged)
+            }
+            Self::CancelObject { .. } | Self::UncancelObject { .. } => {
+                Some(EventKind::CancelableChanged)
+            }
+            Self::PausePrint
+            | Self::ResumePrint
+            | Self::StopPrint
+            | Self::CancelPrinterReady
+            | Self::SetIdle
+            | Self::StopTransfer
+            | Self::SetToken { .. }
+            | Self::DialogAction { .. }
+            | Self::SetValue(_) => Some(EventKind::Finished),
+            // No reply at all.
+            Self::ResetPrinter => None,
+        }
+    }
 }
 
 /// Arguments of `SET_VALUE`: exactly one key is set per command.

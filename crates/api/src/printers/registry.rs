@@ -2,7 +2,10 @@
 
 use std::net::Ipv6Addr;
 
-use starstar_shared::{PrinterSummary, RegisterPrinter, Role, is_valid_printer_name};
+use starstar_shared::{
+    ConnectClaimed, ConnectProvision, PrinterKind, PrinterSummary, RegisterPrinter, Role,
+    is_valid_printer_name,
+};
 
 use super::{client, find};
 use crate::AppState;
@@ -14,6 +17,8 @@ pub const LIST_PRINTERS_ROLE: Role = Role::Viewer;
 pub const SHOW_PRINTER_ROLE: Role = Role::Viewer;
 pub const REGISTER_PRINTER_ROLE: Role = Role::Admin;
 pub const REMOVE_PRINTER_ROLE: Role = Role::Admin;
+pub const CLAIM_CONNECT_ROLE: Role = Role::Admin;
+pub const PROVISION_CONNECT_ROLE: Role = Role::Admin;
 
 pub async fn list_printers(
     state: &AppState,
@@ -70,9 +75,137 @@ pub async fn register_printer(
     Ok(printer.summary())
 }
 
+/// Claims a pairing code for a printer that pushes to Starstar. Creates the
+/// printer record when missing, since such a printer has no address Starstar
+/// can reach it on.
+pub async fn claim_connect(
+    state: &AppState,
+    caller: &Caller,
+    name: &str,
+    code: &str,
+) -> Result<ConnectClaimed, ApiError> {
+    caller.require(CLAIM_CONNECT_ROLE)?;
+    if !is_valid_printer_name(name) {
+        return Err(ApiError::BadRequest(format!(
+            "invalid printer name `{name}`: use 1-63 lowercase letters, digits or dashes"
+        )));
+    }
+    let claim = state
+        .connect
+        .claim_registration(code, name)
+        .await
+        .map_err(|err| match err {
+            crate::connect::ClaimError::NotFound => {
+                ApiError::NotFound("no registration with that code".to_owned())
+            }
+            crate::connect::ClaimError::AlreadyClaimed => {
+                ApiError::Conflict("the code was already claimed".to_owned())
+            }
+            crate::connect::ClaimError::Bind(reason) => ApiError::Conflict(reason),
+        })?;
+
+    if state.store.get(name).await?.is_none() {
+        let created = StoredPrinter {
+            name: name.to_owned(),
+            kind: kind_from_printer_type(&claim.printer_type),
+            host: String::new(),
+            username: String::new(),
+            password: String::new(),
+        };
+        match state.store.insert(created).await {
+            Ok(()) | Err(crate::store::StoreError::Duplicate(_)) => {}
+            Err(err) => return Err(err.into()),
+        }
+    }
+
+    Ok(ConnectClaimed {
+        printer: name.to_owned(),
+        fingerprint: claim.fingerprint,
+        sn: claim.sn,
+        firmware: claim.firmware,
+    })
+}
+
+/// Mints a token for a printer provisioned from an INI file. The operator
+/// supplies the full fingerprint, because no registration request carries it.
+pub async fn provision_connect(
+    state: &AppState,
+    caller: &Caller,
+    name: &str,
+    fingerprint: &str,
+) -> Result<ConnectProvision, ApiError> {
+    caller.require(PROVISION_CONNECT_ROLE)?;
+    if !is_valid_printer_name(name) {
+        return Err(ApiError::BadRequest(format!(
+            "invalid printer name `{name}`: use 1-63 lowercase letters, digits or dashes"
+        )));
+    }
+    if fingerprint.len() != 50 || !fingerprint.bytes().all(|b| b.is_ascii_alphanumeric()) {
+        return Err(ApiError::BadRequest(
+            "fingerprint must be the printer's full 50 alphanumeric characters".to_owned(),
+        ));
+    }
+    let url = url::Url::parse(&state.config.public_url)
+        .map_err(|_| ApiError::Internal("invalid public URL".to_owned()))?;
+    let host = url.host_str().unwrap_or_default();
+    if host.chars().count() > 20 {
+        return Err(ApiError::BadRequest(
+            "the printer stores at most 20 host characters; use a shorter STARSTAR_PUBLIC_URL"
+                .to_owned(),
+        ));
+    }
+    let tls = match url.scheme() {
+        "https" => 1,
+        "http" => 0,
+        _ => {
+            return Err(ApiError::BadRequest(
+                "STARSTAR_PUBLIC_URL must use http or https".to_owned(),
+            ));
+        }
+    };
+    let port = url
+        .port_or_known_default()
+        .ok_or_else(|| ApiError::Internal("invalid public URL".to_owned()))?;
+    let token = state
+        .connect
+        .provision(name, fingerprint)
+        .await
+        .map_err(|err| ApiError::Conflict(err.0))?;
+    if state.store.get(name).await?.is_none() {
+        let created = StoredPrinter {
+            name: name.to_owned(),
+            kind: PrinterKind::Mk4,
+            host: String::new(),
+            username: String::new(),
+            password: String::new(),
+        };
+        match state.store.insert(created).await {
+            Ok(()) | Err(crate::store::StoreError::Duplicate(_)) => {}
+            Err(err) => return Err(err.into()),
+        }
+    }
+    Ok(ConnectProvision {
+        printer: name.to_owned(),
+        fingerprint: fingerprint.to_owned(),
+        ini: format!(
+            "[service::connect]\nhostname = {host}\nport = {port}\ntls = {tls}\ntoken = {token}\n"
+        ),
+    })
+}
+
+/// The firmware reports `type.version.subversion`; `1.3.x` builds are MINI.
+fn kind_from_printer_type(printer_type: &str) -> PrinterKind {
+    if printer_type.starts_with("1.3.") {
+        PrinterKind::Mini
+    } else {
+        PrinterKind::Mk4
+    }
+}
+
 pub async fn remove_printer(state: &AppState, caller: &Caller, name: &str) -> Result<(), ApiError> {
     caller.require(REMOVE_PRINTER_ROLE)?;
     if state.store.remove(name).await? {
+        state.connect.disconnect(name);
         Ok(())
     } else {
         Err(ApiError::NotFound(format!("no printer named `{name}`")))

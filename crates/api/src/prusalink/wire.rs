@@ -242,7 +242,7 @@ impl From<WireTransfer> for Transfer {
             transferred: t.transferred,
             time_remaining: t.time_remaining.and_then(|v| u64::try_from(v).ok()),
             time_transferring: t.time_transferring,
-            to_print: t.to_print,
+            to_print: Some(t.to_print),
         }
     }
 }

@@ -2,8 +2,8 @@
 
 use serde_json::json;
 use starstar_shared::{
-    PrinterInfo, PrinterStatus, PrinterSummary, RegisterPrinter, StorageDevice,
-    is_valid_printer_name,
+    ConnectClaim, ConnectClaimed, ConnectProvision, ConnectProvisionRequest, PrinterInfo,
+    PrinterStatus, PrinterSummary, RegisterPrinter, StorageDevice, is_valid_printer_name,
 };
 
 use super::{Ctx, read_secret};
@@ -28,6 +28,10 @@ pub fn run(ctx: &Ctx, command: PrinterCommand) -> CliResult<()> {
     let out = ctx.out;
     match command {
         PrinterCommand::Add(args) => add(ctx, args)?,
+        PrinterCommand::Claim { code, name } => claim(ctx, &code, &name)?,
+        PrinterCommand::ConnectConfig { name, fingerprint } => {
+            connect_config(ctx, &name, &fingerprint)?
+        }
         PrinterCommand::Remove { name, confirm } => {
             check_name(&name)?;
             // Ask before anything can touch a token or the network.
@@ -84,7 +88,7 @@ pub fn run(ctx: &Ctx, command: PrinterCommand) -> CliResult<()> {
                     i.name,
                     i.kind.as_str(),
                     i.firmware,
-                    i.api_version,
+                    or_dash(i.api_version.as_ref()),
                     or_dash(i.hostname.as_ref()),
                     or_dash(i.serial.as_ref()),
                     or_dash(i.nozzle_diameter),
@@ -133,6 +137,36 @@ pub fn run(ctx: &Ctx, command: PrinterCommand) -> CliResult<()> {
             });
         }
     }
+    Ok(())
+}
+
+fn claim(ctx: &Ctx, code: &str, name: &str) -> CliResult<()> {
+    check_name(name)?;
+    let code = code.trim().to_ascii_uppercase();
+    if code.is_empty() {
+        return Err(CliError::Usage("the code must not be empty".to_owned()));
+    }
+    let claimed: ConnectClaimed = ctx
+        .client()?
+        .send_json(&endpoints::claim_connect(name), &ConnectClaim { code })?;
+    ctx.out.emit_value(&claimed, || {
+        format!(
+            "claimed `{}` (serial {}, firmware {}); the printer collects its token on its next poll",
+            claimed.printer, claimed.sn, claimed.firmware
+        )
+    });
+    Ok(())
+}
+
+fn connect_config(ctx: &Ctx, name: &str, fingerprint: &str) -> CliResult<()> {
+    check_name(name)?;
+    let provision: ConnectProvision = ctx.client()?.send_json(
+        &endpoints::provision_connect(name),
+        &ConnectProvisionRequest {
+            fingerprint: fingerprint.trim().to_owned(),
+        },
+    )?;
+    ctx.out.emit_value(&provision, || provision.ini.clone());
     Ok(())
 }
 

@@ -144,7 +144,7 @@ fn parse_finite(value: &str) -> Option<f64> {
     value.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
-fn parse_time(value: &str) -> Option<u64> {
+pub(crate) fn parse_time(value: &str) -> Option<u64> {
     let mut total = 0u64;
     let mut any = false;
     for part in value.split_whitespace() {

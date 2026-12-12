@@ -9,6 +9,7 @@ use sqlx::{Executor, PgPool, Row};
 use starstar_shared::{PrinterKind, PrinterSummary};
 use url::Url;
 
+use crate::connect::Credential;
 use crate::prusalink::PrusaLinkClient;
 
 /// A registered printer, including the credentials used to reach it.
@@ -47,6 +48,8 @@ pub enum StoreError {
     InvalidDatabaseUrl(String),
     #[error("database schema version {found} is newer than this binary supports ({supported})")]
     IncompatibleSchema { found: i32, supported: i32 },
+    #[error("the fingerprint is already bound to another printer")]
+    FingerprintBound,
     #[error("STARSTAR_LIBRARY_DIR: {0}")]
     LibraryIo(#[from] std::io::Error),
     #[error("database error: {0}")]
@@ -233,6 +236,24 @@ END $$;
 DROP TABLE library_files;
 ",
     },
+    Migration {
+        version: 5,
+        name: "connect",
+        sql: "
+CREATE TABLE printer_connect (
+    printer     TEXT PRIMARY KEY,
+    fingerprint TEXT NOT NULL UNIQUE,
+    token_hash  BYTEA NOT NULL
+);
+",
+    },
+    Migration {
+        version: 6,
+        name: "connect_unique_prefix",
+        sql: "
+CREATE UNIQUE INDEX printer_connect_fingerprint_prefix ON printer_connect (left(fingerprint, 16));
+",
+    },
 ];
 
 pub(crate) async fn run_migrations(
@@ -336,6 +357,7 @@ fn is_permanent_connect_error(err: &StoreError) -> bool {
         StoreError::InvalidDatabaseUrl(_)
         | StoreError::IncompatibleSchema { .. }
         | StoreError::Duplicate(_)
+        | StoreError::FingerprintBound
         | StoreError::LibraryIo(_) => true,
         StoreError::Database(sqlx_err) => match sqlx_err {
             sqlx::Error::Configuration(_) => true,
@@ -523,15 +545,113 @@ impl PrinterStore {
         }
     }
 
+    /// Binds a push printer to its fingerprint and token. A printer that
+    /// re-registers replaces its previous token; a fingerprint already bound
+    /// to another printer is rejected.
+    pub async fn bind_connect(
+        &self,
+        printer: &str,
+        fingerprint: &str,
+        token_hash: &[u8; 32],
+    ) -> Result<(), StoreError> {
+        let result = sqlx::query(
+            "INSERT INTO printer_connect (printer, fingerprint, token_hash) VALUES ($1, $2, $3)
+             ON CONFLICT (printer) DO UPDATE
+             SET fingerprint = EXCLUDED.fingerprint, token_hash = EXCLUDED.token_hash",
+        )
+        .bind(printer)
+        .bind(fingerprint)
+        .bind(token_hash.as_slice())
+        .execute(self.db.pool())
+        .await;
+        match result {
+            Ok(_) => Ok(()),
+            Err(err) if is_unique_violation(&err) => Err(StoreError::FingerprintBound),
+            Err(err) => Err(err.into()),
+        }
+    }
+
+    /// Whether the named printer uses the Connect transport.
+    pub async fn is_connect(&self, printer: &str) -> Result<bool, StoreError> {
+        Ok(
+            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM printer_connect WHERE printer = $1)")
+                .bind(printer)
+                .fetch_one(self.db.pool())
+                .await?,
+        )
+    }
+
+    /// The credential bound to a 16-character fingerprint prefix.
+    pub async fn connect_credential(
+        &self,
+        fingerprint_prefix: &str,
+    ) -> Result<Option<Credential>, StoreError> {
+        let row = sqlx::query(
+            "SELECT printer, token_hash, fingerprint FROM printer_connect WHERE fingerprint LIKE $1 || '%'",
+        )
+        .bind(fingerprint_prefix)
+        .fetch_optional(self.db.pool())
+        .await?;
+        let Some(row) = row else {
+            return Ok(None);
+        };
+        let printer: String = row.try_get(0)?;
+        let hash: Vec<u8> = row.try_get(1)?;
+        let token_hash: [u8; 32] = hash.try_into().map_err(|_| sqlx::Error::ColumnDecode {
+            index: "token_hash".to_owned(),
+            source: "stored token hash is not 32 bytes".into(),
+        })?;
+        Ok(Some(Credential {
+            printer,
+            fingerprint: row.try_get(2)?,
+            token_hash,
+        }))
+    }
+
     /// Returns `Ok(false)` when no printer has that name.
     pub async fn remove(&self, name: &str) -> Result<bool, StoreError> {
+        let mut tx = self.db.pool().begin().await?;
+        sqlx::query("DELETE FROM printer_connect WHERE printer = $1")
+            .bind(name)
+            .execute(&mut *tx)
+            .await?;
         let res = sqlx::query("DELETE FROM printers WHERE name = $1")
             .bind(name)
-            .execute(self.db.pool())
+            .execute(&mut *tx)
             .await?;
+        tx.commit().await?;
         Ok(res.rows_affected() > 0)
     }
 }
+
+impl crate::connect::ConnectStore for PrinterStore {
+    fn credential<'a>(
+        &'a self,
+        fingerprint_prefix: &'a str,
+    ) -> BrokerFuture<'a, Option<Credential>> {
+        Box::pin(async move {
+            self.connect_credential(fingerprint_prefix)
+                .await
+                .ok()
+                .flatten()
+        })
+    }
+
+    fn bind<'a>(
+        &'a self,
+        printer: &'a str,
+        fingerprint: &'a str,
+        token_hash: [u8; 32],
+    ) -> BrokerFuture<'a, Result<(), crate::connect::BindError>> {
+        Box::pin(async move {
+            self.bind_connect(printer, fingerprint, &token_hash)
+                .await
+                .map_err(|err| crate::connect::BindError(err.to_string()))
+        })
+    }
+}
+
+type BrokerFuture<'a, T> = futures_util::future::BoxFuture<'a, T>;
 
 fn row_to_printer(row: &sqlx::postgres::PgRow) -> Result<StoredPrinter, StoreError> {
     let kind: String = row.try_get(1)?;
@@ -802,7 +922,7 @@ mod tests {
                 .fetch_all(db.pool())
                 .await
                 .unwrap();
-        assert_eq!(versions, vec![1, 2, 3, 4]);
+        assert_eq!(versions, vec![1, 2, 3, 4, 5, 6]);
         db.close().await;
         drop(db);
 
@@ -812,7 +932,7 @@ mod tests {
                 .fetch_all(db2.pool())
                 .await
                 .unwrap();
-        assert_eq!(versions2, vec![1, 2, 3, 4]);
+        assert_eq!(versions2, vec![1, 2, 3, 4, 5, 6]);
     }
 
     #[tokio::test]
@@ -839,7 +959,7 @@ mod tests {
                 .fetch_all(db.pool())
                 .await
                 .unwrap();
-        assert_eq!(versions, vec![1, 2, 3, 4]);
+        assert_eq!(versions, vec![1, 2, 3, 4, 5, 6]);
     }
 
     #[tokio::test]
@@ -1002,7 +1122,7 @@ mod tests {
             err,
             StoreError::IncompatibleSchema {
                 found: 999,
-                supported: 4
+                supported: 6
             }
         ));
     }
@@ -1029,7 +1149,7 @@ mod tests {
                 .fetch_all(db.pool())
                 .await
                 .unwrap();
-        assert_eq!(versions, vec![1, 2, 3, 4]);
+        assert_eq!(versions, vec![1, 2, 3, 4, 5, 6]);
     }
 
     #[tokio::test]
@@ -1103,6 +1223,63 @@ mod tests {
             Err(e) => e,
         };
         assert!(!err.to_string().contains(&pw), "{err}");
+    }
+
+    #[tokio::test]
+    async fn connect_credential_binds_a_token_to_its_fingerprint() {
+        const FINGERPRINT: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567ABCDEFGHIJKLMNOPQR";
+        let store = PrinterStore::from_db(Db::connect_test().await);
+        let first = crate::connect::hash_token("0123456789abcdefghij");
+        store
+            .bind_connect("mk4", FINGERPRINT, &first)
+            .await
+            .unwrap();
+        let credential = store
+            .connect_credential(&FINGERPRINT[..16])
+            .await
+            .unwrap()
+            .expect("the bound credential");
+        assert_eq!(credential.printer, "mk4");
+        assert_eq!(credential.token_hash, first);
+
+        // Re-registering the same printer replaces its token.
+        let second = crate::connect::hash_token("zzzzzzzzzzzzzzzzzzzz");
+        store
+            .bind_connect("mk4", FINGERPRINT, &second)
+            .await
+            .unwrap();
+        assert_eq!(
+            store
+                .connect_credential(&FINGERPRINT[..16])
+                .await
+                .unwrap()
+                .unwrap()
+                .token_hash,
+            second
+        );
+
+        // The same fingerprint cannot be bound to a second printer.
+        assert!(matches!(
+            store.bind_connect("other", FINGERPRINT, &first).await,
+            Err(StoreError::FingerprintBound)
+        ));
+
+        let collision = format!("{}{}", &FINGERPRINT[..16], "Z".repeat(34));
+        assert!(matches!(
+            store.bind_connect("other", &collision, &first).await,
+            Err(StoreError::FingerprintBound)
+        ));
+
+        store.insert(printer("mk4")).await.unwrap();
+        assert!(store.remove("mk4").await.unwrap());
+        assert!(
+            store
+                .connect_credential(&FINGERPRINT[..16])
+                .await
+                .unwrap()
+                .is_none(),
+            "removing a printer must revoke its Connect credential"
+        );
     }
 
     #[tokio::test]

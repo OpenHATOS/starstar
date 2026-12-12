@@ -137,10 +137,7 @@ async fn upload_file(
         .ok_or_else(|| {
             ApiError::LengthRequired("uploads need a Content-Length header".to_owned())
         })?;
-    let upload = UploadBody {
-        length,
-        body: reqwest::Body::wrap_stream(body.into_data_stream()),
-    };
+    let upload = UploadBody { length, body };
     files::upload_file(&state, &caller, &name, &storage, &path, upload, opts).await?;
     Ok(StatusCode::CREATED)
 }
