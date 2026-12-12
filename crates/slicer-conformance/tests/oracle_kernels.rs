@@ -23,7 +23,7 @@ fn record() -> Recording {
 fn kernel_record_covers_the_required_oracle_functions() {
     let record = record();
     assert_ne!(record.note, "");
-    assert_eq!(record.cases.len(), 17);
+    assert_eq!(record.cases.len(), 19);
     let mut functions = BTreeSet::new();
     for case in &record.cases {
         functions.insert(case.request["fn"].as_str().expect("fn string"));
@@ -69,6 +69,133 @@ fn offset_and_slice_records_hold_expected_geometry() {
         mid.response["polygons"].as_array().expect("polygons").len(),
         1
     );
+}
+
+#[test]
+fn wall_and_fill_recordings_cover_all_slicer_patterns() {
+    let recordings: Recording =
+        serde_json::from_str(include_str!("../corpus/oracle/fill-kernels.json"))
+            .expect("valid fill recordings");
+    let mut patterns = BTreeSet::new();
+    let mut walls = BTreeSet::new();
+    let mut ordinary_concentric = false;
+    let mut variable_concentric = false;
+    for case in &recordings.cases {
+        assert!(case.response.get("error").is_none(), "{}", case.name);
+        match case.request["fn"].as_str() {
+            Some("arachne_walls") => {
+                walls.insert(case.name.as_str());
+                let groups = case.response["walls"].as_array().unwrap();
+                assert!(
+                    groups
+                        .iter()
+                        .any(|group| !group.as_array().unwrap().is_empty())
+                );
+            }
+            Some("fill_pattern") => {
+                let pattern = case.request["pattern"].as_str().unwrap();
+                patterns.insert(pattern);
+                if pattern == "concentric" {
+                    if case.request["use_arachne"] == true {
+                        let paths = case.response["paths"].as_array().unwrap();
+                        assert!(paths.iter().all(|path| path["widths"].is_array()));
+                        if case.request["density"] == 1.0 {
+                            variable_concentric = paths.iter().any(|path| {
+                                let widths = path["widths"].as_array().unwrap();
+                                widths.windows(2).any(|pair| pair[0] != pair[1])
+                            });
+                        }
+                    } else {
+                        ordinary_concentric = true;
+                    }
+                }
+                assert!(
+                    !case.response["paths"].as_array().unwrap().is_empty(),
+                    "{}",
+                    case.name
+                );
+            }
+            other => panic!("unexpected kernel {other:?}"),
+        }
+    }
+    assert_eq!(walls, BTreeSet::from(["walls-square", "walls-thin"]));
+    let thin = recordings
+        .cases
+        .iter()
+        .find(|case| case.name == "walls-thin")
+        .unwrap();
+    let square = recordings
+        .cases
+        .iter()
+        .find(|case| case.name == "walls-square")
+        .unwrap();
+    assert_ne!(thin.request, square.request);
+    assert_eq!(thin.response["inner_contour"], serde_json::json!([]));
+    assert!(
+        thin.response["walls"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|group| group.as_array().unwrap())
+            .flat_map(|line| line["junctions"].as_array().unwrap())
+            .any(|junction| junction["width"].as_i64().unwrap() < 450_000)
+    );
+    assert!(ordinary_concentric && variable_concentric);
+    for pattern in [
+        "rectilinear",
+        "monotonic",
+        "monotoniclines",
+        "alignedrectilinear",
+        "grid",
+        "triangles",
+        "stars",
+        "cubic",
+        "line",
+        "concentric",
+        "honeycomb",
+        "3dhoneycomb",
+        "gyroid",
+        "hilbertcurve",
+        "archimedeanchords",
+        "octagramspiral",
+        "adaptivecubic",
+        "supportcubic",
+        "lightning",
+        "zigzag",
+    ] {
+        assert!(patterns.contains(pattern), "missing {pattern}");
+    }
+}
+
+#[test]
+fn union_record_includes_both_operands() {
+    let recording = record();
+    let case = recording
+        .cases
+        .iter()
+        .find(|case| case.name == "boolean-union-overlap")
+        .unwrap();
+    let contour = case.response["expolygons"][0]["contour"]
+        .as_array()
+        .unwrap();
+    assert!(contour.iter().any(|point| point[0] == 15_000_000));
+    assert!(contour.iter().any(|point| point[1] == 15_000_000));
+    for name in ["boolean-union-reversed-clip", "boolean-union-empty-clip"] {
+        let case = recording
+            .cases
+            .iter()
+            .find(|case| case.name == name)
+            .unwrap();
+        let polygons = case.response["expolygons"].as_array().unwrap();
+        assert_eq!(polygons.len(), 1, "{name}");
+        let points = polygons[0]["contour"].as_array().unwrap();
+        assert!(
+            points
+                .iter()
+                .any(|point| point == &serde_json::json!([10_000_000, 10_000_000])),
+            "{name}"
+        );
+    }
 }
 
 #[test]

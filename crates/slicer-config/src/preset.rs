@@ -2,7 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::condition::{ConditionError, evaluate_config};
 use crate::ini::{Ini, IniError};
+use crate::install::InstalledProfiles;
+use crate::schema;
+use crate::value::{ValueError, unescape_strings};
 
 /// A resolved preset: flat key/value options.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,6 +22,43 @@ impl ResolvedPreset {
     pub fn get(&self, key: &str) -> Option<&str> {
         self.values.get(key).map(String::as_str)
     }
+}
+
+/// Whether a preset lists or accepts a target preset.
+///
+/// An explicit `list_key` list wins over the `condition_key` condition, as in
+/// `Preset::is_compatible_with_print` and `is_compatible_with_printer`.
+///
+/// # Errors
+///
+/// Returns [`CompatError`] when the list or the condition cannot be read.
+pub fn is_compatible_with(
+    preset: &ResolvedPreset,
+    list_key: &str,
+    condition_key: &str,
+    target: &str,
+    context: &BTreeMap<String, String>,
+) -> Result<bool, CompatError> {
+    let listed = unescape_strings(preset.get(list_key).unwrap_or(""))?;
+    if listed.is_empty() {
+        let condition = preset.get(condition_key).unwrap_or("");
+        if condition.trim().is_empty() {
+            Ok(true)
+        } else {
+            Ok(evaluate_config(condition, context)?)
+        }
+    } else {
+        Ok(listed.iter().any(|name| name == target))
+    }
+}
+
+/// Why a preset compatibility check failed.
+#[derive(Debug, thiserror::Error)]
+pub enum CompatError {
+    #[error(transparent)]
+    Value(#[from] ValueError),
+    #[error(transparent)]
+    Condition(#[from] ConditionError),
 }
 
 /// All presets of one vendor bundle.
@@ -46,6 +87,51 @@ impl PresetBundle {
     pub fn load(path: &std::path::Path) -> Result<Self, BundleError> {
         let text = std::fs::read_to_string(path)?;
         Self::parse(&text)
+    }
+
+    /// Loads sectionless user presets from the print, filament, and printer directories.
+    /// System presets with the same name take precedence.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BundleError`] if a preset directory or file cannot be read or parsed.
+    pub fn load_user_presets(&mut self, datadir: &std::path::Path) -> Result<(), BundleError> {
+        let mut pending = Vec::new();
+        let mut names = BTreeSet::new();
+        for kind in ["print", "filament", "printer"] {
+            let dir = datadir.join(kind);
+            let entries = match std::fs::read_dir(dir) {
+                Ok(entries) => entries,
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(err) => return Err(err.into()),
+            };
+            for entry in entries {
+                let path = entry?.path();
+                if !path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("ini"))
+                {
+                    continue;
+                }
+                let Some(name) = path.file_stem().and_then(|name| name.to_str()) else {
+                    continue;
+                };
+                if self.contains(kind, name) {
+                    continue;
+                }
+                let full = format!("{kind}:{name}");
+                if !names.insert(full.clone()) {
+                    return Err(BundleError::DuplicatePreset(full));
+                }
+                let values = Ini::parse_flat(&std::fs::read_to_string(&path)?)?;
+                pending.push((full, values));
+            }
+        }
+        pending.sort_by(|a, b| a.0.cmp(&b.0));
+        for (name, section) in pending {
+            self.ini.insert_section(name, section);
+        }
+        Ok(())
     }
 
     /// The full section name of a preset, if it exists.
@@ -85,9 +171,9 @@ impl PresetBundle {
     ///
     /// Returns [`BundleError`] for missing presets or inheritance cycles.
     pub fn resolve(&self, kind: &str, name: &str) -> Result<ResolvedPreset, BundleError> {
-        let mut values = BTreeMap::new();
         let mut visiting = BTreeSet::new();
-        self.resolve_into(kind, name, &mut values, &mut visiting)?;
+        let mut cache = BTreeMap::new();
+        let values = self.resolve_into(kind, name, &mut visiting, &mut cache)?;
         Ok(ResolvedPreset {
             kind: kind.to_owned(),
             name: name.to_owned(),
@@ -99,32 +185,110 @@ impl PresetBundle {
         &self,
         kind: &str,
         name: &str,
-        values: &mut BTreeMap<String, String>,
         visiting: &mut BTreeSet<String>,
-    ) -> Result<(), BundleError> {
+        cache: &mut BTreeMap<String, BTreeMap<String, String>>,
+    ) -> Result<BTreeMap<String, String>, BundleError> {
         let full = format!("{kind}:{name}");
+        if let Some(values) = cache.get(&full) {
+            return Ok(values.clone());
+        }
+        if visiting.len() >= 256 {
+            return Err(BundleError::InheritanceTooDeep);
+        }
         if !visiting.insert(full.clone()) {
             return Err(BundleError::Cycle(full));
         }
         let section = self
             .section(kind, name)
             .ok_or_else(|| BundleError::MissingPreset(full.clone()))?;
+        let mut values = BTreeMap::new();
         if let Some(inherits) = section.get("inherits") {
-            for parent in inherits.split(';') {
-                let parent = parent.trim().trim_matches('"');
-                if parent.is_empty() {
-                    continue;
+            for parent in inheritance_names(inherits)? {
+                if !parent.is_empty() {
+                    values.extend(self.resolve_into(kind, &parent, visiting, cache)?);
                 }
-                self.resolve_into(kind, parent, values, visiting)?;
             }
         }
         for (key, value) in section {
-            if key != "inherits" {
-                values.insert(key.clone(), value.clone());
+            if key == "inherits" {
+                continue;
             }
+            let merged = values
+                .get(key)
+                .filter(|_| key.starts_with("custom_parameters_"))
+                .map_or_else(|| value.clone(), |parent| merge_json(parent, value));
+            values.insert(key.clone(), merged);
         }
         visiting.remove(&full);
-        Ok(())
+        cache.insert(full, values.clone());
+        Ok(values)
+    }
+
+    /// Names of filament presets installed for the given app configuration.
+    ///
+    /// With an explicit `[filaments]` list, only the listed names are
+    /// installed. Otherwise a filament is installed when it is compatible with
+    /// some installed FFF printer, as in `load_installed_filaments`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BundleError`] when a preset cannot be resolved or checked.
+    pub fn installed_filaments(
+        &self,
+        installed: &InstalledProfiles,
+    ) -> Result<BTreeSet<String>, BundleError> {
+        let names = self.selectable_names("filament");
+        if let Some(listed) = installed.listed_filaments() {
+            let mut out = BTreeSet::new();
+            for name in names {
+                if listed.contains(&name) {
+                    out.insert(name);
+                    continue;
+                }
+                let preset = self.resolve("filament", &name)?;
+                let renamed = unescape_strings(preset.get("renamed_from").unwrap_or(""))?;
+                if renamed.iter().any(|old| listed.contains(old)) {
+                    out.insert(name);
+                }
+            }
+            return Ok(out);
+        }
+        let mut defaults = BTreeMap::new();
+        for def in schema().options() {
+            defaults.insert(def.key.clone(), def.default.clone());
+        }
+        let mut contexts = Vec::new();
+        for name in self.selectable_names("printer") {
+            let printer = self.resolve("printer", &name)?;
+            if printer.get("printer_technology").unwrap_or("FFF") != "FFF" {
+                continue;
+            }
+            let model = printer.get("printer_model").unwrap_or("");
+            let variant = printer.get("printer_variant").unwrap_or("");
+            if installed.printer_installed(model, variant) {
+                let mut context = defaults.clone();
+                context.extend(printer.values.clone());
+                context.insert("printer_preset".to_owned(), name.clone());
+                contexts.push((name, context));
+            }
+        }
+        let mut out = BTreeSet::new();
+        for name in names {
+            let filament = self.resolve("filament", &name)?;
+            for (printer, context) in &contexts {
+                if is_compatible_with(
+                    &filament,
+                    "compatible_printers",
+                    "compatible_printers_condition",
+                    printer,
+                    context,
+                )? {
+                    out.insert(name);
+                    break;
+                }
+            }
+        }
+        Ok(out)
     }
 
     /// Resolves a preset and applies explicit overrides.
@@ -144,6 +308,77 @@ impl PresetBundle {
     }
 }
 
+/// Merges two custom-parameter JSON objects with the child winning, as
+/// `merge_json` does.
+fn merge_json(parent: &str, child: &str) -> String {
+    if parent.is_empty() {
+        return child.to_owned();
+    }
+    if child.is_empty() {
+        return parent.to_owned();
+    }
+    let (Ok(mut bottom), Ok(top)) = (
+        serde_json::from_str::<serde_json::Value>(parent),
+        serde_json::from_str::<serde_json::Value>(child),
+    ) else {
+        return child.to_owned();
+    };
+    if !bottom.is_object() || !top.is_object() {
+        return child.to_owned();
+    }
+    merge_patch(&mut bottom, top);
+    serde_json::to_string(&bottom).unwrap_or_else(|_| child.to_owned())
+}
+
+/// RFC 7386 merge patch, as `nlohmann::json::merge_patch`.
+fn merge_patch(bottom: &mut serde_json::Value, top: serde_json::Value) {
+    match (bottom, top) {
+        (serde_json::Value::Object(bottom), serde_json::Value::Object(top)) => {
+            for (key, value) in top {
+                if value.is_null() {
+                    bottom.remove(&key);
+                } else {
+                    merge_patch(bottom.entry(key).or_insert(serde_json::Value::Null), value);
+                }
+            }
+        }
+        (bottom, top) => *bottom = top,
+    }
+}
+
+fn inheritance_names(text: &str) -> Result<Vec<String>, ValueError> {
+    let mut names = Vec::new();
+    let mut start = 0;
+    let mut quoted = false;
+    let mut escaped = false;
+    for (index, ch) in text
+        .char_indices()
+        .chain(std::iter::once((text.len(), ';')))
+    {
+        if escaped {
+            escaped = false;
+        } else if quoted && ch == '\\' {
+            escaped = true;
+        } else if ch == '"' && (quoted || text[start..index].trim().is_empty()) {
+            quoted = !quoted;
+        } else if ch == ';' && !quoted {
+            let part = text[start..index].trim();
+            for name in unescape_strings(part)? {
+                names.push(if part.starts_with('"') {
+                    name
+                } else {
+                    name.trim().to_owned()
+                });
+            }
+            start = index + 1;
+        }
+    }
+    if quoted {
+        return Err(ValueError::Invalid(text.to_owned()));
+    }
+    Ok(names)
+}
+
 /// Whether a preset name marks an abstract section (`*common*`).
 #[must_use]
 pub fn is_abstract(name: &str) -> bool {
@@ -161,11 +396,20 @@ pub enum BundleError {
     MissingPreset(String),
     #[error("inheritance cycle at {0:?}")]
     Cycle(String),
+    #[error("duplicate user preset {0:?}")]
+    DuplicatePreset(String),
+    #[error("inheritance exceeds 256 levels")]
+    InheritanceTooDeep,
+    #[error("invalid inherited preset list: {0}")]
+    InvalidInheritance(#[from] ValueError),
+    #[error(transparent)]
+    Compat(#[from] CompatError),
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fmt::Write as _;
 
     const BUNDLE: &str = r"
 [print:*base*]
@@ -207,6 +451,146 @@ inherits = CycleA
         assert_eq!(preset.get("perimeters"), Some("4"));
         assert_eq!(preset.get("layer_height"), Some("0.2"));
         assert_eq!(preset.get("speed"), Some("30"));
+    }
+
+    #[test]
+    fn loads_user_presets_and_preserves_quoted_values() {
+        let dir = tempfile::tempdir().unwrap();
+        let print = dir.path().join("print");
+        std::fs::create_dir(&print).unwrap();
+        std::fs::write(
+            print.join("User.ini"),
+            "inherits = \"A;B\"\nend_filament_gcode = \"; end\"\n",
+        )
+        .unwrap();
+        std::fs::write(print.join("A;B.ini"), "layer_height = 0.2\n").unwrap();
+        std::fs::write(print.join("System.ini"), "layer_height = 0.9\n").unwrap();
+        let mut bundle = PresetBundle::parse("[print:System]\nlayer_height = 0.1\n").unwrap();
+        bundle.load_user_presets(dir.path()).unwrap();
+        let user = bundle.resolve("print", "User").unwrap();
+        assert_eq!(user.get("layer_height"), Some("0.2"));
+        assert_eq!(user.get("end_filament_gcode"), Some("\"; end\""));
+        assert_eq!(
+            bundle
+                .resolve("print", "System")
+                .unwrap()
+                .get("layer_height"),
+            Some("0.1")
+        );
+    }
+
+    #[test]
+    fn resolves_interior_quote_in_unquoted_parent() {
+        let bundle = PresetBundle::parse(
+            "[print:Fast\"Mode]\nkey = yes\n[print:Child]\ninherits = Fast\"Mode\n",
+        )
+        .unwrap();
+        assert_eq!(
+            bundle.resolve("print", "Child").unwrap().get("key"),
+            Some("yes")
+        );
+    }
+
+    #[test]
+    fn resolves_quoted_parent_whitespace() {
+        let bundle =
+            PresetBundle::parse("[print: A]\nkey = yes\n[print:Child]\ninherits = \" A\"\n")
+                .unwrap();
+        assert_eq!(
+            bundle.resolve("print", "Child").unwrap().get("key"),
+            Some("yes")
+        );
+    }
+
+    #[test]
+    fn rejects_duplicate_user_preset_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let print = dir.path().join("print");
+        std::fs::create_dir(&print).unwrap();
+        std::fs::write(print.join("Same.ini"), "key = one\n").unwrap();
+        std::fs::write(print.join("Same.INI"), "key = two\n").unwrap();
+        let mut bundle = PresetBundle::parse("").unwrap();
+        assert!(matches!(
+            bundle.load_user_presets(dir.path()),
+            Err(BundleError::DuplicatePreset(_))
+        ));
+        assert!(!bundle.contains("print", "Same"));
+    }
+
+    #[test]
+    fn rejects_deep_inheritance_and_resolves_shared_ancestors() {
+        let mut text = String::from("[print:P0]\nkey = value\n");
+        for n in 1..40 {
+            writeln!(text, "[print:P{n}]\ninherits = P{};P{}", n - 1, n - 1).unwrap();
+        }
+        let bundle = PresetBundle::parse(&text).unwrap();
+        assert_eq!(
+            bundle.resolve("print", "P39").unwrap().get("key"),
+            Some("value")
+        );
+        for n in 40..260 {
+            writeln!(text, "[print:P{n}]\ninherits = P{}", n - 1).unwrap();
+        }
+        assert!(matches!(
+            PresetBundle::parse(&text).unwrap().resolve("print", "P259"),
+            Err(BundleError::InheritanceTooDeep)
+        ));
+    }
+
+    #[test]
+    fn merges_custom_parameters_instead_of_replacing_them() {
+        let bundle = PresetBundle::parse(
+            r#"
+[print:*parent*]
+custom_parameters_print = {"a":1,"nested":{"x":1}}
+[print:Child]
+inherits = *parent*
+custom_parameters_print = {"a":null,"b":2,"nested":{"y":2}}
+"#,
+        )
+        .unwrap();
+        let merged = bundle
+            .resolve("print", "Child")
+            .unwrap()
+            .get("custom_parameters_print")
+            .unwrap()
+            .to_owned();
+        let expected: serde_json::Value =
+            serde_json::from_str(r#"{"b":2,"nested":{"x":1,"y":2}}"#).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&merged).unwrap(),
+            expected
+        );
+    }
+
+    #[test]
+    fn installed_filaments_accept_renamed_presets() {
+        let bundle = PresetBundle::parse(
+            "[filament:New]\nrenamed_from = \"Old\"\n[filament:Other]\nkey = 1\n",
+        )
+        .unwrap();
+        let installed = InstalledProfiles::parse("[filaments]\nOld = 1\n", "Vendor").unwrap();
+        assert_eq!(
+            bundle.installed_filaments(&installed).unwrap(),
+            BTreeSet::from(["New".to_owned()])
+        );
+    }
+
+    #[test]
+    fn installed_filaments_ignore_sla_printers() {
+        let bundle = PresetBundle::parse(
+            r"
+[printer:SL1]
+printer_technology = SLA
+printer_model = SL1
+printer_variant = 0.4
+[filament:Generic PLA]
+",
+        )
+        .unwrap();
+        let installed =
+            InstalledProfiles::parse("[vendor:Vendor]\nmodel:SL1 = 0.4\n", "Vendor").unwrap();
+        assert!(bundle.installed_filaments(&installed).unwrap().is_empty());
     }
 
     #[test]

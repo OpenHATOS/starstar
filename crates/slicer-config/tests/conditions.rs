@@ -38,6 +38,39 @@ fn evaluates_operators_and_indexing() {
     .unwrap());
     assert!(!evaluate_config(r"printer_notes=~/.*MINI.*/", &values).unwrap());
     assert!(evaluate_config(r"printer_notes!~/.*MINI.*/", &values).unwrap());
+
+    let multiline = BTreeMap::from([(
+        "printer_notes".to_owned(),
+        "first\nPRINTER_MODEL_MINIIS\nlast".to_owned(),
+    )]);
+    assert!(evaluate_config(r"printer_notes=~/.*MINIIS.*/", &multiline).unwrap());
+    let model = BTreeMap::from([("printer_model".to_owned(), "MK4S".to_owned())]);
+    assert!(!evaluate_config(r"printer_model=~/(MK4|MK4IS)/", &model).unwrap());
+    let core = BTreeMap::from([("printer_model".to_owned(), "COREONE".to_owned())]);
+    assert!(evaluate_config(r"printer_model =~ /(?x)COREONE # trailing comment/", &core).unwrap());
+    assert!(
+        !evaluate_config(r"printer_model =~ /(?x)COREONE # trailing comment/", &model).unwrap()
+    );
+}
+
+#[test]
+fn matches_full_regex_and_signed_values() {
+    let values = BTreeMap::from([
+        ("printer_model".to_owned(), "COREONEL".to_owned()),
+        ("printer_notes".to_owned(), "a/b".to_owned()),
+        ("z_offset".to_owned(), "-0.1".to_owned()),
+        ("nozzle_diameter".to_owned(), "0.4".to_owned()),
+    ]);
+    assert!(!evaluate_config("printer_model =~ /COREONE/", &values).unwrap());
+    assert!(evaluate_config("printer_model !~ /COREONE/", &values).unwrap());
+    assert!(evaluate_config(r"printer_notes =~ /a\/b/", &values).unwrap());
+    let multiline = BTreeMap::from([(
+        "printer_notes".to_owned(),
+        "first\\nMINIIS\\nlast".to_owned(),
+    )]);
+    assert!(evaluate_config(r"printer_notes =~ /.*MINIIS.*/", &multiline).unwrap());
+    assert!(evaluate_config("z_offset == -0.1 and num_extruders == +1", &values).unwrap());
+    assert!(evaluate_config("0.001 == 1e-3", &values).unwrap());
 }
 
 #[test]
