@@ -4,6 +4,9 @@
 //! is the single source for option keys, types, defaults and enum values used
 //! by the native slicer.
 
+pub mod float;
+pub mod value;
+
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 

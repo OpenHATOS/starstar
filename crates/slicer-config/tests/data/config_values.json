@@ -1,0 +1,500 @@
+[
+ {
+  "input": "0.3",
+  "key": "layer_height",
+  "ok": true,
+  "output": "0.3"
+ },
+ {
+  "input": "0.1+0.2",
+  "key": "layer_height",
+  "ok": true,
+  "output": "0.1"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "1e",
+  "key": "layer_height",
+  "ok": false
+ },
+ {
+  "error": "deserialize failed",
+  "input": "",
+  "key": "layer_height",
+  "ok": false
+ },
+ {
+  "input": " 0.2x",
+  "key": "layer_height",
+  "ok": true,
+  "output": "0.2"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "",
+  "key": "top_solid_layers",
+  "ok": false
+ },
+ {
+  "input": "3",
+  "key": "perimeters",
+  "ok": true,
+  "output": "3"
+ },
+ {
+  "input": "-1",
+  "key": "perimeters",
+  "ok": true,
+  "output": "-1"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "abc",
+  "key": "perimeters",
+  "ok": false
+ },
+ {
+  "input": "60",
+  "key": "bed_temperature",
+  "ok": true,
+  "output": "60"
+ },
+ {
+  "input": "60,70",
+  "key": "bed_temperature",
+  "ok": true,
+  "output": "60,70"
+ },
+ {
+  "input": "",
+  "key": "bed_temperature",
+  "ok": true,
+  "output": ""
+ },
+ {
+  "input": "nil",
+  "key": "filament_retract_length",
+  "ok": true,
+  "output": "nil"
+ },
+ {
+  "input": "1.5",
+  "key": "filament_retract_length",
+  "ok": true,
+  "output": "1.5"
+ },
+ {
+  "input": "2%",
+  "key": "filament_retract_length",
+  "ok": true,
+  "output": "2"
+ },
+ {
+  "error": "unknown option",
+  "input": "15",
+  "key": "infill_density",
+  "ok": false
+ },
+ {
+  "error": "unknown option",
+  "input": "15%",
+  "key": "infill_density",
+  "ok": false
+ },
+ {
+  "error": "unknown option",
+  "input": "nil",
+  "key": "infill_density",
+  "ok": false
+ },
+ {
+  "input": "20%",
+  "key": "fill_density",
+  "ok": true,
+  "output": "20%"
+ },
+ {
+  "error": "unknown option",
+  "input": "0.5",
+  "key": "initial_layer_print_height",
+  "ok": false
+ },
+ {
+  "input": "0.1",
+  "key": "seam_gap_distance",
+  "ok": true,
+  "output": "0.1"
+ },
+ {
+  "input": "0.45",
+  "key": "extrusion_width",
+  "ok": true,
+  "output": "0.45"
+ },
+ {
+  "input": "0.5",
+  "key": "first_layer_extrusion_width",
+  "ok": true,
+  "output": "0.5"
+ },
+ {
+  "input": "120%",
+  "key": "first_layer_extrusion_width",
+  "ok": true,
+  "output": "120%"
+ },
+ {
+  "input": "0.1,120%",
+  "key": "filament_seam_gap_distance",
+  "ok": true,
+  "output": "0.1,120%"
+ },
+ {
+  "input": "nil,10%",
+  "key": "filament_seam_gap_distance",
+  "ok": true,
+  "output": "nil,10%"
+ },
+ {
+  "error": "unknown option",
+  "input": "1x2",
+  "key": "point_option",
+  "ok": false
+ },
+ {
+  "input": "0x0,200x0,200x200,0x200",
+  "key": "bed_shape",
+  "ok": true,
+  "output": "0x0,200x0,200x200,0x200"
+ },
+ {
+  "input": "",
+  "key": "bed_shape",
+  "ok": true,
+  "output": ""
+ },
+ {
+  "input": "210",
+  "key": "max_print_height",
+  "ok": true,
+  "output": "210"
+ },
+ {
+  "input": "1",
+  "key": "single_extruder_multi_material",
+  "ok": true,
+  "output": "1"
+ },
+ {
+  "input": "#FF0000",
+  "key": "extruder_colour",
+  "ok": true,
+  "output": "#FF0000"
+ },
+ {
+  "input": "",
+  "key": "extruder_colour",
+  "ok": true,
+  "output": ""
+ },
+ {
+  "input": "16x16/QOI, 313x173/QOI",
+  "key": "thumbnails",
+  "ok": true,
+  "output": "16x16/QOI, 313x173/QOI"
+ },
+ {
+  "input": "",
+  "key": "thumbnails",
+  "ok": true,
+  "output": ""
+ },
+ {
+  "input": "G28",
+  "key": "start_gcode",
+  "ok": true,
+  "output": "G28"
+ },
+ {
+  "input": "line1\\nline2",
+  "key": "start_gcode",
+  "ok": true,
+  "output": "line1\\nline2"
+ },
+ {
+  "input": "a\\\\b",
+  "key": "start_gcode",
+  "ok": true,
+  "output": "a\\\\b"
+ },
+ {
+  "input": "a;b",
+  "key": "notes",
+  "ok": true,
+  "output": "a;b"
+ },
+ {
+  "input": "\"a;b\"",
+  "key": "notes",
+  "ok": true,
+  "output": "\"a;b\""
+ },
+ {
+  "input": "hello world",
+  "key": "notes",
+  "ok": true,
+  "output": "hello world"
+ },
+ {
+  "input": "\"\"",
+  "key": "notes",
+  "ok": true,
+  "output": "\"\""
+ },
+ {
+  "input": "a;",
+  "key": "notes",
+  "ok": true,
+  "output": "a;"
+ },
+ {
+  "input": "",
+  "key": "notes",
+  "ok": true,
+  "output": ""
+ },
+ {
+  "input": "PLA",
+  "key": "filament_type",
+  "ok": true,
+  "output": "PLA"
+ },
+ {
+  "input": "PLA;PETG",
+  "key": "filament_type",
+  "ok": true,
+  "output": "PLA;PETG"
+ },
+ {
+  "input": "\"Custom;Type\"",
+  "key": "filament_type",
+  "ok": true,
+  "output": "\"Custom;Type\""
+ },
+ {
+  "error": "unknown option",
+  "input": "",
+  "key": "local_volumes",
+  "ok": false
+ },
+ {
+  "input": "hello world",
+  "key": "template_custom_gcode",
+  "ok": true,
+  "output": "hello world"
+ },
+ {
+  "input": "reprap",
+  "key": "gcode_flavor",
+  "ok": true,
+  "output": "reprap"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "marli",
+  "key": "gcode_flavor",
+  "ok": false
+ },
+ {
+  "input": "disabled",
+  "key": "arc_fitting",
+  "ok": true,
+  "output": "disabled"
+ },
+ {
+  "input": "FFF",
+  "key": "printer_technology",
+  "ok": true,
+  "output": "FFF"
+ },
+ {
+  "input": "",
+  "key": "bed_custom_texture",
+  "ok": true,
+  "output": ""
+ },
+ {
+  "input": "1",
+  "key": "remaining_times",
+  "ok": true,
+  "output": "1"
+ },
+ {
+  "input": "0",
+  "key": "silent_mode",
+  "ok": true,
+  "output": "0"
+ },
+ {
+  "error": "unknown option",
+  "input": "",
+  "key": "xlet_axis_twist_compensation",
+  "ok": false
+ },
+ {
+  "input": "uniform_cooling",
+  "key": "cooling_slowdown_logic",
+  "ok": true,
+  "output": "uniform_cooling"
+ },
+ {
+  "input": "uniform_cooling,consistent_surface",
+  "key": "cooling_slowdown_logic",
+  "ok": true,
+  "output": "uniform_cooling,consistent_surface"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "bogus",
+  "key": "cooling_slowdown_logic",
+  "ok": false
+ },
+ {
+  "input": "1,0",
+  "key": "cooling",
+  "ok": true,
+  "output": "1,0"
+ },
+ {
+  "input": "",
+  "key": "cooling",
+  "ok": true,
+  "output": ""
+ },
+ {
+  "error": "deserialize failed",
+  "input": "1,2",
+  "key": "cooling",
+  "ok": false
+ },
+ {
+  "input": "100%,0%",
+  "key": "retract_before_wipe",
+  "ok": true,
+  "output": "100%,0%"
+ },
+ {
+  "error": "Deserializing nil into a non-nullable object",
+  "input": "nil,50%",
+  "key": "retract_before_wipe",
+  "ok": false
+ },
+ {
+  "input": "nil",
+  "key": "printing_temperature",
+  "ok": true,
+  "output": "nil"
+ },
+ {
+  "input": "210",
+  "key": "printing_temperature",
+  "ok": true,
+  "output": "210"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "abc",
+  "key": "printing_temperature",
+  "ok": false
+ },
+ {
+  "input": "nil,1",
+  "key": "filament_wipe",
+  "ok": true,
+  "output": "nil,1"
+ },
+ {
+  "input": "0,1",
+  "key": "filament_wipe",
+  "ok": true,
+  "output": "0,1"
+ },
+ {
+  "input": "0.5",
+  "key": "external_perimeter_speed",
+  "ok": true,
+  "output": "0.5"
+ },
+ {
+  "input": "120%",
+  "key": "external_perimeter_speed",
+  "ok": true,
+  "output": "120%"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "nil",
+  "key": "external_perimeter_speed",
+  "ok": false
+ },
+ {
+  "input": "\"A & B\"",
+  "key": "compatible_printers",
+  "ok": true,
+  "output": "\"A & B\""
+ },
+ {
+  "input": "A;B",
+  "key": "compatible_printers",
+  "ok": true,
+  "output": "A;B"
+ },
+ {
+  "input": "leading trailing",
+  "key": "compatible_printers",
+  "ok": true,
+  "output": "\"leading trailing\""
+ },
+ {
+  "input": "nil",
+  "key": "filament_retract_length",
+  "ok": true,
+  "output": "nil"
+ },
+ {
+  "input": "-1.5",
+  "key": "filament_retract_length",
+  "ok": true,
+  "output": "-1.5"
+ },
+ {
+  "input": "0",
+  "key": "fill_density",
+  "ok": true,
+  "output": "0%"
+ },
+ {
+  "input": "100%",
+  "key": "fill_density",
+  "ok": true,
+  "output": "100%"
+ },
+ {
+  "error": "deserialize failed",
+  "input": "nil",
+  "key": "fill_density",
+  "ok": false
+ },
+ {
+  "input": "16x16/QOI;313x173/QOI",
+  "key": "thumbnails",
+  "ok": true,
+  "output": "16x16/QOI;313x173/QOI"
+ },
+ {
+  "input": "bad",
+  "key": "thumbnails",
+  "ok": true,
+  "output": "bad"
+ }
+]
