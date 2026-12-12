@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::ini::{Ini, IniError};
+use crate::value::{ValueError, unescape_strings};
 
 /// A resolved preset: flat key/value options.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,6 +49,44 @@ impl PresetBundle {
         Self::parse(&text)
     }
 
+    /// Loads sectionless user presets from the print, filament, and printer directories.
+    /// System presets with the same name take precedence.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BundleError`] if a preset directory or file cannot be read or parsed.
+    pub fn load_user_presets(&mut self, datadir: &std::path::Path) -> Result<(), BundleError> {
+        let mut pending = Vec::new();
+        for kind in ["print", "filament", "printer"] {
+            let dir = datadir.join(kind);
+            if !dir.exists() {
+                continue;
+            }
+            for entry in std::fs::read_dir(dir)? {
+                let path = entry?.path();
+                if !path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("ini"))
+                {
+                    continue;
+                }
+                let Some(name) = path.file_stem().and_then(|name| name.to_str()) else {
+                    continue;
+                };
+                if self.contains(kind, name) {
+                    continue;
+                }
+                let values = Ini::parse_flat(&std::fs::read_to_string(&path)?)?;
+                pending.push((format!("{kind}:{name}"), values));
+            }
+        }
+        pending.sort_by(|a, b| a.0.cmp(&b.0));
+        for (name, section) in pending {
+            self.ini.insert_section(name, section);
+        }
+        Ok(())
+    }
+
     /// The full section name of a preset, if it exists.
     fn section(&self, kind: &str, name: &str) -> Option<&BTreeMap<String, String>> {
         self.ini
@@ -79,9 +118,9 @@ impl PresetBundle {
     ///
     /// Returns [`BundleError`] for missing presets or inheritance cycles.
     pub fn resolve(&self, kind: &str, name: &str) -> Result<ResolvedPreset, BundleError> {
-        let mut values = BTreeMap::new();
         let mut visiting = BTreeSet::new();
-        self.resolve_into(kind, name, &mut values, &mut visiting)?;
+        let mut cache = BTreeMap::new();
+        let values = self.resolve_into(kind, name, &mut visiting, &mut cache)?;
         Ok(ResolvedPreset {
             kind: kind.to_owned(),
             name: name.to_owned(),
@@ -93,23 +132,29 @@ impl PresetBundle {
         &self,
         kind: &str,
         name: &str,
-        values: &mut BTreeMap<String, String>,
         visiting: &mut BTreeSet<String>,
-    ) -> Result<(), BundleError> {
+        cache: &mut BTreeMap<String, BTreeMap<String, String>>,
+    ) -> Result<BTreeMap<String, String>, BundleError> {
         let full = format!("{kind}:{name}");
+        if let Some(values) = cache.get(&full) {
+            return Ok(values.clone());
+        }
+        if visiting.len() >= 256 {
+            return Err(BundleError::InheritanceTooDeep);
+        }
         if !visiting.insert(full.clone()) {
             return Err(BundleError::Cycle(full));
         }
         let section = self
             .section(kind, name)
             .ok_or_else(|| BundleError::MissingPreset(full.clone()))?;
+        let mut values = BTreeMap::new();
         if let Some(inherits) = section.get("inherits") {
-            for parent in inherits.split(';') {
-                let parent = parent.trim().trim_matches('"');
-                if parent.is_empty() {
-                    continue;
+            for parent in unescape_strings(inherits)? {
+                let parent = parent.trim();
+                if !parent.is_empty() {
+                    values.extend(self.resolve_into(kind, parent, visiting, cache)?);
                 }
-                self.resolve_into(kind, parent, values, visiting)?;
             }
         }
         for (key, value) in section {
@@ -118,7 +163,8 @@ impl PresetBundle {
             }
         }
         visiting.remove(&full);
-        Ok(())
+        cache.insert(full, values.clone());
+        Ok(values)
     }
 
     /// Resolves a preset and applies explicit overrides.
@@ -155,11 +201,16 @@ pub enum BundleError {
     MissingPreset(String),
     #[error("inheritance cycle at {0:?}")]
     Cycle(String),
+    #[error("inheritance exceeds 256 levels")]
+    InheritanceTooDeep,
+    #[error("invalid inherited preset list: {0}")]
+    InvalidInheritance(#[from] ValueError),
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fmt::Write as _;
 
     const BUNDLE: &str = r"
 [print:*base*]
@@ -201,6 +252,52 @@ inherits = CycleA
         assert_eq!(preset.get("perimeters"), Some("4"));
         assert_eq!(preset.get("layer_height"), Some("0.2"));
         assert_eq!(preset.get("speed"), Some("30"));
+    }
+
+    #[test]
+    fn loads_user_presets_and_preserves_quoted_values() {
+        let dir = tempfile::tempdir().unwrap();
+        let print = dir.path().join("print");
+        std::fs::create_dir(&print).unwrap();
+        std::fs::write(
+            print.join("User.ini"),
+            "inherits = \"A;B\"\nend_filament_gcode = \"; end\"\n",
+        )
+        .unwrap();
+        std::fs::write(print.join("A;B.ini"), "layer_height = 0.2\n").unwrap();
+        std::fs::write(print.join("System.ini"), "layer_height = 0.9\n").unwrap();
+        let mut bundle = PresetBundle::parse("[print:System]\nlayer_height = 0.1\n").unwrap();
+        bundle.load_user_presets(dir.path()).unwrap();
+        let user = bundle.resolve("print", "User").unwrap();
+        assert_eq!(user.get("layer_height"), Some("0.2"));
+        assert_eq!(user.get("end_filament_gcode"), Some("\"; end\""));
+        assert_eq!(
+            bundle
+                .resolve("print", "System")
+                .unwrap()
+                .get("layer_height"),
+            Some("0.1")
+        );
+    }
+
+    #[test]
+    fn rejects_deep_inheritance_and_resolves_shared_ancestors() {
+        let mut text = String::from("[print:P0]\nkey = value\n");
+        for n in 1..40 {
+            writeln!(text, "[print:P{n}]\ninherits = P{};P{}", n - 1, n - 1).unwrap();
+        }
+        let bundle = PresetBundle::parse(&text).unwrap();
+        assert_eq!(
+            bundle.resolve("print", "P39").unwrap().get("key"),
+            Some("value")
+        );
+        for n in 40..260 {
+            writeln!(text, "[print:P{n}]\ninherits = P{}", n - 1).unwrap();
+        }
+        assert!(matches!(
+            PresetBundle::parse(&text).unwrap().resolve("print", "P259"),
+            Err(BundleError::InheritanceTooDeep)
+        ));
     }
 
     #[test]

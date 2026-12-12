@@ -65,9 +65,31 @@ impl Ini {
             sections[current]
                 .1
                 .values
-                .insert(key.to_owned(), unquote(value.trim()));
+                .insert(key.to_owned(), value.trim().to_owned());
         }
         Ok(Self { sections })
+    }
+
+    /// Parses a sectionless user preset.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`IniError`] for malformed text or embedded sections.
+    pub fn parse_flat(text: &str) -> Result<Section, IniError> {
+        let document = Self::parse(&format!("[__flat__]\n{text}"))?;
+        if document.sections.len() != 1 {
+            return Err(IniError::SectionsInFlatPreset);
+        }
+        document
+            .sections
+            .into_iter()
+            .next()
+            .map(|(_, section)| section)
+            .ok_or(IniError::SectionsInFlatPreset)
+    }
+
+    pub(crate) fn insert_section(&mut self, name: String, section: Section) {
+        self.sections.push((name, section));
     }
 
     /// Returns one section by full name.
@@ -87,17 +109,11 @@ impl Ini {
     }
 }
 
-fn unquote(value: &str) -> String {
-    if value.len() >= 2 && value.starts_with('"') && value.ends_with('"') {
-        value[1..value.len() - 1].to_owned()
-    } else {
-        value.to_owned()
-    }
-}
-
 /// Why an INI document could not be parsed.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum IniError {
+    #[error("sections are not allowed in a flat preset")]
+    SectionsInFlatPreset,
     #[error("line {line}: malformed line {text:?}")]
     MalformedLine { line: usize, text: String },
     #[error("line {line}: value for {key:?} outside a section")]
@@ -128,13 +144,30 @@ temperature = 210
         assert_eq!(ini.get("print:base").unwrap().values["layer_height"], "0.2");
         assert_eq!(
             ini.get("print:base").unwrap().values["notes"],
-            "quoted value"
+            "\"quoted value\""
         );
-        assert_eq!(ini.get("print:base").unwrap().values["end_gcode"], "; done");
+        assert_eq!(
+            ini.get("print:base").unwrap().values["end_gcode"],
+            "\"; done\""
+        );
         assert_eq!(
             ini.get("filament:PLA").unwrap().values["temperature"],
             "210"
         );
+    }
+
+    #[test]
+    fn parses_sectionless_fixture_and_rejects_embedded_sections() {
+        let fixture = include_str!("../../../prints/cube-12mm/cube-12mm.MINI.ini");
+        let section = Ini::parse_flat(fixture).unwrap();
+        assert_eq!(
+            section.values.get("bed_temperature").map(String::as_str),
+            Some("60")
+        );
+        assert!(matches!(
+            Ini::parse_flat("a = 1\n[other]\nb = 2"),
+            Err(IniError::SectionsInFlatPreset)
+        ));
     }
 
     #[test]
