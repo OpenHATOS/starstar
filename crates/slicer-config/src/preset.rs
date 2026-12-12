@@ -326,17 +326,22 @@ fn merge_json(parent: &str, child: &str) -> String {
 
 /// RFC 7386 merge patch, as `nlohmann::json::merge_patch`.
 fn merge_patch(bottom: &mut serde_json::Value, top: serde_json::Value) {
-    match (bottom, top) {
-        (serde_json::Value::Object(bottom), serde_json::Value::Object(top)) => {
-            for (key, value) in top {
-                if value.is_null() {
-                    bottom.remove(&key);
-                } else {
-                    merge_patch(bottom.entry(key).or_insert(serde_json::Value::Null), value);
-                }
-            }
+    let serde_json::Value::Object(top) = top else {
+        *bottom = top;
+        return;
+    };
+    if !bottom.is_object() {
+        *bottom = serde_json::Value::Object(serde_json::Map::new());
+    }
+    let serde_json::Value::Object(bottom) = bottom else {
+        return;
+    };
+    for (key, value) in top {
+        if value.is_null() {
+            bottom.remove(&key);
+        } else {
+            merge_patch(bottom.entry(key).or_insert(serde_json::Value::Null), value);
         }
-        (bottom, top) => *bottom = top,
     }
 }
 
@@ -551,6 +556,31 @@ custom_parameters_print = {"a":null,"b":2,"nested":{"y":2}}
             .to_owned();
         let expected: serde_json::Value =
             serde_json::from_str(r#"{"b":2,"nested":{"x":1,"y":2}}"#).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&merged).unwrap(),
+            expected
+        );
+    }
+
+    #[test]
+    fn merge_patch_replaces_non_object_targets() {
+        let bundle = PresetBundle::parse(
+            r#"
+[print:*parent*]
+custom_parameters_print = {"nested":1}
+[print:Child]
+inherits = *parent*
+custom_parameters_print = {"nested":{"x":null,"y":2}}
+"#,
+        )
+        .unwrap();
+        let merged = bundle
+            .resolve("print", "Child")
+            .unwrap()
+            .get("custom_parameters_print")
+            .unwrap()
+            .to_owned();
+        let expected: serde_json::Value = serde_json::from_str(r#"{"nested":{"y":2}}"#).unwrap();
         assert_eq!(
             serde_json::from_str::<serde_json::Value>(&merged).unwrap(),
             expected
