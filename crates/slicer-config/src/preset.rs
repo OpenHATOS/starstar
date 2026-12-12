@@ -2,7 +2,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::condition::{ConditionError, evaluate_config};
 use crate::ini::{Ini, IniError};
+use crate::install::InstalledProfiles;
+use crate::schema;
 use crate::value::{ValueError, unescape_strings};
 
 /// A resolved preset: flat key/value options.
@@ -19,6 +22,43 @@ impl ResolvedPreset {
     pub fn get(&self, key: &str) -> Option<&str> {
         self.values.get(key).map(String::as_str)
     }
+}
+
+/// Whether a preset lists or accepts a target preset.
+///
+/// An explicit `list_key` list wins over the `condition_key` condition, as in
+/// `Preset::is_compatible_with_print` and `is_compatible_with_printer`.
+///
+/// # Errors
+///
+/// Returns [`CompatError`] when the list or the condition cannot be read.
+pub fn is_compatible_with(
+    preset: &ResolvedPreset,
+    list_key: &str,
+    condition_key: &str,
+    target: &str,
+    context: &BTreeMap<String, String>,
+) -> Result<bool, CompatError> {
+    let listed = unescape_strings(preset.get(list_key).unwrap_or(""))?;
+    if listed.is_empty() {
+        let condition = preset.get(condition_key).unwrap_or("");
+        if condition.trim().is_empty() {
+            Ok(true)
+        } else {
+            Ok(evaluate_config(condition, context)?)
+        }
+    } else {
+        Ok(listed.iter().any(|name| name == target))
+    }
+}
+
+/// Why a preset compatibility check failed.
+#[derive(Debug, thiserror::Error)]
+pub enum CompatError {
+    #[error(transparent)]
+    Value(#[from] ValueError),
+    #[error(transparent)]
+    Condition(#[from] ConditionError),
 }
 
 /// All presets of one vendor bundle.
@@ -164,13 +204,85 @@ impl PresetBundle {
             }
         }
         for (key, value) in section {
-            if key != "inherits" {
-                values.insert(key.clone(), value.clone());
+            if key == "inherits" {
+                continue;
             }
+            let merged = values
+                .get(key)
+                .filter(|_| key.starts_with("custom_parameters_"))
+                .map_or_else(|| value.clone(), |parent| merge_json(parent, value));
+            values.insert(key.clone(), merged);
         }
         visiting.remove(&full);
         cache.insert(full, values.clone());
         Ok(values)
+    }
+
+    /// Names of filament presets installed for the given app configuration.
+    ///
+    /// With an explicit `[filaments]` list, only the listed names are
+    /// installed. Otherwise a filament is installed when it is compatible with
+    /// some installed FFF printer, as in `load_installed_filaments`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BundleError`] when a preset cannot be resolved or checked.
+    pub fn installed_filaments(
+        &self,
+        installed: &InstalledProfiles,
+    ) -> Result<BTreeSet<String>, BundleError> {
+        let names = self.selectable_names("filament");
+        if let Some(listed) = installed.listed_filaments() {
+            let mut out = BTreeSet::new();
+            for name in names {
+                if listed.contains(&name) {
+                    out.insert(name);
+                    continue;
+                }
+                let preset = self.resolve("filament", &name)?;
+                let renamed = unescape_strings(preset.get("renamed_from").unwrap_or(""))?;
+                if renamed.iter().any(|old| listed.contains(old)) {
+                    out.insert(name);
+                }
+            }
+            return Ok(out);
+        }
+        let mut defaults = BTreeMap::new();
+        for def in schema().options() {
+            defaults.insert(def.key.clone(), def.default.clone());
+        }
+        let mut contexts = Vec::new();
+        for name in self.selectable_names("printer") {
+            let printer = self.resolve("printer", &name)?;
+            if printer.get("printer_technology").unwrap_or("FFF") != "FFF" {
+                continue;
+            }
+            let model = printer.get("printer_model").unwrap_or("");
+            let variant = printer.get("printer_variant").unwrap_or("");
+            if installed.printer_installed(model, variant) {
+                let mut context = defaults.clone();
+                context.extend(printer.values.clone());
+                context.insert("printer_preset".to_owned(), name.clone());
+                contexts.push((name, context));
+            }
+        }
+        let mut out = BTreeSet::new();
+        for name in names {
+            let filament = self.resolve("filament", &name)?;
+            for (printer, context) in &contexts {
+                if is_compatible_with(
+                    &filament,
+                    "compatible_printers",
+                    "compatible_printers_condition",
+                    printer,
+                    context,
+                )? {
+                    out.insert(name);
+                    break;
+                }
+            }
+        }
+        Ok(out)
     }
 
     /// Resolves a preset and applies explicit overrides.
@@ -187,6 +299,49 @@ impl PresetBundle {
         let mut preset = self.resolve(kind, name)?;
         preset.values.extend(overrides.clone());
         Ok(preset)
+    }
+}
+
+/// Merges two custom-parameter JSON objects with the child winning, as
+/// `merge_json` does.
+fn merge_json(parent: &str, child: &str) -> String {
+    if parent.is_empty() {
+        return child.to_owned();
+    }
+    if child.is_empty() {
+        return parent.to_owned();
+    }
+    let (Ok(mut bottom), Ok(top)) = (
+        serde_json::from_str::<serde_json::Value>(parent),
+        serde_json::from_str::<serde_json::Value>(child),
+    ) else {
+        return child.to_owned();
+    };
+    if !bottom.is_object() || !top.is_object() {
+        return child.to_owned();
+    }
+    merge_patch(&mut bottom, top);
+    serde_json::to_string(&bottom).unwrap_or_else(|_| child.to_owned())
+}
+
+/// RFC 7386 merge patch, as `nlohmann::json::merge_patch`.
+fn merge_patch(bottom: &mut serde_json::Value, top: serde_json::Value) {
+    let serde_json::Value::Object(top) = top else {
+        *bottom = top;
+        return;
+    };
+    if !bottom.is_object() {
+        *bottom = serde_json::Value::Object(serde_json::Map::new());
+    }
+    let serde_json::Value::Object(bottom) = bottom else {
+        return;
+    };
+    for (key, value) in top {
+        if value.is_null() {
+            bottom.remove(&key);
+        } else {
+            merge_patch(bottom.entry(key).or_insert(serde_json::Value::Null), value);
+        }
     }
 }
 
@@ -246,6 +401,8 @@ pub enum BundleError {
     InheritanceTooDeep,
     #[error("invalid inherited preset list: {0}")]
     InvalidInheritance(#[from] ValueError),
+    #[error(transparent)]
+    Compat(#[from] CompatError),
 }
 
 #[cfg(test)]
@@ -377,6 +534,87 @@ inherits = CycleA
             PresetBundle::parse(&text).unwrap().resolve("print", "P259"),
             Err(BundleError::InheritanceTooDeep)
         ));
+    }
+
+    #[test]
+    fn merges_custom_parameters_instead_of_replacing_them() {
+        let bundle = PresetBundle::parse(
+            r#"
+[print:*parent*]
+custom_parameters_print = {"a":1,"nested":{"x":1}}
+[print:Child]
+inherits = *parent*
+custom_parameters_print = {"a":null,"b":2,"nested":{"y":2}}
+"#,
+        )
+        .unwrap();
+        let merged = bundle
+            .resolve("print", "Child")
+            .unwrap()
+            .get("custom_parameters_print")
+            .unwrap()
+            .to_owned();
+        let expected: serde_json::Value =
+            serde_json::from_str(r#"{"b":2,"nested":{"x":1,"y":2}}"#).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&merged).unwrap(),
+            expected
+        );
+    }
+
+    #[test]
+    fn merge_patch_replaces_non_object_targets() {
+        let bundle = PresetBundle::parse(
+            r#"
+[print:*parent*]
+custom_parameters_print = {"nested":1}
+[print:Child]
+inherits = *parent*
+custom_parameters_print = {"nested":{"x":null,"y":2}}
+"#,
+        )
+        .unwrap();
+        let merged = bundle
+            .resolve("print", "Child")
+            .unwrap()
+            .get("custom_parameters_print")
+            .unwrap()
+            .to_owned();
+        let expected: serde_json::Value = serde_json::from_str(r#"{"nested":{"y":2}}"#).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&merged).unwrap(),
+            expected
+        );
+    }
+
+    #[test]
+    fn installed_filaments_accept_renamed_presets() {
+        let bundle = PresetBundle::parse(
+            "[filament:New]\nrenamed_from = \"Old\"\n[filament:Other]\nkey = 1\n",
+        )
+        .unwrap();
+        let installed = InstalledProfiles::parse("[filaments]\nOld = 1\n", "Vendor").unwrap();
+        assert_eq!(
+            bundle.installed_filaments(&installed).unwrap(),
+            BTreeSet::from(["New".to_owned()])
+        );
+    }
+
+    #[test]
+    fn installed_filaments_ignore_sla_printers() {
+        let bundle = PresetBundle::parse(
+            r"
+[printer:SL1]
+printer_technology = SLA
+printer_model = SL1
+printer_variant = 0.4
+[filament:Generic PLA]
+",
+        )
+        .unwrap();
+        let installed =
+            InstalledProfiles::parse("[vendor:Vendor]\nmodel:SL1 = 0.4\n", "Vendor").unwrap();
+        assert!(bundle.installed_filaments(&installed).unwrap().is_empty());
     }
 
     #[test]

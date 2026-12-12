@@ -11,6 +11,7 @@ pub struct Section {
 /// Parsed INI document: sections by full name, in file order.
 #[derive(Debug, Clone, Default)]
 pub struct Ini {
+    root: BTreeMap<String, String>,
     sections: Vec<(String, Section)>,
 }
 
@@ -21,6 +22,7 @@ impl Ini {
     ///
     /// Returns [`IniError`] for malformed lines or duplicate sections.
     pub fn parse(text: &str) -> Result<Self, IniError> {
+        let mut root = BTreeMap::new();
         let mut sections: Vec<(String, Section)> = Vec::new();
         let mut current = None;
         for (index, raw_line) in text.lines().enumerate() {
@@ -49,12 +51,6 @@ impl Ini {
                     text: raw_line.to_owned(),
                 });
             };
-            let Some(current) = current else {
-                return Err(IniError::ValueOutsideSection {
-                    line: index + 1,
-                    key: key.trim().to_owned(),
-                });
-            };
             let key = key.trim();
             if key.is_empty() {
                 return Err(IniError::MalformedLine {
@@ -62,12 +58,16 @@ impl Ini {
                     text: raw_line.to_owned(),
                 });
             }
-            sections[current]
-                .1
-                .values
-                .insert(key.to_owned(), value.trim().to_owned());
+            if let Some(current) = current {
+                sections[current]
+                    .1
+                    .values
+                    .insert(key.to_owned(), value.trim().to_owned());
+            } else {
+                root.insert(key.to_owned(), value.trim().to_owned());
+            }
         }
-        Ok(Self { sections })
+        Ok(Self { root, sections })
     }
 
     /// Parses a sectionless user preset.
@@ -85,10 +85,6 @@ impl Ini {
                 line: line - 1,
                 section,
             },
-            IniError::ValueOutsideSection { line, key } => IniError::ValueOutsideSection {
-                line: line - 1,
-                key,
-            },
             other @ IniError::SectionsInFlatPreset => other,
         })?;
         if document.sections.len() != 1 {
@@ -100,6 +96,12 @@ impl Ini {
             .next()
             .map(|(_, section)| section)
             .ok_or(IniError::SectionsInFlatPreset)
+    }
+
+    /// Top-level keys that appear before the first section.
+    #[must_use]
+    pub fn root(&self) -> &BTreeMap<String, String> {
+        &self.root
     }
 
     pub(crate) fn insert_section(&mut self, name: String, section: Section) {
@@ -130,8 +132,6 @@ pub enum IniError {
     SectionsInFlatPreset,
     #[error("line {line}: malformed line {text:?}")]
     MalformedLine { line: usize, text: String },
-    #[error("line {line}: value for {key:?} outside a section")]
-    ValueOutsideSection { line: usize, key: String },
     #[error("line {line}: duplicate section {section:?}")]
     DuplicateSection { line: usize, section: String },
 }
@@ -189,8 +189,17 @@ temperature = 210
     }
 
     #[test]
+    fn keeps_top_level_keys() {
+        let ini = Ini::parse("version = 2.9.7\n[a]\nkey = 1").unwrap();
+        assert_eq!(ini.root().get("version").map(String::as_str), Some("2.9.7"));
+        assert_eq!(
+            ini.get("a").unwrap().values.get("key").map(String::as_str),
+            Some("1")
+        );
+    }
+
+    #[test]
     fn rejects_malformed_documents() {
-        assert!(Ini::parse("key = 1").is_err());
         assert!(Ini::parse("[a]\n[a]").is_err());
         assert!(Ini::parse("[a]\nnot a pair").is_err());
     }
