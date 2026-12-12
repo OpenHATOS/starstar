@@ -177,6 +177,18 @@ impl Snapshot {
                     self.job_info = Some(info);
                 }
             }
+            EventKind::TransferInfo => {
+                if let Some(transfer_id) = event.transfer_id {
+                    let data = event.data.as_ref();
+                    let field = |name: &str| data.and_then(|d| d.get(name));
+                    self.transfer = Some(TransferState {
+                        transfer_id,
+                        transferred: field("transferred").and_then(serde_json::Value::as_u64),
+                        time_remaining: field("time_remaining").and_then(serde_json::Value::as_i64),
+                        progress: field("progress").and_then(serde_json::Value::as_f64),
+                    });
+                }
+            }
             EventKind::StateChanged => {
                 self.dialog_id = event.dialog_id;
                 self.dialog_buttons = event.dialog_id.and_then(|_| {

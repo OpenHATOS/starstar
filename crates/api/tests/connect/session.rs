@@ -299,11 +299,24 @@ async fn queued_job_and_transfer_commands_recheck_their_targets() {
         .await;
         let hub = s.hub.clone();
         let first = tokio::spawn(async move { hub.request(PRINTER, Command::SendInfo).await });
-        let frame = printer.recv_data().await.expect("first command");
-        let ServerMessage::Command { id, .. } = ServerMessage::decode(&frame.payload).unwrap()
-        else {
-            panic!("expected command");
+        let (id, command) = loop {
+            let frame = printer.recv_data().await.expect("first command");
+            let ServerMessage::Command { id, command } =
+                ServerMessage::decode(&frame.payload).unwrap()
+            else {
+                panic!("expected command");
+            };
+            if let Command::SendJobInfo { .. } = command {
+                printer
+                    .send_text(&format!(
+                        r#"{{"event":"JOB_INFO","command_id":{id},"data":{{"path":"/usb/CUBE~1.BGC"}}}}"#
+                    ))
+                    .await;
+                continue;
+            }
+            break (id, command);
         };
+        assert_eq!(command, Command::SendInfo);
         let hub = s.hub.clone();
         let second = tokio::spawn(async move {
             if transfer {

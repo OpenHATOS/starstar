@@ -33,6 +33,8 @@ pub struct Download {
     pub team_id: u64,
     /// Learned from the first segment request.
     pub file_id: Option<u32>,
+    /// The printer's transfer id, from the `TRANSFER_INFO` reply.
+    pub transfer_id: Option<u32>,
     pub completion: Option<tokio::sync::oneshot::Sender<bool>>,
 }
 

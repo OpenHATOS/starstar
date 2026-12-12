@@ -80,6 +80,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
     )?;
     library.reconcile().await?;
     let printers = Arc::new(PrinterStore::from_db(db.clone()));
+    let connect = starstar_api::connect::ConnectHub::new(
+        printers.clone(),
+        starstar_api::connect::ConnectLimits::default(),
+    );
+    connect.set_trusted_proxies(config.trusted_proxies.clone());
     let state = AppState {
         store: printers.clone(),
         parts: Arc::new(starstar_api::library::parts::PartsStore::new(
@@ -90,10 +95,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         auth: Arc::new(AuthStore::new(db.clone(), Clock::system(), hasher).await?),
         http: http_client()?,
         config: Arc::new(config.clone()),
-        connect: starstar_api::connect::ConnectHub::new(
-            printers,
-            starstar_api::connect::ConnectLimits::default(),
-        ),
+        connect,
     };
 
     if state.auth.user_count().await? == 0 {

@@ -578,6 +578,18 @@ async fn api_status_uses_current_connect_telemetry() {
             .is_some_and(|snapshot| snapshot.info.is_some() && snapshot.temp_bed.is_some())
     })
     .await;
+    // Telemetry with a job makes the session probe for its file information.
+    if let Ok(Some(frame)) =
+        tokio::time::timeout(std::time::Duration::from_millis(300), printer.recv_data()).await
+        && let ServerMessage::Command {
+            id,
+            command: Command::SendJobInfo { .. },
+        } = ServerMessage::decode(&frame.payload).unwrap()
+    {
+        printer
+            .send_text(&JOB_INFO.replace("\"command_id\":47", &format!("\"command_id\":{id}")))
+            .await;
+    }
     let request = crate::common::authorize(
         Request::get("/api/printers/mk4/status"),
         &state,

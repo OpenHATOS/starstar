@@ -296,6 +296,7 @@ impl Drop for InFlightGuard<'_> {
             && session.id == self.session_id
         {
             session.pending.remove(&self.command_id);
+            session.in_flight = false;
             session.cancel.cancel();
         }
     }
@@ -306,6 +307,7 @@ struct SessionHandle {
     cancel: CancellationToken,
     outbound: mpsc::Sender<Message>,
     next_command_id: u32,
+    in_flight: bool,
     pending: HashMap<u32, PendingCommand>,
     command_lock: Arc<tokio::sync::Mutex<()>>,
     command_slots: Arc<tokio::sync::Semaphore>,
@@ -325,6 +327,7 @@ pub struct ConnectHub {
     store: Arc<dyn ConnectStore>,
     limits: ConnectLimits,
     registrations: Registrations,
+    trusted_proxies: Mutex<Vec<ipnet::IpNet>>,
     inner: Mutex<Inner>,
 }
 
@@ -353,6 +356,7 @@ impl ConnectHub {
             store,
             limits,
             registrations,
+            trusted_proxies: Mutex::default(),
             inner: Mutex::default(),
         })
     }
@@ -363,6 +367,15 @@ impl ConnectHub {
             Arc::new(MemoryConnectStore::default()),
             ConnectLimits::default(),
         )
+    }
+
+    /// Proxies whose `X-Forwarded-For` is trusted for rate limiting.
+    pub fn set_trusted_proxies(&self, proxies: Vec<ipnet::IpNet>) {
+        *lock(&self.trusted_proxies) = proxies;
+    }
+
+    pub(crate) fn trusted_proxies(&self) -> Vec<ipnet::IpNet> {
+        lock(&self.trusted_proxies).clone()
     }
 
     pub fn limits(&self) -> &ConnectLimits {
@@ -422,6 +435,11 @@ impl ConnectHub {
         printer: &str,
     ) -> Result<ClaimInfo, ClaimError> {
         let claim = self.registrations.claim(code, printer)?;
+        let mut rollback = ClaimRollback {
+            hub: self,
+            code,
+            armed: true,
+        };
         let fingerprint = claim.fingerprint.clone();
         if let Err(err) = self
             .store
@@ -432,6 +450,8 @@ impl ConnectHub {
             return Err(ClaimError::Bind(err.0));
         }
         self.registrations.finish(code, claim.token.clone());
+        rollback.armed = false;
+        self.disconnect(printer);
         Ok(claim)
     }
 
@@ -547,6 +567,9 @@ impl ConnectHub {
                 session.command_slots.clone(),
             )
         };
+        if expected_session.is_some_and(|expected| expected != session_id) {
+            return Err(CommandError::Replaced);
+        }
         let _slot = command_slots
             .try_acquire_owned()
             .map_err(|_| CommandError::QueueFull)?;
@@ -597,6 +620,7 @@ impl ConnectHub {
             }
             let id = allocate_id(session);
             enqueue(session, &ServerMessage::Command { id, command })?;
+            session.in_flight = true;
             session.pending.insert(
                 id,
                 PendingCommand {
@@ -624,6 +648,26 @@ impl ConnectHub {
             }
             Err(_) => Err(CommandError::Timeout),
         }
+    }
+
+    /// Queue a command without waiting, only while `session_id` is current.
+    pub(crate) fn send_command_to_session(
+        &self,
+        printer: &str,
+        session_id: u64,
+        command: Command,
+    ) -> Result<u32, CommandError> {
+        let mut inner = lock(&self.inner);
+        let session = inner
+            .sessions
+            .get_mut(printer)
+            .ok_or(CommandError::NotConnected)?;
+        if session.id != session_id || session.in_flight || !session.pending.is_empty() {
+            return Err(CommandError::QueueFull);
+        }
+        let id = allocate_id(session);
+        enqueue(session, &ServerMessage::Command { id, command })?;
+        Ok(id)
     }
 
     /// Queues any server message.
@@ -662,7 +706,7 @@ impl ConnectHub {
         team_id: u64,
         timeout: Duration,
     ) -> Result<oneshot::Receiver<bool>, DownloadError> {
-        if !printer_path.starts_with("/usb/") || printer_path.contains("..") {
+        if !valid_printer_path(printer_path) {
             return Err(DownloadError::ForbiddenPath);
         }
         if hash.is_empty() || hash.len() > 28 {
@@ -670,7 +714,7 @@ impl ConnectHub {
         }
         let size = std::fs::metadata(&local).map_err(DownloadError::Io)?.len();
         let (completion, receiver) = oneshot::channel();
-        {
+        let session_id = {
             let mut inner = lock(&self.inner);
             if inner.downloads.contains_key(printer) {
                 return Err(DownloadError::Busy);
@@ -678,6 +722,7 @@ impl ConnectHub {
             if !inner.sessions.contains_key(printer) {
                 return Err(DownloadError::NotConnected);
             }
+            let session_id = inner.sessions[printer].id;
             inner.downloads.insert(
                 printer.to_owned(),
                 Download {
@@ -687,19 +732,31 @@ impl ConnectHub {
                     hash: hash.clone(),
                     team_id,
                     file_id: None,
+                    transfer_id: None,
                     completion: Some(completion),
                 },
             );
-        }
+            session_id
+        };
         let command = Command::StartInlineDownload {
             path: printer_path.to_owned(),
             orig_size: size,
             team_id,
             hash,
         };
-        let reply = self.request_with_timeout(printer, command, timeout).await;
+        let reply = self
+            .request_checked(printer, command, timeout, None, None, Some(session_id))
+            .await;
         match reply {
-            Ok(CommandOutcome::Data(_)) => Ok(receiver),
+            Ok(CommandOutcome::Data(event)) => {
+                if let Some(transfer_id) = event.transfer_id {
+                    let mut inner = lock(&self.inner);
+                    if let Some(download) = inner.downloads.get_mut(printer) {
+                        download.transfer_id = Some(transfer_id);
+                    }
+                }
+                Ok(receiver)
+            }
             Ok(other) => {
                 self.end_download(printer);
                 Err(DownloadError::Refused(describe(&other)))
@@ -718,6 +775,7 @@ impl ConnectHub {
         self.store
             .bind(printer, fingerprint, hash_token(&token))
             .await?;
+        self.disconnect(printer);
         Ok(token)
     }
 
@@ -741,6 +799,7 @@ impl ConnectHub {
                 cancel: cancel.clone(),
                 outbound: tx,
                 next_command_id: 1,
+                in_flight: false,
                 pending: HashMap::new(),
                 command_lock: Arc::new(tokio::sync::Mutex::new(())),
                 command_slots: Arc::new(tokio::sync::Semaphore::new(self.limits.outbound_queue)),
@@ -864,13 +923,26 @@ impl ConnectHub {
         }
     }
 
-    pub(crate) fn finish_download(&self, printer: &str, id: u64, success: bool) {
+    pub(crate) fn finish_download(
+        &self,
+        printer: &str,
+        id: u64,
+        transfer_id: Option<u32>,
+        success: bool,
+    ) {
         let mut inner = lock(&self.inner);
         if !inner
             .sessions
             .get(printer)
             .is_some_and(|session| session.id == id)
         {
+            return;
+        }
+        if inner.downloads.get(printer).is_none_or(|download| {
+            download
+                .transfer_id
+                .is_none_or(|expected| transfer_id != Some(expected))
+        }) {
             return;
         }
         if let Some(mut download) = inner.downloads.remove(printer)
@@ -926,6 +998,24 @@ fn enqueue(session: &SessionHandle, message: &ServerMessage) -> Result<(), SendE
         .outbound
         .try_send(ws)
         .map_err(|_| SendError::QueueFull)
+}
+
+fn valid_printer_path(path: &str) -> bool {
+    path.starts_with("/usb/") && !path.split('/').any(|part| part == "..")
+}
+
+struct ClaimRollback<'a> {
+    hub: &'a ConnectHub,
+    code: &'a str,
+    armed: bool,
+}
+
+impl Drop for ClaimRollback<'_> {
+    fn drop(&mut self) {
+        if self.armed {
+            self.hub.registrations.revert(self.code);
+        }
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {

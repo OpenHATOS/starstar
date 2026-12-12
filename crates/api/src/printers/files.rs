@@ -527,7 +527,14 @@ pub async fn upload_file(
             .try_reserve_upload(&printer.name)
             .ok_or_else(|| ApiError::Conflict("printer transfer already in progress".to_owned()))?;
         let remote = format!("/usb/{}", segments.join("/"));
-        let staged = tempfile::NamedTempFile::new()
+        if remote.split('/').any(|part| part == "..") {
+            return Err(ApiError::BadRequest(
+                "the file name must not contain `..` as a path component".to_owned(),
+            ));
+        }
+        let staged = state
+            .library
+            .staging_file()
             .map_err(|_| ApiError::Internal("cannot stage upload".to_owned()))?;
         let file = staged
             .reopen()
@@ -535,7 +542,14 @@ pub async fn upload_file(
         let mut file = tokio::fs::File::from_std(file);
         let mut stream = upload.body.into_data_stream();
         let mut size = 0u64;
-        while let Some(chunk) = stream.next().await {
+        let deadline = tokio::time::Instant::now() + state.config.upload_timeout;
+        loop {
+            let Some(chunk) = tokio::time::timeout_at(deadline, stream.next())
+                .await
+                .map_err(|_| ApiError::GatewayTimeout("upload body timed out".to_owned()))?
+            else {
+                break;
+            };
             let chunk = chunk.map_err(|_| ApiError::BadRequest("incomplete upload".to_owned()))?;
             size = size
                 .checked_add(chunk.len() as u64)
@@ -593,7 +607,6 @@ pub async fn upload_file(
         getrandom::fill(&mut random)
             .map_err(|_| ApiError::Internal("cannot create transfer id".to_owned()))?;
         let hash: String = random.iter().map(|b| format!("{b:02x}")).collect();
-        let timeout = state.config.upload_timeout;
         let _guard = StagedDownloadGuard {
             hub: state.connect.clone(),
             printer: printer.name.clone(),
@@ -607,11 +620,11 @@ pub async fn upload_file(
                 staged.path().to_owned(),
                 hash,
                 0,
-                timeout,
+                state.connect.limits().download_timeout,
             )
             .await
             .map_err(|error| ApiError::Upstream(error.to_string()))?;
-        let result = tokio::time::timeout(timeout, completion).await;
+        let result = tokio::time::timeout(state.config.upload_timeout, completion).await;
         match result {
             Ok(Ok(true)) => {}
             Ok(_) => return Err(ApiError::Upstream("printer transfer failed".to_owned())),

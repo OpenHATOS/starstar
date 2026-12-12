@@ -11,17 +11,21 @@ const error = ref<string | null>(null)
 const loading = ref(false)
 const pairing = ref(false)
 const states = reactive<Record<string, string>>({})
+let loadSequence = 0
 
 async function load() {
+  const sequence = ++loadSequence
   loading.value = true
   error.value = null
   try {
-    printers.value = (await api<PrinterSummary[]>('/api/printers')) ?? []
-    for (const k of Object.keys(states)) if (!printers.value.some((p) => p.name === k)) delete states[k]
+    const list = (await api<PrinterSummary[]>('/api/printers')) ?? []
+    if (sequence !== loadSequence) return
+    printers.value = list
+    for (const k of Object.keys(states)) if (!list.some((p) => p.name === k)) delete states[k]
   } catch (e) {
-    error.value = errorMessage(e)
+    if (sequence === loadSequence) error.value = errorMessage(e)
   } finally {
-    loading.value = false
+    if (sequence === loadSequence) loading.value = false
   }
 }
 onMounted(load)

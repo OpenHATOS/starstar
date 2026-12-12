@@ -7,13 +7,13 @@
 //! [`super::ConnectStore`], so it outlives a restart.
 
 use std::collections::HashMap;
-use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use axum::Json;
 use axum::Router;
-use axum::extract::{ConnectInfo, State};
+use axum::extract::State;
+use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
@@ -32,6 +32,7 @@ pub const TOKEN_LEN: usize = 20;
 const CODE_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const TOKEN_ALPHABET: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const MAX_PENDING: usize = 1024;
+const CLAIM_COLLECT_TTL: Duration = Duration::from_secs(5 * 60);
 const WINDOW: Duration = Duration::from_secs(60);
 const MAX_IP_ATTEMPTS: u32 = 30;
 const MAX_FINGERPRINT_ATTEMPTS: u32 = 4;
@@ -84,12 +85,14 @@ struct Registration {
     claimed_by: Option<String>,
     token: Option<String>,
     created: Instant,
+    /// When the claim reserved the code; used for the collection window.
+    claimed_at: Option<Instant>,
 }
 
 #[derive(Default)]
 struct Inner {
     by_code: HashMap<String, Registration>,
-    ip_attempts: HashMap<IpAddr, (Instant, u32)>,
+    ip_attempts: HashMap<String, (Instant, u32)>,
     fingerprint_attempts: HashMap<String, (Instant, u32)>,
 }
 
@@ -120,7 +123,7 @@ impl Registrations {
         Self::insert_locked(&mut inner, request)
     }
 
-    fn insert_checked(&self, request: RegisterRequest, ip: IpAddr) -> Option<String> {
+    fn insert_checked(&self, request: RegisterRequest, ip: String) -> Option<String> {
         let mut inner = self.lock();
         self.prune(&mut inner);
         let now = Instant::now();
@@ -167,6 +170,7 @@ impl Registrations {
                         claimed_by: None,
                         token: None,
                         created: Instant::now(),
+                        claimed_at: None,
                     },
                 );
                 return code;
@@ -207,6 +211,7 @@ impl Registrations {
         }
         let token = random_string(TOKEN_LEN, TOKEN_ALPHABET);
         registration.claimed_by = Some(printer.to_owned());
+        registration.claimed_at = Some(Instant::now());
         Ok(ClaimInfo {
             token,
             fingerprint: registration.request.fingerprint.clone(),
@@ -230,12 +235,18 @@ impl Registrations {
         if let Some(registration) = inner.by_code.get_mut(code) {
             registration.claimed_by = None;
             registration.token = None;
+            registration.claimed_at = None;
         }
     }
 
     fn prune(&self, inner: &mut Inner) {
         let ttl = self.ttl;
-        inner.by_code.retain(|_, r| r.created.elapsed() < ttl);
+        inner.by_code.retain(|_, r| match r.claimed_at {
+            // A claimed code stays collectible for a bounded window, even
+            // when the claim landed just before the pairing deadline.
+            Some(claimed) => claimed.elapsed() < CLAIM_COLLECT_TTL,
+            None => r.created.elapsed() < ttl,
+        });
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
@@ -248,7 +259,12 @@ impl Registrations {
 /// Routes of the registration flow. Like `/p/ws`, they carry no user identity.
 pub(super) fn router(hub: Arc<ConnectHub>) -> Router {
     Router::new()
-        .route("/p/register", post(start).get(poll))
+        .route(
+            "/p/register",
+            post(start)
+                .get(poll)
+                .head(|| async { StatusCode::METHOD_NOT_ALLOWED }),
+        )
         .with_state(hub)
 }
 
@@ -256,22 +272,24 @@ pub(super) fn router(hub: Arc<ConnectHub>) -> Router {
 /// printer; a missing `Code` header counts as a server error there.
 async fn start(
     State(hub): State<Arc<ConnectHub>>,
-    ConnectInfo(peer): ConnectInfo<SocketAddr>,
-    headers: HeaderMap,
+    parts: Parts,
     Json(request): Json<RegisterRequest>,
 ) -> Response {
     if let Err(reason) = validate(&request) {
         return (StatusCode::BAD_REQUEST, reason).into_response();
     }
-    // Stock firmware sends no Fingerprint header here. If a proxy or a newer
-    // firmware adds one, it must agree with the body.
-    if let Some(prefix) = header(&headers, "fingerprint")
-        .filter(|prefix| prefix.len() == super::FINGERPRINT_HEADER_LEN)
-        && !request.fingerprint.starts_with(prefix)
-    {
+    // Stock firmware sends no Fingerprint header here. A supplied one must be
+    // well formed and agree with the body.
+    let headers = &parts.headers;
+    let prefix = match optional_prefix(headers) {
+        Ok(prefix) => prefix,
+        Err(()) => return StatusCode::FORBIDDEN.into_response(),
+    };
+    if prefix.is_some_and(|prefix| !request.fingerprint.starts_with(prefix)) {
         return StatusCode::FORBIDDEN.into_response();
     }
-    let Some(code) = hub.registrations.insert_checked(request, peer.ip()) else {
+    let client = crate::auth::client_ip::client_ip(&parts, &hub.trusted_proxies());
+    let Some(code) = hub.registrations.insert_checked(request, client) else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
     let mut response = StatusCode::OK.into_response();
@@ -290,9 +308,11 @@ async fn poll(State(hub): State<Arc<ConnectHub>>, headers: HeaderMap) -> Respons
         return StatusCode::BAD_REQUEST.into_response();
     };
     // The printer polls with only the code; a Fingerprint header is optional
-    // and, when present, must match the registered printer.
-    let prefix = header(&headers, "fingerprint")
-        .filter(|prefix| prefix.len() == super::FINGERPRINT_HEADER_LEN);
+    // and, when present, must be well formed and match the registered printer.
+    let prefix = match optional_prefix(&headers) {
+        Ok(prefix) => prefix,
+        Err(()) => return StatusCode::FORBIDDEN.into_response(),
+    };
     match hub.registrations.poll_checked(code, prefix) {
         Ok(Some(Poll::Issued { token, .. })) => {
             let mut response = StatusCode::OK.into_response();
@@ -308,6 +328,21 @@ async fn poll(State(hub): State<Arc<ConnectHub>>, headers: HeaderMap) -> Respons
         // every five seconds and shows an error only on other statuses.
         Ok(Some(Poll::Pending) | None) => StatusCode::ACCEPTED.into_response(),
         Err(()) => StatusCode::FORBIDDEN.into_response(),
+    }
+}
+
+/// Absent or empty means "not supplied"; anything else must be a full 16
+/// character alphanumeric prefix.
+fn optional_prefix(headers: &HeaderMap) -> Result<Option<&str>, ()> {
+    match header(headers, "fingerprint") {
+        None => Ok(None),
+        Some(prefix)
+            if prefix.len() == super::FINGERPRINT_HEADER_LEN
+                && prefix.bytes().all(|b| b.is_ascii_alphanumeric()) =>
+        {
+            Ok(Some(prefix))
+        }
+        Some(_) => Err(()),
     }
 }
 

@@ -5,6 +5,8 @@ use std::sync::Arc;
 use axum::extract::ws::{Message, WebSocket};
 use futures_util::stream::SplitSink;
 use futures_util::{SinkExt, StreamExt};
+use std::time::Duration;
+use subtle::ConstantTimeEq;
 use tokio::time::{Instant, interval_at, sleep};
 
 use super::frame::PrinterMessage;
@@ -12,7 +14,23 @@ use super::serve;
 use super::wire::EventKind;
 use super::{ConnectHub, Credential, SessionParts};
 
-pub(super) async fn run(hub: Arc<ConnectHub>, credential: Credential, socket: WebSocket) {
+pub(super) async fn run(
+    hub: Arc<ConnectHub>,
+    credential: Credential,
+    fingerprint: String,
+    token: String,
+    socket: WebSocket,
+) {
+    // Recheck at session start: the handshake's credential may have been
+    // replaced or revoked while the upgrade was pending.
+    if !hub.credential(&fingerprint).await.is_some_and(|current| {
+        super::hash_token(&token).ct_eq(&current.token_hash).into()
+            && current.printer == credential.printer
+    }) {
+        let (mut tx, _rx) = socket.split();
+        let _ = tx.send(Message::Close(None)).await;
+        return;
+    }
     let printer = credential.printer;
     let SessionParts {
         id,
@@ -25,6 +43,7 @@ pub(super) async fn run(hub: Arc<ConnectHub>, credential: Credential, socket: We
     let idle = sleep(limits.idle_timeout);
     let info_wait = sleep(limits.info_wait);
     let mut info_checked = false;
+    let mut job_info_requested: Option<(u32, Instant)> = None;
     tokio::pin!(idle, info_wait);
 
     loop {
@@ -61,7 +80,17 @@ pub(super) async fn run(hub: Arc<ConnectHub>, credential: Credential, socket: We
                 Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
                 Some(Ok(message)) => {
                     idle.as_mut().reset(Instant::now() + limits.idle_timeout);
-                    if !handle(&hub, &printer, &credential.fingerprint, id, message, &mut tx).await {
+                    if !handle(
+                        &hub,
+                        &printer,
+                        &credential.fingerprint,
+                        id,
+                        message,
+                        &mut tx,
+                        &mut job_info_requested,
+                    )
+                    .await
+                    {
                         break;
                     }
                 }
@@ -78,6 +107,7 @@ async fn handle(
     id: u64,
     message: Message,
     tx: &mut SplitSink<WebSocket, Message>,
+    job_info_requested: &mut Option<(u32, Instant)>,
 ) -> bool {
     let Message::Text(text) = message else {
         // Pings and pongs only count as activity; the printer sends no binary.
@@ -86,7 +116,26 @@ async fn handle(
     };
     match PrinterMessage::decode(text.as_str()) {
         Ok(PrinterMessage::Telemetry(telemetry)) => {
+            let job_id = telemetry.job_id;
             hub.update_snapshot(printer, id, |snapshot| snapshot.apply_telemetry(telemetry));
+            let missing = hub
+                .snapshot(printer)
+                .is_some_and(|snapshot| snapshot.job.is_some() && snapshot.job_info.is_none());
+            if missing && let Some(job_id) = job_id {
+                let retry = job_info_requested.is_none_or(|(requested, at)| {
+                    requested != job_id || at.elapsed() >= Duration::from_secs(10)
+                });
+                if retry {
+                    *job_info_requested = Some((job_id, Instant::now()));
+                    // Best effort, never blocks state handling: the reply
+                    // arrives as an ordinary JOB_INFO event.
+                    let _ = hub.send_command_to_session(
+                        printer,
+                        id,
+                        super::wire::Command::SendJobInfo { job_id },
+                    );
+                }
+            }
             true
         }
         Ok(PrinterMessage::Event(event)) => {
@@ -108,7 +157,12 @@ async fn handle(
                     | EventKind::TransferStopped
                     | EventKind::TransferAborted
             ) {
-                hub.finish_download(printer, id, event.event == EventKind::TransferFinished);
+                hub.finish_download(
+                    printer,
+                    id,
+                    event.transfer_id,
+                    event.event == EventKind::TransferFinished,
+                );
             }
             true
         }

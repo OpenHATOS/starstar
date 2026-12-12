@@ -50,6 +50,11 @@ impl LibraryStore {
             pool,
         })
     }
+    /// A temp file for staging an upload until a printer pulls it.
+    pub fn staging_file(&self) -> std::io::Result<tempfile::NamedTempFile> {
+        self.blobs.staging_file()
+    }
+
     pub fn blobs(&self) -> Arc<Blobs> {
         self.blobs.clone()
     }
