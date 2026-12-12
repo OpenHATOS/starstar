@@ -21,7 +21,8 @@ pinned PrusaSlicer 2.9.7 sources without the Flatpak GUI. It links the
 
 ## Build outline
 
-Container: `debian:trixie-slim`, source at `/src`, build at `/build`.
+Container: `debian:trixie-slim` on `linux/amd64`, source at `/src`, build at
+`/build`.
 
 1. Install build tools plus the system libraries PrusaSlicer 2.9.7 uses.
    GUI is off, STEP is off, tests are off.
@@ -74,9 +75,11 @@ It returns paths in scaled coordinates. Adaptive and support cubic also need a
 `mesh` with `vertices` and triangle `indices`; support cubic may provide
 `overhangs` as vertices grouped in triangles. Lightning uses the supplied mesh
 and layer ID to prepare a complete print object; its paths are in that object's
-centered coordinates. `use_arachne` selects variable-width concentric paths.
+centered coordinates. `use_arachne` selects thick concentric paths; use
+`density: 1.0` and `dont_adjust: false` to exercise Arachne generation.
 
-Replay both recordings against a built oracle with:
+Install `jq` in the environment where replay runs. Replay both recordings
+against a built oracle with:
 
 ```sh
 bash crates/slicer-conformance/oracle/check-kernels.sh /build/oracle

@@ -65,8 +65,10 @@ static json clipper_boolean(const json &req) {
     Polygons clip;
     for (const auto &p : req.at("clip")) clip.emplace_back(to_polygon(p));
     const std::string op = req.at("op");
-    if (op == "union")
+    if (op == "union") {
+        subject.insert(subject.end(), clip.begin(), clip.end());
         return {{"expolygons", expolygons_json(union_ex(subject))}};
+    }
     if (op == "intersection")
         return {{"polygons", polygons_json(intersection(subject, clip))}};
     if (op == "difference")
@@ -226,7 +228,8 @@ static json fill_pattern(const json &req) {
             for (const auto &v : req.at("overhangs"))
                 overhangs.emplace_back(rotation * Vec3d(v[0].get<double>(), v[1].get<double>(), v[2].get<double>()));
         octree = FillAdaptive::build_octree(mesh, overhangs,
-            req.value("spacing", 0.45) / req.value("density", 0.2), pattern == "supportcubic");
+            req.value("spacing", 0.45) / (req.value("density", 0.2) * 0.333333333f),
+            pattern == "supportcubic");
         fill->adapt_fill_octree = octree.get();
     }
     ExPolygon area;
@@ -248,6 +251,7 @@ static json fill_pattern(const json &req) {
     params.anchor_length = req.value("anchor_length", 1000.0f);
     params.anchor_length_max = req.value("anchor_length_max", 1000.0f);
     params.layer_height = req.value("layer_height", 0.2);
+    params.dont_adjust = req.value("dont_adjust", true);
     if (req.value("use_arachne", false)) {
         if (pattern != "concentric")
             throw std::runtime_error("variable-width fill is only available for concentric");

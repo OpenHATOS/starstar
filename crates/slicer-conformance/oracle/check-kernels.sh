@@ -7,7 +7,11 @@ for corpus in "$dir/kernels.json" "$dir/fill-kernels.json"; do
     while IFS= read -r case; do
         name=$(jq -r '.name' <<<"$case")
         expected=$(jq -cS '.response' <<<"$case")
-        actual=$(jq -c '.request' <<<"$case" | "$oracle" | jq -cS .)
+        if ! actual=$(jq -c '.request' <<<"$case" | "$oracle"); then
+            printf 'Oracle failed: %s\nResponse: %s\n' "$name" "$actual" >&2
+            exit 1
+        fi
+        actual=$(jq -cS . <<<"$actual")
         if [[ "$actual" != "$expected" ]]; then
             printf 'Mismatch: %s\nExpected: %s\nActual: %s\n' "$name" "$expected" "$actual" >&2
             exit 1
