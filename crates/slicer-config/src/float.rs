@@ -23,8 +23,11 @@ pub fn format_double(value: f64) -> Option<String> {
     let mut body = if (-4..6).contains(&exponent) {
         let decimals = usize::try_from((5 - exponent).max(0)).unwrap_or(0);
         let fixed = format!("{abs:.decimals$}");
-        let fixed = fixed.trim_end_matches('0').trim_end_matches('.');
-        fixed.to_owned()
+        if fixed.contains('.') {
+            fixed.trim_end_matches('0').trim_end_matches('.').to_owned()
+        } else {
+            fixed
+        }
     } else {
         let mantissa = mantissa.trim_end_matches('0').trim_end_matches('.');
         let sign = if exponent < 0 { '-' } else { '+' };
@@ -83,7 +86,10 @@ pub fn parse_double(text: &str) -> Option<f64> {
             return None;
         }
     }
-    text[start..i].parse().ok()
+    text[start..i]
+        .parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite())
 }
 
 /// Parses the integer prefix like C++ `istream >> int`.
@@ -130,6 +136,8 @@ mod tests {
             (1.0 / 3.0, "0.333333"),
             (2.5, "2.5"),
             (100.0, "100"),
+            (100_000.0, "100000"),
+            (150_000.0, "150000"),
             (1e-10, "1e-10"),
             (1e7, "1e+07"),
             (-0.0, "-0"),
@@ -147,6 +155,9 @@ mod tests {
         assert_eq!(parse_double("0.3f"), Some(0.3));
         assert_eq!(parse_double("1,2"), Some(1.0));
         assert_eq!(parse_double("1e"), None);
+        assert_eq!(parse_double("1e309"), None);
+        assert_eq!(parse_double("1e308"), Some(1e308));
+        assert_eq!(parse_double("1e-999"), Some(0.0));
         assert_eq!(parse_double("abc"), None);
         assert_eq!(parse_double(""), None);
         assert_eq!(parse_int(" 42 rest"), Some(42));

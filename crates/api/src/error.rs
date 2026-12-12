@@ -149,6 +149,9 @@ impl From<StoreError> for ApiError {
             StoreError::Duplicate(name) => {
                 Self::Conflict(format!("printer `{name}` already exists"))
             }
+            StoreError::FingerprintBound => Self::Conflict(
+                "the printer's fingerprint is already bound to another printer".to_owned(),
+            ),
             _ => Self::Internal("internal error".to_owned()),
         }
     }

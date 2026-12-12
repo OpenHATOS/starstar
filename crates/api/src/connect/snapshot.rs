@@ -16,8 +16,8 @@ use std::time::SystemTime;
 use serde_json::Value;
 
 use super::wire::{
-    DeviceState, Event, InfoData, InfoTool, NetworkInfo, Secret, Storage, Telemetry, TelemetryTool,
-    ToolFeatures, ToolType,
+    DeviceState, Event, EventKind, InfoData, InfoTool, JobInfo, NetworkInfo, Secret, Storage,
+    Telemetry, TelemetryTool, ToolFeatures, ToolType,
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -73,6 +73,8 @@ pub struct Snapshot {
     pub state: Option<DeviceState>,
     pub tools: BTreeMap<String, ToolState>,
     pub job: Option<JobState>,
+    /// The file of the current job, from `JOB_INFO`.
+    pub job_info: Option<JobInfo>,
     pub transfer: Option<TransferState>,
     pub temp_bed: Option<f64>,
     pub target_bed: Option<f64>,
@@ -84,6 +86,8 @@ pub struct Snapshot {
     /// Id of the background command that is running, if any.
     pub command_id: Option<u32>,
     pub dialog_id: Option<u32>,
+    /// Buttons from the most recent state event for the current dialog.
+    pub dialog_buttons: Option<Vec<String>>,
     pub last_seen: Option<SystemTime>,
 }
 
@@ -120,6 +124,13 @@ impl Snapshot {
             time_remaining: t.transfer_time_remaining,
             progress: t.transfer_progress,
         });
+        if self
+            .job
+            .as_ref()
+            .is_some_and(|old| Some(old.job_id) != t.job_id)
+        {
+            self.job_info = None;
+        }
         self.job = t.job_id.map(|job_id| JobState {
             job_id,
             time_printing: t.time_printing,
@@ -127,7 +138,13 @@ impl Snapshot {
             filament_change_in: t.filament_change_in,
             progress: t.progress,
         });
+        if self.job.is_none() {
+            self.job_info = None;
+        }
         self.command_id = t.command_id;
+        if self.dialog_id != t.dialog_id {
+            self.dialog_buttons = None;
+        }
         self.dialog_id = t.dialog_id;
 
         keep(&mut self.temp_bed, t.temp_bed);
@@ -148,10 +165,49 @@ impl Snapshot {
         }
     }
 
-    /// Merges what any other event says about the device state.
+    /// Merges what any other event says about the device state, the job file
+    /// and the transfer.
     pub fn apply_event(&mut self, event: &Event) {
         if let Some(state) = event.state {
             self.state = Some(state);
+        }
+        match event.event {
+            EventKind::JobInfo => {
+                if let Some(Ok(info)) = event.job_info() {
+                    self.job_info = Some(info);
+                }
+            }
+            EventKind::TransferInfo => {
+                if let Some(transfer_id) = event.transfer_id {
+                    let data = event.data.as_ref();
+                    let field = |name: &str| data.and_then(|d| d.get(name));
+                    self.transfer = Some(TransferState {
+                        transfer_id,
+                        transferred: field("transferred").and_then(serde_json::Value::as_u64),
+                        time_remaining: field("time_remaining").and_then(serde_json::Value::as_i64),
+                        progress: field("progress").and_then(serde_json::Value::as_f64),
+                    });
+                }
+            }
+            EventKind::StateChanged => {
+                self.dialog_id = event.dialog_id;
+                self.dialog_buttons = event.dialog_id.and_then(|_| {
+                    event
+                        .data
+                        .as_ref()?
+                        .get("buttons")?
+                        .as_array()?
+                        .iter()
+                        .map(|button| button.as_str().map(str::to_owned))
+                        .collect()
+                });
+            }
+            EventKind::TransferFinished
+            | EventKind::TransferStopped
+            | EventKind::TransferAborted => {
+                self.transfer = None;
+            }
+            _ => {}
         }
     }
 }
@@ -216,7 +272,7 @@ mod tests {
         s.apply_info(info(INFO_ONE_TOOL));
         let i = s.info.as_ref().unwrap();
         assert_eq!(i.sn, "CZPX1");
-        assert_eq!(i.storages[0].free_space, 10);
+        assert_eq!(i.storages[0].free_space, Some(10));
         assert_eq!(i.api_key, Some(Secret("secret".into())));
         assert_eq!(s.tools["0"].features.nozzle_diameter, Some(0.4));
     }
@@ -357,6 +413,23 @@ mod tests {
         assert_eq!((s.command_id, s.dialog_id), (Some(9), Some(3)));
         s.apply_telemetry(telemetry(r#"{"state":"IDLE"}"#));
         assert_eq!((s.command_id, s.dialog_id), (None, None));
+    }
+
+    #[test]
+    fn dialog_buttons_are_not_reused_for_a_different_dialog() {
+        let mut snapshot = Snapshot::default();
+        let event: Event = serde_json::from_str(
+            r#"{"event":"STATE_CHANGED","dialog_id":3,"state":"ATTENTION","data":{"buttons":["Continue","Stop"]}}"#,
+        ).unwrap();
+        snapshot.apply_event(&event);
+        assert_eq!(
+            snapshot.dialog_buttons.as_deref(),
+            Some(["Continue".to_owned(), "Stop".to_owned()].as_slice())
+        );
+        snapshot.apply_telemetry(telemetry(r#"{"dialog_id":3,"state":"ATTENTION"}"#));
+        assert!(snapshot.dialog_buttons.is_some());
+        snapshot.apply_telemetry(telemetry(r#"{"dialog_id":4,"state":"ATTENTION"}"#));
+        assert!(snapshot.dialog_buttons.is_none());
     }
 
     #[test]

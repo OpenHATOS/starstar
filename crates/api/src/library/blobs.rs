@@ -87,6 +87,11 @@ impl Blobs {
             .join(&sha[2..4])
             .join(sha)
     }
+    /// A temp file on the durable volume, not the size-limited system /tmp.
+    pub fn staging_file(&self) -> std::io::Result<tempfile::NamedTempFile> {
+        tempfile::NamedTempFile::new_in(self.dir.join("tmp"))
+    }
+
     pub fn preview(&self, sha: &str) -> PathBuf {
         self.dir.join("thumbs").join(format!("{sha}.png"))
     }

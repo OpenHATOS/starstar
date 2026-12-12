@@ -2755,16 +2755,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-50983ef9"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-asa-mk4s-hf0-4/presets-c2b87698"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "74edabdd245a13c069455aed8706f4b3d443155ef4a85550ba0888a592868957"
 
 [cases.overrides]
 
@@ -2780,16 +2779,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-petg-carbon-fiber-mk4s/presets-9212a480"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pc-blend-mk4s-hf0-4/presets-9ec420b5"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "7f4104f63a8f4bcf4b3ed6091d859ea962629396b9d8535ead1a13427f7fa889"
 
 [cases.overrides]
 
@@ -2805,16 +2803,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pla-blend-mk4s/presets-ff1bab35"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-petg-mk4s-hf0-4/presets-ab1312ca"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "eab6bdcc3734220dabf54e381019201f17be4502386215ddd87d2d45655745b4"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pla-mk4s-hf0-4/presets-a76defee"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.10mm FAST DETAIL @MK4S 0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -2855,16 +2876,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-3dc369fe"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/presets-4a0fb55b"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm SPEED @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "63689864a5d784bf44d12ae71a791d2737c55dcb8ea2556b4c4ad86474335152"
 
 [cases.overrides]
 
@@ -2880,16 +2900,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/presets-fcf2960d"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/presets-2c3202c3"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm SPEED @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "e18ef376bd7814603d6b6fec3ce595d0d4aedc648275a290f47e6b083a3ba290"
 
 [cases.overrides]
 
@@ -2905,16 +2924,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pla-blend-mk4s/presets-bfe44af9"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/presets-ecc4b081"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm SPEED @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "e667b0b0583e3e6bb76ad4b9faebca096b77aeb9333677d8706687e6d4ae2dd5"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-ef18e2b4"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.15mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -2955,16 +2997,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-0aa71ea1"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-asa-mk4s-hf0-4/presets-a687531d"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "6bef242b2d5207346889a611e9100d487af78838c49b8c9fcfe285f050925d69"
 
 [cases.overrides]
 
@@ -2980,16 +3021,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-petg-carbon-fiber-mk4s/presets-0cb260f2"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pc-blend-mk4s-hf0-4/presets-fa7d94fa"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "26d5e233b567f1197aedb2b93fb55e3866f277d1cbb188c553ffe55cbd874d9f"
 
 [cases.overrides]
 
@@ -3005,16 +3045,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pla-blend-mk4s/presets-dac3360a"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-petg-mk4s-hf0-4/presets-aa860788"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "3ad7c65554c63c286cc514c815714fd3816ffc6735de654374c4b742f2d4e3ee"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pla-mk4s-hf0-4/presets-b8048072"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.15mm STRUCTURAL @MK4S 0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -3055,16 +3118,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-b8e378a5"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/presets-98f5c00a"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm SPEED @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "3c2cf2a83a77774248f5439daf7c3fb4599004fa905eb332e6b1997007439e98"
 
 [cases.overrides]
 
@@ -3080,16 +3142,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/presets-2fadf178"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/presets-793d367a"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm SPEED @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "2ba58c6335d86239a8bd7f86dca7e74adda3035999311bc2b6b92eb1f0f3b2d5"
 
 [cases.overrides]
 
@@ -3105,16 +3166,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-blend-mk4s/presets-44f757cc"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/presets-253f10e9"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm SPEED @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "417eaa67640d36df1f8bda5d52b4c65ac9270cf3fc185b70fb25379b52d6fb25"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-7b2aeddc"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -3155,16 +3239,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-933bf8e7"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-asa-mk4s-hf0-4/presets-a3415e0b"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "f66e61512b90d47653ae385c42c50ba3938428f94bc0d7f5c5c6c68ba2d5a804"
 
 [cases.overrides]
 
@@ -3180,16 +3263,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-petg-carbon-fiber-mk4s/presets-fcaba49a"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pc-blend-mk4s-hf0-4/presets-731d6ba0"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "5d4867c5b89e7e939371e61938835a904cbac7957ebeea31a886af6fcffd3b7b"
 
 [cases.overrides]
 
@@ -3205,16 +3287,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pla-blend-mk4s/presets-2f6af256"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-petg-mk4s-hf0-4/presets-4911ebcc"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "07254281ae083b1f91589440abc41542a52e472ea21cef07e03e7c590b4bf8b1"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pla-mk4s-hf0-4/presets-e9b881e6"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm STRUCTURAL @MK4S 0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -3255,16 +3360,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-9ed0d1cf"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/presets-303d34e8"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm SPEED @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "03a52285cdb316871753d0c11edffc08b694bb19f9c05505e6abaabf35ef6086"
 
 [cases.overrides]
 
@@ -3280,16 +3384,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/presets-635976b7"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/presets-5bb41e57"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm SPEED @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "26b61218a14c356bda60a2d68f9d8381520f85d665f0370371ce68a80ff42ba1"
 
 [cases.overrides]
 
@@ -3305,16 +3408,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pla-blend-mk4s/presets-db60df1c"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/presets-3015d08a"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm SPEED @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "a2f42fe26e955342869a0379f1ddf71d226b6911e55e3fc502bbde448ef33bf5"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-d0a6979f"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.25mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -3355,16 +3481,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-379e68a4"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/presets-2bc43286"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm STRUCTURAL @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "0fd9b7d6a17ed3236bbf646272e0d8f005d190333469bcbb4e3f9e092157a475"
 
 [cases.overrides]
 
@@ -3380,16 +3505,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/presets-954f2a62"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/presets-0cd9861e"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm STRUCTURAL @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "00ad932ac01ee050f0392504482d8c62c7752c265a7750f6b355b4a7c313600a"
 
 [cases.overrides]
 
@@ -3405,16 +3529,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pla-blend-mk4s/presets-ac78f2e0"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/presets-1b702ac0"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm STRUCTURAL @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "8809b73107460db3070c37a6968e46c3703d89ebff56f89688e35dd927b20c4f"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-87f6f82a"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.25mm STRUCTURAL @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -3455,16 +3602,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/presets-2bb139fa"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/presets-1e2876a4"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.28mm DRAFT @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "75b04187996abe50f7c9849f6d507bb7df6b90fc477ed9aaba92d6d0be1f7b0b"
 
 [cases.overrides]
 
@@ -3480,16 +3626,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/presets-ca8018c4"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/presets-3c97fca9"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.28mm DRAFT @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "903ca0b7b9eea6dc4046e25a5668d00866f830916fec55bb7aa25f03b92009a3"
 
 [cases.overrides]
 
@@ -3505,16 +3650,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pla-blend-mk4s/presets-e81e27c2"
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/presets-aa361b85"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.28mm DRAFT @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "0885217500240b6fe73fac3f4f055c05461e689fdd9e3ee07a7d0e4caf4821dd"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "config-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-97fab5c0"
+suite = "config-sweep"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.28mm DRAFT @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -7465,16 +7633,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-0dd61182"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-asa-mk4s-hf0-4/flat-318055ec"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "74edabdd245a13c069455aed8706f4b3d443155ef4a85550ba0888a592868957"
 
 [cases.overrides]
 
@@ -7490,16 +7657,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-petg-carbon-fiber-mk4s/flat-bb95663b"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pc-blend-mk4s-hf0-4/flat-621456c8"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "7f4104f63a8f4bcf4b3ed6091d859ea962629396b9d8535ead1a13427f7fa889"
 
 [cases.overrides]
 
@@ -7515,16 +7681,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pla-blend-mk4s/flat-58af081f"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-petg-mk4s-hf0-4/flat-f4af1acb"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "eab6bdcc3734220dabf54e381019201f17be4502386215ddd87d2d45655745b4"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/prusament-pla-mk4s-hf0-4/flat-660620ee"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.10mm FAST DETAIL @MK4S 0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -7565,16 +7754,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-59eec1ba"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/flat-7d99be2a"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm SPEED @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "63689864a5d784bf44d12ae71a791d2737c55dcb8ea2556b4c4ad86474335152"
 
 [cases.overrides]
 
@@ -7590,16 +7778,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/flat-3bd98129"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/flat-558b545b"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm SPEED @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "e18ef376bd7814603d6b6fec3ce595d0d4aedc648275a290f47e6b083a3ba290"
 
 [cases.overrides]
 
@@ -7615,16 +7802,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pla-blend-mk4s/flat-996e11f5"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/flat-e29f9382"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm SPEED @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "e667b0b0583e3e6bb76ad4b9faebca096b77aeb9333677d8706687e6d4ae2dd5"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/flat-5220e04c"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.15mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -7665,16 +7875,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-c51ba5b0"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-asa-mk4s-hf0-4/flat-2f4f4285"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "6bef242b2d5207346889a611e9100d487af78838c49b8c9fcfe285f050925d69"
 
 [cases.overrides]
 
@@ -7690,16 +7899,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-petg-carbon-fiber-mk4s/flat-1364ce5f"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pc-blend-mk4s-hf0-4/flat-88f87486"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "26d5e233b567f1197aedb2b93fb55e3866f277d1cbb188c553ffe55cbd874d9f"
 
 [cases.overrides]
 
@@ -7715,16 +7923,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pla-blend-mk4s/flat-5b54eeaa"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-petg-mk4s-hf0-4/flat-ea43afe6"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.15mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "3ad7c65554c63c286cc514c815714fd3816ffc6735de654374c4b742f2d4e3ee"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-15mm-structural-mk4s-0-4/prusament-pla-mk4s-hf0-4/flat-dbccfd20"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.15mm STRUCTURAL @MK4S 0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -7765,16 +7996,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-d4343cd2"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/flat-c309a87a"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm SPEED @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "3c2cf2a83a77774248f5439daf7c3fb4599004fa905eb332e6b1997007439e98"
 
 [cases.overrides]
 
@@ -7790,16 +8020,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/flat-b0df51be"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/flat-23f9b8d3"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm SPEED @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "2ba58c6335d86239a8bd7f86dca7e74adda3035999311bc2b6b92eb1f0f3b2d5"
 
 [cases.overrides]
 
@@ -7815,16 +8044,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-blend-mk4s/flat-79870ded"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/flat-6b564496"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm SPEED @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "417eaa67640d36df1f8bda5d52b4c65ac9270cf3fc185b70fb25379b52d6fb25"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/flat-093241d1"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -7865,16 +8117,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-1333c37a"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-asa-mk4s-hf0-4/flat-97bb60c9"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "f66e61512b90d47653ae385c42c50ba3938428f94bc0d7f5c5c6c68ba2d5a804"
 
 [cases.overrides]
 
@@ -7890,16 +8141,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-petg-carbon-fiber-mk4s/flat-a638fe67"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pc-blend-mk4s-hf0-4/flat-0c51d5b9"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "5d4867c5b89e7e939371e61938835a904cbac7957ebeea31a886af6fcffd3b7b"
 
 [cases.overrides]
 
@@ -7915,16 +8165,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pla-blend-mk4s/flat-80cc6800"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-petg-mk4s-hf0-4/flat-83f4656e"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.20mm STRUCTURAL @MK4S 0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "07254281ae083b1f91589440abc41542a52e472ea21cef07e03e7c590b4bf8b1"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-20mm-structural-mk4s-0-4/prusament-pla-mk4s-hf0-4/flat-a6a3be1a"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm STRUCTURAL @MK4S 0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -7965,16 +8238,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-c2d31916"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/flat-f302c78b"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm SPEED @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "03a52285cdb316871753d0c11edffc08b694bb19f9c05505e6abaabf35ef6086"
 
 [cases.overrides]
 
@@ -7990,16 +8262,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/flat-492b6a9d"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/flat-4b01acf5"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm SPEED @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "26b61218a14c356bda60a2d68f9d8381520f85d665f0370371ce68a80ff42ba1"
 
 [cases.overrides]
 
@@ -8015,16 +8286,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pla-blend-mk4s/flat-4e4801ea"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/flat-a8606373"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm SPEED @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "a2f42fe26e955342869a0379f1ddf71d226b6911e55e3fc502bbde448ef33bf5"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/flat-814ff6bc"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.25mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -8065,16 +8359,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-dcb65311"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/flat-954f05ff"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm STRUCTURAL @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "0fd9b7d6a17ed3236bbf646272e0d8f005d190333469bcbb4e3f9e092157a475"
 
 [cases.overrides]
 
@@ -8090,16 +8383,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/flat-e7cea3ef"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/flat-a6703d7f"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm STRUCTURAL @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "00ad932ac01ee050f0392504482d8c62c7752c265a7750f6b355b4a7c313600a"
 
 [cases.overrides]
 
@@ -8115,16 +8407,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pla-blend-mk4s/flat-f0bc67a2"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/flat-fedbac42"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.25mm STRUCTURAL @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "8809b73107460db3070c37a6968e46c3703d89ebff56f89688e35dd927b20c4f"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-25mm-structural-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/flat-922aec5b"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.25mm STRUCTURAL @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -8165,16 +8480,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pc-blend-carbon-fiber-mk4s/flat-9803d917"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-asa-mk4s-hf0-4/flat-c5cafbb6"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.28mm DRAFT @MK4S HF0.4"
-filament = "Prusament PC Blend Carbon Fiber @MK4S"
+filament = "Prusament ASA @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "75b04187996abe50f7c9849f6d507bb7df6b90fc477ed9aaba92d6d0be1f7b0b"
 
 [cases.overrides]
 
@@ -8190,16 +8504,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-petg-carbon-fiber-mk4s/flat-58b66be6"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pc-blend-mk4s-hf0-4/flat-347719d1"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.28mm DRAFT @MK4S HF0.4"
-filament = "Prusament PETG Carbon Fiber @MK4S"
+filament = "Prusament PC Blend @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "903ca0b7b9eea6dc4046e25a5668d00866f830916fec55bb7aa25f03b92009a3"
 
 [cases.overrides]
 
@@ -8215,16 +8528,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pla-blend-mk4s/flat-fe7eb315"
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-petg-mk4s-hf0-4/flat-005ec89e"
 suite = "flat-sweep"
 models = ["models/box-20.stl"]
 entry = "flat"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.28mm DRAFT @MK4S HF0.4"
-filament = "Prusament PLA Blend @MK4S"
+filament = "Prusament PETG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "0885217500240b6fe73fac3f4f055c05461e689fdd9e3ee07a7d0e4caf4821dd"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "flat-sweep/box-20/original-prusa-mk4s-hf0-4-nozzle/0-28mm-draft-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/flat-67d35a9a"
+suite = "flat-sweep"
+models = ["models/box-20.stl"]
+entry = "flat"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.28mm DRAFT @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
 
 [cases.overrides]
 
@@ -8290,16 +8626,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "fleet/20mm_cube/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/amazonbasics-tpu-mk4s/presets-1c7a3cd4"
+id = "fleet/20mm_cube/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/3d-fuel-pro-pctg-mk4s-hf0-4/presets-f044c889"
 suite = "fleet"
 models = ["models/20mm_cube.obj"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "AmazonBasics TPU @MK4S"
+filament = "3D-Fuel Pro PCTG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "283378b434759d779a843788344ea2502776bca6a4176df7d6745ebaf7525e76"
 
 [cases.overrides]
 
@@ -8365,16 +8700,15 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "fleet/cube-12mm/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/amazonbasics-tpu-mk4s/presets-8e5abda0"
+id = "fleet/cube-12mm/original-prusa-mk4s-hf0-4-nozzle/0-10mm-fast-detail-mk4s-0-4/3d-fuel-pro-pctg-mk4s-hf0-4/presets-7d9e519f"
 suite = "fleet"
 models = ["models/cube-12mm.stl"]
 entry = "presets"
 printer = "Original Prusa MK4S HF0.4 nozzle"
 print = "0.10mm FAST DETAIL @MK4S 0.4"
-filament = "AmazonBasics TPU @MK4S"
+filament = "3D-Fuel Pro PCTG @MK4S HF0.4"
 args = []
 tier = "extended"
-sha256 = "8050f571e30976e0488c766118d01d287c1f1ec630c6e758dea7c00f5c4738fb"
 
 [cases.overrides]
 

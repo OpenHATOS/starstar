@@ -82,7 +82,7 @@ pub struct Transfer {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time_remaining: Option<u64>,
     pub time_transferring: u64,
-    pub to_print: bool,
+    pub to_print: Option<bool>,
 }
 
 /// What a file-system entry on the printer is.

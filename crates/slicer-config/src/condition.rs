@@ -31,7 +31,9 @@ impl From<&Value> for Elem {
                     .map(|value| value.map_or(Self::Nil, |value| Self::Number(f64::from(value))))
                     .collect(),
             ),
-            Value::String(value) | Value::Enum(value) => Self::Text(value.clone()),
+            Value::String(value) | Value::Enum(value) | Value::Raw(value) => {
+                Self::Text(value.clone())
+            }
             Value::Strings(values) | Value::Enums(values) => {
                 Self::Vector(values.iter().cloned().map(Self::Text).collect())
             }
@@ -510,10 +512,13 @@ fn eval_scalar(
             }
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             let index = index as usize;
+            // `vector_element_to_expr` reads element zero for an out-of-range
+            // index.
             items
                 .get(index)
+                .or_else(|| items.first())
                 .cloned()
-                .ok_or_else(|| ConditionError::Type("index out of range".to_owned()))
+                .ok_or_else(|| ConditionError::Type("index of an empty vector".to_owned()))
         }
         _ => Err(ConditionError::Type("not a scalar".to_owned())),
     }

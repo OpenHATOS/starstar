@@ -3,9 +3,12 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, put};
+use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
-use starstar_shared::{PrinterInfo, PrinterStatus, PrinterSummary, RegisterPrinter, StorageDevice};
+use starstar_shared::{
+    ConnectClaim, ConnectClaimed, ConnectProvision, ConnectProvisionRequest, PrinterInfo,
+    PrinterStatus, PrinterSummary, RegisterPrinter, StorageDevice,
+};
 
 use crate::AppState;
 use crate::auth::{Admin, Operator, Viewer};
@@ -36,6 +39,33 @@ pub fn router() -> Router<AppState> {
             "/api/printers/{name}/update/{env}",
             get(check_update).post(apply_update),
         )
+        .route("/api/printers/{name}/connect/claim", post(claim_connect))
+        .route(
+            "/api/printers/{name}/connect/provision",
+            post(provision_connect),
+        )
+}
+
+async fn claim_connect(
+    Admin(caller): Admin,
+    State(state): State<AppState>,
+    Path(name): Path<String>,
+    Json(request): Json<ConnectClaim>,
+) -> Result<Json<ConnectClaimed>, ApiError> {
+    Ok(Json(
+        registry::claim_connect(&state, &caller, &name, &request.code).await?,
+    ))
+}
+
+async fn provision_connect(
+    Admin(caller): Admin,
+    State(state): State<AppState>,
+    Path(name): Path<String>,
+    Json(request): Json<ConnectProvisionRequest>,
+) -> Result<Json<ConnectProvision>, ApiError> {
+    Ok(Json(
+        registry::provision_connect(&state, &caller, &name, &request.fingerprint).await?,
+    ))
 }
 
 async fn list_printers(

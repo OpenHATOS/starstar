@@ -444,13 +444,15 @@ Arguments:
 Register, list, inspect and remove printers
 Usage: starstar printer [OPTIONS] <COMMAND>
 Commands:
-  add      Register a printer. The API checks it can reach the printer first
-  remove   Remove a printer from starstar. The printer itself is not changed. Needs --yes without a terminal
-  list     List registered printers
-  show     Show a registered printer's connection details
-  info     Show firmware and hardware details from the printer
-  status   Show the printer's state and temperatures
-  storage  List storage devices on the printer
+  add             Register a printer. The API checks it can reach the printer first
+  claim           Claim a code shown on a printer that pushes to starstar. Creates the printer record when it does not exist yet
+  connect-config  Print an INI file for a printer that connects to starstar without the registration code. Needs the printer's full fingerprint
+  remove          Remove a printer from starstar. The printer itself is not changed. Needs --yes without a terminal
+  list            List registered printers
+  show            Show a registered printer's connection details
+  info            Show firmware and hardware details from the printer
+  status          Show the printer's state and temperatures
+  storage         List storage devices on the printer
 
 === printer add
 Register a printer. The API checks it can reach the printer first
@@ -461,6 +463,20 @@ Arguments:
       --host <HOST>          Hostname or IP address, optionally with a port
       --username <USERNAME>  PrusaLink username
       --password-stdin       Read the password from stdin instead of prompting for it
+
+=== printer claim
+Claim a code shown on a printer that pushes to starstar. Creates the printer record when it does not exist yet
+Usage: starstar printer claim [OPTIONS] --name <NAME> <CODE>
+Arguments:
+  <CODE>  Code shown on the printer's Connect screen
+      --name <NAME>        Name for the printer record, e.g. `office-mk4`
+
+=== printer connect-config
+Print an INI file for a printer that connects to starstar without the registration code. Needs the printer's full fingerprint
+Usage: starstar printer connect-config [OPTIONS] --fingerprint <FINGERPRINT> <NAME>
+Arguments:
+  <NAME>  Printer name. Created when it does not exist yet
+      --fingerprint <FINGERPRINT>  The printer's full 50-character fingerprint
 
 === printer remove
 Remove a printer from starstar. The printer itself is not changed. Needs --yes without a terminal

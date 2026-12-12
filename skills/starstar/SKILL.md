@@ -99,6 +99,25 @@ starstar whoami
 
 Use `--no-browser` on a headless machine or when you cannot open a browser; ask the user to open the URL and paste the code. For unattended use, set `STARSTAR_TOKEN` to a bearer token; it is used as-is and never refreshed. `starstar logout` revokes the sign-in. On a fresh server, the admin runs `starstar setup --username <name>` with the setup code the API printed.
 
+## Pair a printer that pushes to Starstar
+
+A printer on firmware 8.0.3 and later can connect out to starstar instead of being polled (the Connect menu on the printer). Pairing is an admin action: the printer shows a code after **Register**, and the admin claims it. In the web dashboard, select **Add Connect printer**, enter a name and scan the printer's QR code or enter the displayed code. Camera access requires HTTPS or localhost; the code can always be entered manually.
+
+```sh
+starstar printer claim ABC23456 --name office-mk4   # creates the printer record when it does not exist yet
+starstar printer list
+```
+
+Without the printer screen, Starstar can instead mint a token for an INI file. This needs the printer's full 50-character fingerprint, which the printer shows in its Connect information; a wrong fingerprint means the printer cannot authenticate.
+
+```sh
+starstar printer connect-config office-mk4 --fingerprint <50 characters>
+```
+
+Save the printed INI as `prusa_printer_settings.ini` on a USB stick, load it from the printer's Connect menu, then enable Connect. The host must fit the printer's 20-character limit.
+
+The printer collects its token on its next poll (five seconds). Codes expire after 15 minutes; a second claim of the same code fails. Registration attempts are limited per fingerprint and source IP; behind a reverse proxy, the source is the proxy's IP. Connect supports `printer info`, `printer status`, `printer storage`, `job show`, job pause/resume/stop/continue, `transfer show` and `cancel`, file listing, details, previews and deletion, `files upload`, and `files print`. `job continue` succeeds only if the printer's current dialog offers the exact `Continue` button. Forced folder deletion proceeds item by item and can leave a partially deleted folder if a command fails. The API version and a transfer's `to_print` value are unknown for Connect printers and are returned as null. If current telemetry or job information has not arrived, the API reports the printer unavailable rather than assuming it is idle. Protocol and provisioning detail: `docs/printer-connect/` in a checkout.
+
 ## Print loop: model → slice → upload
 
 1. Model with the `cad-skills:cadquery` skill (or have the user supply STL/STEP).
