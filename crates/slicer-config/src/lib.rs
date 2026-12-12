@@ -5,6 +5,8 @@
 //! by the native slicer.
 
 pub mod float;
+pub mod ini;
+pub mod preset;
 pub mod value;
 
 use std::collections::BTreeMap;
