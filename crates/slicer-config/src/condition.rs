@@ -226,9 +226,16 @@ fn tokenize(text: &str) -> Result<Vec<Token>, ConditionError> {
                 tokens.push(Token::Text(value));
             }
             ch if ch.is_ascii_digit()
-                || (ch == '.' && chars.get(i + 1).is_some_and(char::is_ascii_digit)) =>
+                || (ch == '.' && chars.get(i + 1).is_some_and(char::is_ascii_digit))
+                || (matches!(ch, '+' | '-')
+                    && chars
+                        .get(i + 1)
+                        .is_some_and(|next| next.is_ascii_digit() || *next == '.')) =>
             {
                 let start = i;
+                if matches!(ch, '+' | '-') {
+                    i += 1;
+                }
                 while i < chars.len()
                     && (chars[i].is_ascii_digit()
                         || chars[i] == '.'
@@ -275,12 +282,21 @@ fn tokenize(text: &str) -> Result<Vec<Token>, ConditionError> {
 }
 
 fn regex_literal(chars: &[char], mut i: usize) -> Result<(Token, usize), ConditionError> {
+    while chars.get(i).is_some_and(|ch| ch.is_whitespace()) {
+        i += 1;
+    }
     if chars.get(i) != Some(&'/') {
         return Err(ConditionError::Syntax("expected /regex/".to_owned()));
     }
     i += 1;
     let mut pattern = String::new();
     while i < chars.len() && chars[i] != '/' {
+        if chars[i] == '\\' && i + 1 < chars.len() {
+            i += 1;
+            if chars[i] != '/' {
+                pattern.push('\\');
+            }
+        }
         pattern.push(chars[i]);
         i += 1;
     }
@@ -427,6 +443,16 @@ pub fn evaluate_config(
     values: &std::collections::BTreeMap<String, String>,
 ) -> Result<bool, ConditionError> {
     evaluate(text, &|key| {
+        if key == "num_extruders" {
+            let raw = values.get("nozzle_diameter")?;
+            let def = schema().get("nozzle_diameter")?;
+            let Value::Floats(nozzles) = crate::value::parse(def, raw).ok()? else {
+                return None;
+            };
+            return i32::try_from(nozzles.len())
+                .ok()
+                .map(|count| Value::Int(Some(count)));
+        }
         let raw = values.get(key)?;
         if let Some(def) = schema().get(key) {
             crate::value::parse(def, raw).ok()
@@ -504,7 +530,7 @@ fn compare(left: &Elem, op: CompareOp, right: &Elem) -> Result<bool, ConditionEr
                     "regex pattern is not a string".to_owned(),
                 ));
             };
-            let regex = regex::Regex::new(pattern)
+            let regex = regex::Regex::new(&format!(r"\A(?:{pattern})\z"))
                 .map_err(|error| ConditionError::Syntax(error.to_string()))?;
             let matched = regex.is_match(value);
             Ok(if matches!(op, CompareOp::Match) {
