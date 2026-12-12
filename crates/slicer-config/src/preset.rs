@@ -274,18 +274,21 @@ impl PresetBundle {
             let filament = self.resolve("filament", &name)?;
             for (printer, context) in &contexts {
                 // `is_compatible_with_printer` treats an expression error as
-                // compatible with everything.
-                if is_compatible_with(
+                // compatible with everything, but a malformed list stays an
+                // error.
+                match is_compatible_with(
                     &filament,
                     "compatible_printers",
                     "compatible_printers_condition",
                     printer,
                     context,
-                )
-                .unwrap_or(true)
-                {
-                    out.insert(name);
-                    break;
+                ) {
+                    Ok(true) | Err(CompatError::Condition(_)) => {
+                        out.insert(name);
+                        break;
+                    }
+                    Ok(false) => {}
+                    Err(error) => return Err(error.into()),
                 }
             }
         }
@@ -639,6 +642,20 @@ custom_parameters_print = {"nested":{"x":null,"y":2}}
             bundle.installed_filaments(&installed).unwrap(),
             BTreeSet::from(["F".to_owned()])
         );
+    }
+
+    #[test]
+    fn installed_filaments_report_malformed_lists() {
+        let bundle = PresetBundle::parse(
+            "[printer:P]\nprinter_model = M\nprinter_variant = 0.4\n[filament:F]\ncompatible_printers = \"unterminated\n",
+        )
+        .unwrap();
+        let installed =
+            InstalledProfiles::parse("[vendor:Vendor]\nmodel:M = 0.4\n", "Vendor").unwrap();
+        assert!(matches!(
+            bundle.installed_filaments(&installed),
+            Err(BundleError::Compat(CompatError::Value(_)))
+        ));
     }
 
     #[test]
