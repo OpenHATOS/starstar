@@ -9,6 +9,7 @@ pub mod flat;
 pub mod float;
 pub mod ini;
 pub mod install;
+pub mod placeholder;
 pub mod preset;
 pub mod value;
 

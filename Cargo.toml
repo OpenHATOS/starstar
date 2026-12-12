@@ -33,6 +33,7 @@ ipnet = "2"
 md-5 = "0.10"
 rmcp = { version = "~3.8", default-features = false, features = ["server", "macros", "transport-streamable-http-server"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream"] }
+fancy-regex = "0.20"
 regex = "1"
 rpassword = "7"
 serde = { version = "1", features = ["derive"] }
