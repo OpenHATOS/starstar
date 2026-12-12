@@ -8,6 +8,7 @@ members = [
     "crates/gui",
     "crates/slicer-conformance",
     "crates/slicer-config",
+    "crates/slicer-geom",
 ]
 
 [workspace.package]

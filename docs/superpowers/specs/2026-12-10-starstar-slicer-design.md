@@ -75,7 +75,7 @@ wherever a milestone can be gated on its own.
 | Crate | Role | Translated from |
 |---|---|---|
 | `starstar-slicer-conformance` (`crates/slicer-conformance`) | Fixture corpus, reference runner, normalizer, section diff, reports. Test and dev tooling only | (new) |
-| `starstar-slicer-geom` | `coord_t` = `i64` scaled by `SCALING_FACTOR = 0.000001`, points, polygons, ExPolygons, Clipper 6.4.2 (with Z), Clipper2, Voronoi, libstdc++-compatible `sort` | `libslic3r` geometry, `src/clipper`, Clipper2, Boost.Polygon |
+| `starstar-slicer-geom` | `coord_t` = `i32` (`int32_t`, the live typedef), scaled by `SCALING_FACTOR = 0.000001`, points, polygons, ExPolygons, bundled Clipper 6.4.2 (non-Z `Slic3r::ClipperLib` and Z `clipper_z`), Voronoi, libstdc++-compatible `sort`. Clipper2 is not in the 2.9.7 build | `libslic3r` geometry, `src/clipper`, Boost.Polygon |
 | `starstar-slicer-config` | Option schema (595 options), values, INI serialization, vendor bundle, preset inheritance and compatibility, flat config, placeholder language | `PrintConfig`, `Config`, `Preset*`, `PlaceholderParser` |
 | `starstar-slicer-mesh` | STL/OBJ/3MF loading, admesh repair, transforms, convex hull, mesh slicing | `Format/`, `admesh`, `TriangleMesh*` |
 | `starstar-slicer-core` | Print, PrintObject, layers, regions, perimeters, Arachne, fills, supports, skirt/brim, arrange | `Print*`, `Layer*`, `Perimeter*`, `Arachne/`, `Fill/`, `Support/`, arrange |
@@ -100,9 +100,9 @@ update `skills/starstar/` (see `AGENTS.md`).
    source file and tag (`version_2.9.7`). Both projects are AGPL-3.0.
 2. **Same arithmetic.** Same operand order and same types (`f32` stays
    `f32`). No `mul_add`, no `target-cpu=native`, no fast-math crates. Where
-   C++ uses `std::sort`, `std::nth_element` or an `unordered_map` iteration
-   that affects output, use the libstdc++-compatible versions in
-   `starstar-slicer-geom::stl_compat`.
+   C++ uses `std::sort` or an `unordered_map` iteration that affects output,
+   use the libstdc++-compatible versions in `starstar-slicer-geom::stl_compat`.
+   Do not port `std::nth_element`: 2.9.7 `src/` has no call site.
 3. **Sequential first.** Parallel loops run sequentially until a milestone
    passes; then add `rayon` only where results are combined in index order.
 4. **Every divergence becomes a test.** When the harness reports a first
@@ -176,7 +176,7 @@ finished, so that the plan can use what the harness found.
 | 0b | C++ kernel oracle (container build of 2.9.7) and libm probe | Oracle records for Clipper, slicing, Voronoi and libm; glibc decision recorded |
 | 1 | Config: schema, values, INI, bundle, presets, compatibility | `--save` output identical for all `config-sweep` cases; `config` section identical in both entry modes |
 | 2 | Placeholder language and custom G-code | `start_gcode` and `end_gcode` sections identical in `placeholder` and `smoke` |
-| 3 | Geometry kernel and mesh: Clipper, Clipper2, Voronoi, admesh, mesh slicing | All oracle kernel records match |
+| 3 | Geometry kernel and mesh: Clipper 6.4.2, Voronoi, admesh, mesh slicing | Every `kernels.json` case matches the Rust dispatcher. Clipper2 is not in the reference. `fill-kernels.json` is an M6 gate |
 | 4 | First vertical slice: classic perimeters, rectilinear infill, shells, writer, cooling, `--dont-arrange` | `smoke` and `perimeters`(classic) layers identical with `M73` masked |
 | 5 | GCodeProcessor: estimates, `M73`, stats | `smoke` strict |
 | 6 | Arachne, seams, all fill patterns, bridges, overhangs, ironing, skirt/brim, travel | `perimeters`, `infill`, `features` strict |
@@ -215,6 +215,20 @@ finished, so that the plan can use what the harness found.
 - An interim milestone (I0) comes first: `starstar slice` wraps the local PrusaSlicer CLI (CLI only; no API/MCP slicing before M9), and thumbnails are added in the CLI and in the API (upload hook and backfill). Its plan lives only in the wiki.
 - Research files live in `/mnt/storage/projects/starstar-slicer-research/`.
 - Leftover slicer milestones and labels in the archived `hatchertechnology/starstar` stay.
+
+2026-12-12: M3 corrections, verified against the pinned `version_2.9.7` tree:
+
+- `coord_t` is `i32`. The live `using coord_t = int32_t` in
+  `libslic3r.h:57` is the reference; the earlier `i64` in this design was a
+  documentation error and is amended. Cross products stay `i64`.
+- Clipper2 is not part of the 2.9.7 build: `SLIC3R_USE_CLIPPER2` is commented
+  out in `ClipperUtils.hpp`, no Clipper2 source is in the tree, and no
+  `kernels.json` case uses it. Issue #28 closes as not applicable; reopen only
+  if a re-baseline ships sources built with that define.
+- The M3 gate is a Rust dispatch of `kernels.json`, not the C++ replay in
+  `check-kernels.sh` and not a `starstar-conformance check` G-code section.
+- `std::nth_element` has no call site in 2.9.7 `src/`; only `std::sort`
+  compatibility is ported.
 
 2026-12-11: libm parity probe (11 functions, 173 calls, recorded in
 `crates/slicer-conformance/corpus/oracle/libm.json`) gives identical bit
