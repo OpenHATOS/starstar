@@ -203,7 +203,7 @@ fn inheritance_names(text: &str) -> Result<Vec<String>, ValueError> {
             escaped = false;
         } else if quoted && ch == '\\' {
             escaped = true;
-        } else if ch == '"' {
+        } else if ch == '"' && (quoted || text[start..index].trim().is_empty()) {
             quoted = !quoted;
         } else if ch == ';' && !quoted {
             let part = text[start..index].trim();
@@ -318,6 +318,18 @@ inherits = CycleA
                 .unwrap()
                 .get("layer_height"),
             Some("0.1")
+        );
+    }
+
+    #[test]
+    fn resolves_interior_quote_in_unquoted_parent() {
+        let bundle = PresetBundle::parse(
+            "[print:Fast\"Mode]\nkey = yes\n[print:Child]\ninherits = Fast\"Mode\n",
+        )
+        .unwrap();
+        assert_eq!(
+            bundle.resolve("print", "Child").unwrap().get("key"),
+            Some("yes")
         );
     }
 
