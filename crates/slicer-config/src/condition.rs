@@ -530,7 +530,7 @@ fn compare(left: &Elem, op: CompareOp, right: &Elem) -> Result<bool, ConditionEr
                     "regex pattern is not a string".to_owned(),
                 ));
             };
-            let regex = regex::Regex::new(&format!(r"\A(?:{pattern})\z"))
+            let regex = regex::Regex::new(&format!(r"(?s:\A(?:{pattern})\z)"))
                 .map_err(|error| ConditionError::Syntax(error.to_string()))?;
             let matched = regex.is_match(value);
             Ok(if matches!(op, CompareOp::Match) {

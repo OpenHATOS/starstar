@@ -51,6 +51,11 @@ fn matches_full_regex_and_signed_values() {
     assert!(!evaluate_config("printer_model =~ /COREONE/", &values).unwrap());
     assert!(evaluate_config("printer_model !~ /COREONE/", &values).unwrap());
     assert!(evaluate_config(r"printer_notes =~ /a\/b/", &values).unwrap());
+    let multiline = BTreeMap::from([(
+        "printer_notes".to_owned(),
+        "first\\nMINIIS\\nlast".to_owned(),
+    )]);
+    assert!(evaluate_config(r"printer_notes =~ /.*MINIIS.*/", &multiline).unwrap());
     assert!(evaluate_config("z_offset == -0.1 and num_extruders == +1", &values).unwrap());
     assert!(evaluate_config("0.001 == 1e-3", &values).unwrap());
 }
