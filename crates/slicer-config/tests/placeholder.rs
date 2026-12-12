@@ -3,7 +3,8 @@
 use std::collections::BTreeMap;
 
 use starstar_slicer_config::placeholder::{Context, evaluate_boolean_expression, process};
-use starstar_slicer_config::value::{FloatOrPercent, Value};
+use starstar_slicer_config::schema;
+use starstar_slicer_config::value::{FloatOrPercent, Value, parse};
 
 fn scripting_config() -> BTreeMap<String, Value> {
     let mut config = BTreeMap::new();
@@ -74,6 +75,35 @@ fn expand_vars(text: &str, globals: bool) -> String {
     };
     process(text, &variables_config(), &mut ctx)
         .unwrap_or_else(|error| panic!("{text:?} failed: {error}"))
+}
+
+/// The reference test starts from `full_print_config()`: every schema default.
+fn reference_config() -> BTreeMap<String, Value> {
+    let mut config: BTreeMap<String, Value> = schema()
+        .options()
+        .filter_map(|def| {
+            parse(def, &def.default)
+                .ok()
+                .map(|value| (def.key.clone(), value))
+        })
+        .collect();
+    config.extend(scripting_config());
+    // The reference sets `first_layer_height` to 1.5 * layer_height.
+    config.insert(
+        "first_layer_height".to_owned(),
+        Value::FloatOrPercent(Some(FloatOrPercent {
+            value: 0.45,
+            percent: false,
+        })),
+    );
+    config
+}
+
+fn approx_expand_with(config: &BTreeMap<String, Value>, text: &str, expected: f64) {
+    let output = process(text, config, &mut Context::new())
+        .unwrap_or_else(|error| panic!("{text:?} failed: {error}"));
+    let value = output.parse::<f64>().unwrap();
+    assert!((value - expected).abs() < 1e-6, "{text} => {value}");
 }
 
 fn boolean(text: &str) -> bool {
@@ -181,44 +211,39 @@ fn utf8_in_code_is_rejected() {
     assert!(message.starts_with("Parsing error at line "), "{message}");
 }
 
-fn approx_expand(text: &str, expected: f64) {
-    let value = expand(text).parse::<f64>().unwrap();
-    assert!((value - expected).abs() < 1e-6, "{text} => {value}");
-}
-
 /// `perimeter_extrusion_width` over `layer_height` needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
 fn perimeter_extrusion_width() {
-    approx_expand("{perimeter_extrusion_width}", f64::from(0.675_f32));
+    approx_expand_with(&reference_config(), "{perimeter_extrusion_width}", 0.675);
 }
 
 /// `first_layer_extrusion_width` over `first_layer_height` needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
 fn first_layer_extrusion_width() {
-    approx_expand("{first_layer_extrusion_width}", 0.9);
+    approx_expand_with(&reference_config(), "{first_layer_extrusion_width}", 0.9);
 }
 
 /// `support_material_xy_spacing` over extrusion width needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
 fn support_material_xy_spacing() {
-    approx_expand("{support_material_xy_spacing}", 0.3375);
+    approx_expand_with(&reference_config(), "{support_material_xy_spacing}", 0.3375);
 }
 
 /// `external_perimeter_speed` over `perimeter_speed` needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
 fn external_perimeter_speed() {
-    approx_expand("{external_perimeter_speed}", 30.0);
+    approx_expand_with(&reference_config(), "{external_perimeter_speed}", 30.0);
 }
 
 /// `infill_overlap` over `perimeter_extrusion_width` needs `ratio_over`.
 #[test]
 #[ignore = "needs ratio_over"]
 fn infill_overlap() {
-    approx_expand("{infill_overlap}", 0.16875);
+    approx_expand_with(&reference_config(), "{infill_overlap}", 0.16875);
 }
 
 #[test]
@@ -356,6 +381,23 @@ fn repeat_coerces_to_destination_type() {
         expand_vars("{local v = (\"a\"); v = repeat(1, true)}{v[0]}", false),
         "true"
     );
+}
+
+#[test]
+fn repeat_validates_element_before_count_zero() {
+    let mut ctx = Context::new();
+    ctx.set_output("out", Value::Bools(vec![Some(true), Some(false)]));
+    let error = process("{out = repeat(0, 1)}", &BTreeMap::new(), &mut ctx).unwrap_err();
+    assert!(error.to_string().contains("boolean expression"), "{error}");
+    assert_eq!(
+        ctx.output("out"),
+        Some(&Value::Bools(vec![Some(true), Some(false)]))
+    );
+
+    let mut ctx = Context::new();
+    ctx.set_output("out", Value::Ints(vec![Some(1)]));
+    process("{out = repeat(0, 1)}", &BTreeMap::new(), &mut ctx).unwrap();
+    assert_eq!(ctx.output("out"), Some(&Value::Ints(Vec::new())));
 }
 
 #[test]

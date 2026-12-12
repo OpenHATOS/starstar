@@ -823,8 +823,9 @@ impl Env<'_> {
                         "Cannot assign a vector value to a scalar variable.",
                     ));
                 }
-                let filled = self.repeat_value(count, value)?;
-                assign_repeat(current, &filled).map_err(|message| self.fail(var.span, message))
+                let (element, count) = self.repeat_value(count, value)?;
+                assign_repeat(current, &element, count)
+                    .map_err(|message| self.fail(var.span, message))
             }
             Rhs::Expr(expr) => {
                 if let ExprKind::Var(src) = &expr.kind
@@ -875,7 +876,10 @@ impl Env<'_> {
                 }
                 Ok(scalar_value(&self.eval(expr)?))
             }
-            Rhs::Repeat { count, value } => Ok(self.repeat_value(count, value)?),
+            Rhs::Repeat { count, value } => {
+                let (element, count) = self.repeat_value(count, value)?;
+                Ok(filled_value(&element, count))
+            }
             Rhs::List(items) => self.new_list(span, items),
         }
     }
@@ -917,7 +921,7 @@ impl Env<'_> {
         deduce_vector(&values).map_err(|message| self.fail(span, message))
     }
 
-    fn repeat_value(&mut self, count: &Expr, value: &Expr) -> Result<Value, PlaceholderError> {
+    fn repeat_value(&mut self, count: &Expr, value: &Expr) -> Result<(E, usize), PlaceholderError> {
         let count_expr = count;
         let E::Int(count) = self.eval(count_expr)? else {
             return Err(self.fail(
@@ -930,12 +934,7 @@ impl Env<'_> {
         }
         let element = self.eval(value)?;
         let count = usize::try_from(count).unwrap_or(0);
-        Ok(match element {
-            E::Bool(value) => Value::Bools(vec![Some(value); count]),
-            E::Int(value) => Value::Ints(vec![Some(value); count]),
-            E::Float(value) => Value::Floats(vec![Some(value); count]),
-            E::Str(value) => Value::Strings(vec![value; count]),
-        })
+        Ok((element, count))
     }
 
     fn write_scalar(
@@ -1335,12 +1334,7 @@ fn write_element(slot: &mut Value, index: usize, value: &E) -> Result<(), &'stat
     Ok(())
 }
 
-fn assign_repeat(current: &Value, filled: &Value) -> Result<Value, &'static str> {
-    let count = vector_len(filled);
-    if count == 0 {
-        return empty_like(current);
-    }
-    let element = value_at(filled, 0)?;
+fn assign_repeat(current: &Value, element: &E, count: usize) -> Result<Value, &'static str> {
     match current {
         Value::Ints(_) => {
             if !element.is_numeric() {
@@ -1364,32 +1358,18 @@ fn assign_repeat(current: &Value, filled: &Value) -> Result<Value, &'static str>
             let E::Bool(value) = element else {
                 return Err("Right side is not a boolean expression");
             };
-            Ok(Value::Bools(vec![Some(value); count]))
+            Ok(Value::Bools(vec![Some(*value); count]))
         }
         _ => Err("Unsupported output vector variable type"),
     }
 }
 
-fn empty_like(current: &Value) -> Result<Value, &'static str> {
-    match current {
-        Value::Ints(_) => Ok(Value::Ints(Vec::new())),
-        Value::Floats(_) => Ok(Value::Floats(Vec::new())),
-        Value::Percents(_) => Ok(Value::Percents(Vec::new())),
-        Value::Strings(_) => Ok(Value::Strings(Vec::new())),
-        Value::Bools(_) => Ok(Value::Bools(Vec::new())),
-        _ => Err("Unsupported output vector variable type"),
-    }
-}
-
-fn value_at(value: &Value, index: usize) -> Result<E, &'static str> {
-    match value {
-        Value::Ints(values) => Ok(E::Int(values[index].unwrap_or(0))),
-        Value::Floats(values) | Value::Percents(values) => {
-            Ok(E::Float(values[index].unwrap_or(0.0)))
-        }
-        Value::Strings(values) => Ok(E::Str(values[index].clone())),
-        Value::Bools(values) => Ok(E::Bool(values[index].unwrap_or(false))),
-        _ => Err("Unsupported output vector variable type"),
+fn filled_value(element: &E, count: usize) -> Value {
+    match element {
+        E::Bool(value) => Value::Bools(vec![Some(*value); count]),
+        E::Int(value) => Value::Ints(vec![Some(*value); count]),
+        E::Float(value) => Value::Floats(vec![Some(*value); count]),
+        E::Str(value) => Value::Strings(vec![value.clone(); count]),
     }
 }
 
