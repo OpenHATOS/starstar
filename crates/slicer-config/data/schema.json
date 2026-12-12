@@ -1,0 +1,6303 @@
+[
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "absolute_correction",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "disabled",
+  "enum_labels": [
+   "Disabled",
+   "Enabled: G2/3 I J"
+  ],
+  "enum_values": [
+   "disabled",
+   "emit_center"
+  ],
+  "gui_type": 0,
+  "key": "arc_fitting",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "35",
+  "gui_type": 0,
+  "key": "area_fill",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "autoemit_temperature_commands",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "automatic_extrusion_widths",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "automatic_infill_combination",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "100%",
+  "gui_type": 0,
+  "key": "automatic_infill_combination_max_layer_height",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "avoid_crossing_curled_overhangs",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "avoid_crossing_perimeters",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "avoid_crossing_perimeters_max_detour",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "bed_custom_model",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "bed_custom_texture",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0x0,200x0,200x200,0x200",
+  "gui_type": 0,
+  "key": "bed_shape",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "points"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "bed_temperature",
+  "max": 300.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "bed_temperature_extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "before_layer_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "between_objects_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "binary_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "bottle_cost",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1000",
+  "gui_type": 0,
+  "key": "bottle_volume",
+  "max": 3.4028234663852886e+38,
+  "min": 50.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "bottle_weight",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "bottom-fill-pattern|external-fill-pattern|solid-fill-pattern",
+  "default": "monotonic",
+  "enum_labels": [
+   "Rectilinear",
+   "Monotonic",
+   "Monotonic Lines",
+   "Aligned Rectilinear",
+   "Concentric",
+   "Hilbert Curve",
+   "Archimedean Chords",
+   "Octagram Spiral"
+  ],
+  "enum_values": [
+   "rectilinear",
+   "monotonic",
+   "monotoniclines",
+   "alignedrectilinear",
+   "concentric",
+   "hilbertcurve",
+   "archimedeanchords",
+   "octagramspiral"
+  ],
+  "gui_type": 0,
+  "key": "bottom_fill_pattern",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "bottom_solid_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "bottom_solid_min_thickness",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "4",
+  "gui_type": 0,
+  "key": "branchingsupport_base_diameter",
+  "max": 30.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "branchingsupport_base_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "branchingsupport_base_safety_distance",
+  "max": 10.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "branchingsupport_buildplate_only",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "45",
+  "gui_type": 0,
+  "key": "branchingsupport_critical_angle",
+  "max": 90.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.4",
+  "gui_type": 0,
+  "key": "branchingsupport_head_front_diameter",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.2",
+  "gui_type": 0,
+  "key": "branchingsupport_head_penetration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "branchingsupport_head_width",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "branchingsupport_max_bridge_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "branchingsupport_max_bridges_on_pillar",
+  "max": 50.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "branchingsupport_max_pillar_link_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "branchingsupport_max_weight_on_model",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "branchingsupport_object_elevation",
+  "max": 150.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "dynamic",
+  "enum_labels": [
+   "Zig-Zag",
+   "Cross",
+   "Dynamic"
+  ],
+  "enum_values": [
+   "zigzag",
+   "cross",
+   "dynamic"
+  ],
+  "gui_type": 0,
+  "key": "branchingsupport_pillar_connection_mode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "branchingsupport_pillar_diameter",
+  "max": 15.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.5",
+  "gui_type": 0,
+  "key": "branchingsupport_pillar_widening_factor",
+  "max": 1.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "50%",
+  "gui_type": 0,
+  "key": "branchingsupport_small_pillar_diameter_percent",
+  "max": 100.0,
+  "min": 1.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "bridge_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "bridge_angle",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "100",
+  "gui_type": 0,
+  "key": "bridge_fan_speed",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "bridge_flow_ratio",
+  "max": 2.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "60",
+  "gui_type": 0,
+  "key": "bridge_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "brim_separation",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "outer_only",
+  "enum_labels": [
+   "No brim",
+   "Outer brim only",
+   "Inner brim only",
+   "Outer and inner brim"
+  ],
+  "enum_values": [
+   "no_brim",
+   "outer_only",
+   "inner_only",
+   "outer_and_inner"
+  ],
+  "gui_type": 0,
+  "key": "brim_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "brim_width",
+  "max": 200.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "chamber_minimal_temperature",
+  "max": 1000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "chamber_temperature",
+  "max": 1000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "M600",
+  "gui_type": 0,
+  "key": "color_change_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "colorprint_heights",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "compatible_printers",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "compatible_printers_condition",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "compatible_printers_condition_cummulative",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "compatible_prints",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "compatible_prints_condition",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "compatible_prints_condition_cummulative",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "complete_objects",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "cooling",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "cooling_perimeter_transition_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "enum_labels": [
+   "Uniform cooling",
+   "Consistent surface"
+  ],
+  "enum_values": [
+   "uniform_cooling",
+   "consistent_surface"
+  ],
+  "gui_type": 0,
+  "key": "cooling_slowdown_logic",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "cooling_tube_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "91.5",
+  "gui_type": 0,
+  "key": "cooling_tube_retraction",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "\"\"",
+  "gui_type": 0,
+  "key": "custom_parameters_filament",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "custom_parameters_print",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "custom_parameters_printer",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "default_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "default_filament_profile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "default_print_profile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "default_sla_material_profile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "default_sla_print_profile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "delay_after_exposure",
+  "max": 30.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "3,3",
+  "gui_type": 0,
+  "key": "delay_before_exposure",
+  "max": 300.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "delay_to_reflood",
+  "max": 300.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "deretract_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "disable_fan_first_layers",
+  "max": 1000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "68",
+  "gui_type": 0,
+  "key": "display_height",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "display_mirror_x",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "display_mirror_y",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "portrait",
+  "enum_labels": [
+   "Landscape",
+   "Portrait"
+  ],
+  "enum_values": [
+   "landscape",
+   "portrait"
+  ],
+  "gui_type": 0,
+  "key": "display_orientation",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "2560",
+  "gui_type": 0,
+  "key": "display_pixels_x",
+  "max": 3.4028234663852886e+38,
+  "min": 100.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "1440",
+  "gui_type": 0,
+  "key": "display_pixels_y",
+  "max": 3.4028234663852886e+38,
+  "min": 100.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "120",
+  "gui_type": 0,
+  "key": "display_width",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "dont_support_bridges",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "disabled",
+  "enum_labels": [
+   "Disabled",
+   "Limited",
+   "Enabled"
+  ],
+  "enum_values": [
+   "disabled",
+   "limited",
+   "enabled"
+  ],
+  "gui_type": 0,
+  "key": "draft_shield",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "6",
+  "gui_type": 0,
+  "key": "duplicate_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": ",disabled",
+  "enum_labels": [
+   "disabled",
+   "neg0_2"
+  ],
+  "enum_values": [
+   "disabled",
+   "neg0_2"
+  ],
+  "gui_type": 0,
+  "key": "dynamic_delay_before_profile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": "50,50",
+  "gui_type": 0,
+  "key": "dynamic_delay_before_timeout",
+  "max": 120.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": ",disabled",
+  "enum_labels": [
+   "disabled",
+   "first_peak"
+  ],
+  "enum_values": [
+   "disabled",
+   "first_peak"
+  ],
+  "gui_type": 0,
+  "key": "dynamic_tilt_down_profile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": ",disabled",
+  "enum_labels": [
+   "disabled",
+   "threshold_slowdown"
+  ],
+  "enum_values": [
+   "disabled",
+   "threshold_slowdown"
+  ],
+  "gui_type": 0,
+  "key": "dynamic_tilt_up_profile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "elefant_foot_compensation",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.2",
+  "gui_type": 0,
+  "key": "elefant_foot_min_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "enable_dynamic_fan_speeds",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "enable_dynamic_overhang_speeds",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "\"; Filament-specific end gcode \\n;END gcode for filament\\n\"",
+  "gui_type": 0,
+  "key": "end_filament_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "M104 S0 ; turn off temperature\\nG28 X0  ; home X axis\\nM84     ; disable motors\\n",
+  "gui_type": 0,
+  "key": "end_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "enabled",
+  "enum_labels": [
+   "Disabled",
+   "Partial",
+   "Enabled"
+  ],
+  "enum_values": [
+   "disabled",
+   "partial",
+   "enabled"
+  ],
+  "gui_type": 0,
+  "key": "ensure_vertical_shell_thickness",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "exposure_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "external_perimeter_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "external_perimeter_extrusion_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "50%",
+  "gui_type": 0,
+  "key": "external_perimeter_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "external_perimeters_first",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "-2",
+  "gui_type": 0,
+  "key": "extra_loading_move",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "extra_perimeters",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "extra_perimeters_on_overhangs",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "enum_labels": [
+   "default",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "enum_values": [],
+  "gui_type": 1,
+  "key": "extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "20",
+  "gui_type": 0,
+  "key": "extruder_clearance_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "20",
+  "gui_type": 0,
+  "key": "extruder_clearance_radius",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "\"\"",
+  "gui_type": 4,
+  "key": "extruder_colour",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "0x0",
+  "gui_type": 0,
+  "key": "extruder_offset",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "points"
+ },
+ {
+  "cli": "",
+  "default": "E",
+  "gui_type": 0,
+  "key": "extrusion_axis",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "extrusion_multiplier",
+  "max": 2.0,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "extrusion_width",
+  "max": 1000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "faded_layers",
+  "max": 20.0,
+  "min": 3.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "fan_always_on",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "60",
+  "gui_type": 0,
+  "key": "fan_below_layer_time",
+  "max": 1000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "fast_tilt_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_abrasive",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "#29B2B2",
+  "gui_type": 4,
+  "key": "filament_colour",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "3.4",
+  "gui_type": 0,
+  "key": "filament_cooling_final_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "2.2",
+  "gui_type": 0,
+  "key": "filament_cooling_initial_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "4",
+  "gui_type": 0,
+  "key": "filament_cooling_moves",
+  "max": 20.0,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_cost",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_density",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_deretract_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "1.75",
+  "gui_type": 0,
+  "key": "filament_diameter",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_flush_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_flush_volume",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_infill_max_crossing_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_infill_max_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_load_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "28",
+  "gui_type": 0,
+  "key": "filament_loading_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "filament_loading_speed_start",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_max_volumetric_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "filament_minimal_purge_on_wipe_tower",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_multitool_ramming",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "filament_multitool_ramming_flow",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "filament_multitool_ramming_volume",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "\"\"",
+  "gui_type": 0,
+  "key": "filament_notes",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "100%",
+  "gui_type": 0,
+  "key": "filament_purge_multiplier",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "percents"
+ },
+ {
+  "cli": "",
+  "default": "\"120 100 6.6 6.8 7.2 7.6 7.9 8.2 8.7 9.4 9.9 10.0| 0.05 6.6 0.45 6.8 0.95 7.8 1.45 8.3 1.95 9.7 2.45 10 2.95 7.6 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6\"",
+  "gui_type": 0,
+  "key": "filament_ramming_parameters",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "filament_retract_before_travel",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0%",
+  "gui_type": 0,
+  "key": "filament_retract_before_wipe",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "percents"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_retract_layer_change",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "filament_retract_length",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "filament_retract_length_toolchange",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_retract_lift",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_retract_lift_above",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_retract_lift_below",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_retract_restart_extra",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_retract_restart_extra_toolchange",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "40",
+  "gui_type": 0,
+  "key": "filament_retract_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "15%",
+  "gui_type": 0,
+  "key": "filament_seam_gap_distance",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats_or_percents"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "\"\"",
+  "gui_type": 0,
+  "key": "filament_settings_id",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "0%",
+  "gui_type": 0,
+  "key": "filament_shrinkage_compensation_xy",
+  "max": 10.0,
+  "min": -10.0,
+  "nullable": false,
+  "type": "percents"
+ },
+ {
+  "cli": "",
+  "default": "0%",
+  "gui_type": 0,
+  "key": "filament_shrinkage_compensation_z",
+  "max": 10.0,
+  "min": -10.0,
+  "nullable": false,
+  "type": "percents"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_soluble",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_spool_weight",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_stamping_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "20",
+  "gui_type": 0,
+  "key": "filament_stamping_loading_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_toolchange_delay",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_travel_lift_before_obstacle",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_travel_max_lift",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_travel_ramping_lift",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_travel_slope",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "PLA",
+  "enum_labels": [
+   "PLA",
+   "PET",
+   "ABS",
+   "ASA",
+   "FLEX",
+   "HIPS",
+   "EDGE",
+   "NGEN",
+   "PA",
+   "NYLON",
+   "PVA",
+   "PC",
+   "PP",
+   "PEI",
+   "PEEK",
+   "PEKK",
+   "POM",
+   "PSU",
+   "PVDF",
+   "SCAFF"
+  ],
+  "enum_values": [
+   "PLA",
+   "PET",
+   "ABS",
+   "ASA",
+   "FLEX",
+   "HIPS",
+   "EDGE",
+   "NGEN",
+   "PA",
+   "NYLON",
+   "PVA",
+   "PC",
+   "PP",
+   "PEI",
+   "PEEK",
+   "PEKK",
+   "POM",
+   "PSU",
+   "PVDF",
+   "SCAFF"
+  ],
+  "gui_type": 3,
+  "key": "filament_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_unload_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "90",
+  "gui_type": 0,
+  "key": "filament_unloading_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "100",
+  "gui_type": 0,
+  "key": "filament_unloading_speed_start",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "(Unknown)",
+  "gui_type": 0,
+  "key": "filament_vendor",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "filament_wipe",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "45",
+  "gui_type": 0,
+  "key": "fill_angle",
+  "max": 360.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "20%",
+  "enum_labels": [
+   "0%",
+   "5%",
+   "10%",
+   "15%",
+   "20%",
+   "25%",
+   "30%",
+   "40%",
+   "50%",
+   "60%",
+   "70%",
+   "80%",
+   "90%",
+   "100%"
+  ],
+  "enum_values": [
+   "0",
+   "5",
+   "10",
+   "15",
+   "20",
+   "25",
+   "30",
+   "40",
+   "50",
+   "60",
+   "70",
+   "80",
+   "90",
+   "100"
+  ],
+  "gui_type": 2,
+  "key": "fill_density",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "stars",
+  "enum_labels": [
+   "Rectilinear",
+   "Aligned Rectilinear",
+   "Grid",
+   "Triangles",
+   "Stars",
+   "Cubic",
+   "Line",
+   "Concentric",
+   "Honeycomb",
+   "3D Honeycomb",
+   "Gyroid",
+   "Hilbert Curve",
+   "Archimedean Chords",
+   "Octagram Spiral",
+   "Adaptive Cubic",
+   "Support Cubic",
+   "Lightning",
+   "Zig Zag"
+  ],
+  "enum_values": [
+   "rectilinear",
+   "alignedrectilinear",
+   "grid",
+   "triangles",
+   "stars",
+   "cubic",
+   "line",
+   "concentric",
+   "honeycomb",
+   "3dhoneycomb",
+   "gyroid",
+   "hilbertcurve",
+   "archimedeanchords",
+   "octagramspiral",
+   "adaptivecubic",
+   "supportcubic",
+   "lightning",
+   "zigzag"
+  ],
+  "gui_type": 0,
+  "key": "fill_pattern",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "first_layer_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "first_layer_acceleration_over_raft",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "first_layer_bed_temperature",
+  "max": 300.0,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "200%",
+  "gui_type": 0,
+  "key": "first_layer_extrusion_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0.35",
+  "gui_type": 0,
+  "key": "first_layer_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "first_layer_infill_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "30",
+  "gui_type": 0,
+  "key": "first_layer_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "30",
+  "gui_type": 0,
+  "key": "first_layer_speed_over_raft",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "200",
+  "gui_type": 0,
+  "key": "first_layer_temperature",
+  "max": 1500.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "full_fan_speed_layer",
+  "max": 1000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "none",
+  "enum_labels": [
+   "None",
+   "Outside walls",
+   "All walls"
+  ],
+  "enum_values": [
+   "none",
+   "external",
+   "all"
+  ],
+  "gui_type": 0,
+  "key": "fuzzy_skin",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0.8",
+  "gui_type": 0,
+  "key": "fuzzy_skin_point_dist",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.3",
+  "gui_type": 0,
+  "key": "fuzzy_skin_thickness",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "gamma_correction",
+  "max": 1.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "gap_fill_enabled",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "20",
+  "gui_type": 0,
+  "key": "gap_fill_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "gcode_comments",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "reprap",
+  "enum_labels": [
+   "RepRap/Sprinter",
+   "RepRapFirmware",
+   "Repetier",
+   "Teacup",
+   "MakerWare (MakerBot)",
+   "Marlin (legacy)",
+   "Marlin 2",
+   "Klipper",
+   "Sailfish (MakerBot)",
+   "Mach3/LinuxCNC",
+   "Machinekit",
+   "Smoothie",
+   "No extrusion"
+  ],
+  "enum_values": [
+   "reprap",
+   "reprapfirmware",
+   "repetier",
+   "teacup",
+   "makerware",
+   "marlin",
+   "marlin2",
+   "klipper",
+   "sailfish",
+   "mach3",
+   "machinekit",
+   "smoothie",
+   "no-extrusion"
+  ],
+  "gui_type": 0,
+  "key": "gcode_flavor",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "disabled",
+  "enum_labels": [
+   "Disabled",
+   "OctoPrint comments",
+   "Firmware-specific"
+  ],
+  "enum_values": [
+   "disabled",
+   "octoprint",
+   "firmware"
+  ],
+  "gui_type": 0,
+  "key": "gcode_label_objects",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0.0125",
+  "gui_type": 0,
+  "key": "gcode_resolution",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "gcode_substitutions",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "high_current_on_filament_swap",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "high_viscosity_tilt_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "hollowing_closing_distance",
+  "max": 10.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "hollowing_enable",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "hollowing_min_thickness",
+  "max": 10.0,
+  "min": 1.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.5",
+  "gui_type": 0,
+  "key": "hollowing_quality",
+  "max": 1.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "prusalink",
+  "enum_labels": [
+   "PrusaLink",
+   "PrusaConnect",
+   "OctoPrint",
+   "Klipper (via Moonraker)",
+   "Duet",
+   "FlashAir",
+   "AstroBox",
+   "Repetier",
+   "MKS"
+  ],
+  "enum_values": [
+   "prusalink",
+   "prusaconnect",
+   "octoprint",
+   "moonraker",
+   "duet",
+   "flashair",
+   "astrobox",
+   "repetier",
+   "mks"
+  ],
+  "gui_type": 0,
+  "key": "host_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "nil",
+  "gui_type": 0,
+  "key": "idle_temperature",
+  "max": 1500.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "infill_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "600%",
+  "enum_labels": [
+   "0 (no open anchors)",
+   "1 mm",
+   "2 mm",
+   "5 mm",
+   "10 mm",
+   "1000 (unlimited)"
+  ],
+  "enum_values": [
+   "0",
+   "1",
+   "2",
+   "5",
+   "10",
+   "1000"
+  ],
+  "gui_type": 2,
+  "key": "infill_anchor",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "50",
+  "enum_labels": [
+   "0 (not anchored)",
+   "1 mm",
+   "2 mm",
+   "5 mm",
+   "10 mm",
+   "1000 (unlimited)"
+  ],
+  "enum_values": [
+   "0",
+   "1",
+   "2",
+   "5",
+   "10",
+   "1000"
+  ],
+  "gui_type": 2,
+  "key": "infill_anchor_max",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "infill_every_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "infill_extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "infill_extrusion_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "infill_first",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "25%",
+  "gui_type": 0,
+  "key": "infill_overlap",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "80",
+  "gui_type": 0,
+  "key": "infill_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "inherits",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "inherits_cummulative",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "initial_exposure_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.3",
+  "gui_type": 0,
+  "key": "initial_layer_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "interface_shells",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "interlocking_beam",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "interlocking_beam_layer_count",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0.8",
+  "gui_type": 0,
+  "key": "interlocking_beam_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.10000000149011612,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "interlocking_boundary_avoidance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "interlocking_depth",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "22.5",
+  "gui_type": 0,
+  "key": "interlocking_orientation",
+  "max": 360.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "ironing",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "15%",
+  "gui_type": 0,
+  "key": "ironing_flowrate",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "0.1",
+  "gui_type": 0,
+  "key": "ironing_spacing",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "ironing_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "top",
+  "enum_labels": [
+   "All top surfaces",
+   "Topmost surface only",
+   "All solid surfaces"
+  ],
+  "enum_values": [
+   "top",
+   "topmost",
+   "solid"
+  ],
+  "gui_type": 0,
+  "key": "ironing_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "after-layer-gcode|layer-gcode",
+  "default": "",
+  "gui_type": 0,
+  "key": "layer_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0.3",
+  "gui_type": 0,
+  "key": "layer_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "time_estimate_only",
+  "enum_labels": [
+   "Emit to G-code",
+   "Use for time estimate",
+   "Ignore"
+  ],
+  "enum_values": [
+   "emit_to_gcode",
+   "time_estimate_only",
+   "ignore"
+  ],
+  "gui_type": 0,
+  "key": "machine_limits_usage",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "10000,5000",
+  "gui_type": 0,
+  "key": "machine_max_acceleration_e",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "1500,1250",
+  "gui_type": 0,
+  "key": "machine_max_acceleration_extruding",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "1500,1250",
+  "gui_type": 0,
+  "key": "machine_max_acceleration_retracting",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "1500,1250",
+  "gui_type": 0,
+  "key": "machine_max_acceleration_travel",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "9000,1000",
+  "gui_type": 0,
+  "key": "machine_max_acceleration_x",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "9000,1000",
+  "gui_type": 0,
+  "key": "machine_max_acceleration_y",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "500,200",
+  "gui_type": 0,
+  "key": "machine_max_acceleration_z",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "120,120",
+  "gui_type": 0,
+  "key": "machine_max_feedrate_e",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "500,200",
+  "gui_type": 0,
+  "key": "machine_max_feedrate_x",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "500,200",
+  "gui_type": 0,
+  "key": "machine_max_feedrate_y",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "12,12",
+  "gui_type": 0,
+  "key": "machine_max_feedrate_z",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "2.5,2.5",
+  "gui_type": 0,
+  "key": "machine_max_jerk_e",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "10,10",
+  "gui_type": 0,
+  "key": "machine_max_jerk_x",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "10,10",
+  "gui_type": 0,
+  "key": "machine_max_jerk_y",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0.2,0.4",
+  "gui_type": 0,
+  "key": "machine_max_jerk_z",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "machine_max_junction_deviation",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "machine_min_extruding_rate",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "machine_min_travel_rate",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "#29B2B2",
+  "gui_type": 4,
+  "key": "material_colour",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "1,1,1",
+  "gui_type": 0,
+  "key": "material_correction",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_correction_x",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_correction_y",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_correction_z",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_density",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "material_notes",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "material_ow_absolute_correction",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "45",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_critical_angle",
+  "max": 90.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.4",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_head_front_diameter",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.2",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_head_penetration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_head_width",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_max_bridge_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_max_bridges_on_pillar",
+  "max": 50.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_max_pillar_link_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_pillar_diameter",
+  "max": 15.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "50%",
+  "gui_type": 0,
+  "key": "material_ow_branchingsupport_small_pillar_diameter_percent",
+  "max": 100.0,
+  "min": 1.0,
+  "nullable": true,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "material_ow_elefant_foot_compensation",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "material_ow_faded_layers",
+  "max": 20.0,
+  "min": 3.0,
+  "nullable": true,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "90",
+  "gui_type": 0,
+  "key": "material_ow_pad_wall_slope",
+  "max": 90.0,
+  "min": 45.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "45",
+  "gui_type": 0,
+  "key": "material_ow_support_critical_angle",
+  "max": 90.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.4",
+  "gui_type": 0,
+  "key": "material_ow_support_head_front_diameter",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.2",
+  "gui_type": 0,
+  "key": "material_ow_support_head_penetration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_ow_support_head_width",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "material_ow_support_max_bridge_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "material_ow_support_max_bridges_on_pillar",
+  "max": 50.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "material_ow_support_max_pillar_link_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "material_ow_support_pillar_diameter",
+  "max": 15.0,
+  "min": 0.0,
+  "nullable": true,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "100",
+  "gui_type": 0,
+  "key": "material_ow_support_points_density_relative",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": true,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "50%",
+  "gui_type": 0,
+  "key": "material_ow_support_small_pillar_diameter_percent",
+  "max": 100.0,
+  "min": 1.0,
+  "nullable": true,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "fast",
+  "enum_labels": [
+   "Slow",
+   "Fast",
+   "High viscosity"
+  ],
+  "enum_values": [
+   "slow",
+   "fast",
+   "high_viscosity"
+  ],
+  "gui_type": 0,
+  "key": "material_print_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "Tough",
+  "enum_labels": [
+   "Tough",
+   "Flexible",
+   "Casting",
+   "Dental",
+   "Heat-resistant"
+  ],
+  "enum_values": [
+   "Tough",
+   "Flexible",
+   "Casting",
+   "Dental",
+   "Heat-resistant"
+  ],
+  "gui_type": 3,
+  "key": "material_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "material_uuid",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "(Unknown)",
+  "gui_type": 0,
+  "key": "material_vendor",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "100",
+  "gui_type": 0,
+  "key": "max_exposure_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "100",
+  "gui_type": 0,
+  "key": "max_fan_speed",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "150",
+  "gui_type": 0,
+  "key": "max_initial_exposure_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "max_layer_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "200",
+  "gui_type": 0,
+  "key": "max_print_height",
+  "max": 1200.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "80",
+  "gui_type": 0,
+  "key": "max_print_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "max_volumetric_extrusion_rate_slope_negative",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "max_volumetric_extrusion_rate_slope_positive",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "max_volumetric_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "85%",
+  "gui_type": 0,
+  "key": "min_bead_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "min_exposure_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "35",
+  "gui_type": 0,
+  "key": "min_fan_speed",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "25%",
+  "gui_type": 0,
+  "key": "min_feature_size",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "min_initial_exposure_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.07",
+  "gui_type": 0,
+  "key": "min_layer_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "min_print_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "min_skirt_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "mmu_segmented_region_interlocking_depth",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "mmu_segmented_region_max_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "140",
+  "gui_type": 0,
+  "key": "multimaterial_purging",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "notes",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0.4",
+  "gui_type": 0,
+  "key": "nozzle_diameter",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "nozzle_high_flow",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "only_one_perimeter_first_layer",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "only_retract_when_crossing_perimeters",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "ooze_prevention",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "[input_filename_base].gcode",
+  "gui_type": 0,
+  "key": "output_filename_format",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "over_bridge_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "overhang_fan_speed_0",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "overhang_fan_speed_1",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "overhang_fan_speed_2",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "overhang_fan_speed_3",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "overhang_speed_0",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "overhang_speed_1",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "20",
+  "gui_type": 0,
+  "key": "overhang_speed_2",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "25",
+  "gui_type": 0,
+  "key": "overhang_speed_3",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "overhangs",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "pad_around_object",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "pad_around_object_everywhere",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1.6",
+  "gui_type": 0,
+  "key": "pad_brim_size",
+  "max": 30.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "pad_enable",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "50",
+  "gui_type": 0,
+  "key": "pad_max_merge_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.3",
+  "gui_type": 0,
+  "key": "pad_object_connector_penetration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "pad_object_connector_stride",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.5",
+  "gui_type": 0,
+  "key": "pad_object_connector_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "pad_object_gap",
+  "max": 10.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "pad_wall_height",
+  "max": 30.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "90",
+  "gui_type": 0,
+  "key": "pad_wall_slope",
+  "max": 90.0,
+  "min": 45.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "pad_wall_thickness",
+  "max": 30.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "92",
+  "gui_type": 0,
+  "key": "parking_pos_retraction",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "M601",
+  "gui_type": 0,
+  "key": "pause_print_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "perimeter_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "perimeter_extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "perimeter_extrusion_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "arachne",
+  "enum_labels": [
+   "Classic",
+   "Arachne"
+  ],
+  "enum_values": [
+   "classic",
+   "arachne"
+  ],
+  "gui_type": 0,
+  "key": "perimeter_generator",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "60",
+  "gui_type": 0,
+  "key": "perimeter_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "perimeters",
+  "max": 10000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "physical_printer_settings_id",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "post_process",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "prefer_clockwise_movements",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "preset_name",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "preset_names",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "print_host",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "print_settings_id",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "printer_model",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "printer_notes",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "printer_settings_id",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "FFF",
+  "enum_labels": [
+   "FFF",
+   "SLA"
+  ],
+  "enum_values": [
+   "FFF",
+   "SLA"
+  ],
+  "gui_type": 0,
+  "key": "printer_technology",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "printer_variant",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "printer_vendor",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "printhost_apikey",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "key",
+  "enum_labels": [
+   "API key",
+   "HTTP digest"
+  ],
+  "enum_values": [
+   "key",
+   "user"
+  ],
+  "gui_type": 0,
+  "key": "printhost_authorization_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "printhost_cafile",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 9,
+  "key": "printhost_password",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 8,
+  "key": "printhost_port",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "0",
+  "gui_type": 0,
+  "key": "printhost_ssl_ignore_revoke",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "printhost_user",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "nil",
+  "gui_type": 0,
+  "key": "printing_temperature",
+  "max": 60.0,
+  "min": 18.0,
+  "nullable": true,
+  "type": "int"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "profile_vendor",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "profile_version",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0.1",
+  "gui_type": 0,
+  "key": "raft_contact_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1.5",
+  "gui_type": 0,
+  "key": "raft_expansion",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "90%",
+  "gui_type": 0,
+  "key": "raft_first_layer_density",
+  "max": 100.0,
+  "min": 10.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "raft_first_layer_expansion",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "raft_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "1,1",
+  "gui_type": 0,
+  "key": "relative_correction",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "relative_correction_x",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "relative_correction_y",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "relative_correction_z",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "remaining_times",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "resolution",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "retract_before_travel",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0%",
+  "gui_type": 0,
+  "key": "retract_before_wipe",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "percents"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "retract_layer_change",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "retract_length",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "retract_length_toolchange",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "retract_lift",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "retract_lift_above",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "retract_lift_below",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "retract_restart_extra",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "retract_restart_extra_toolchange",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "40",
+  "gui_type": 0,
+  "key": "retract_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "scarf_seam_entire_loop",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "20",
+  "gui_type": 0,
+  "key": "scarf_seam_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "scarf_seam_max_segment_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.15000000596046448,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "scarf_seam_on_inner_perimeters",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "scarf_seam_only_on_smooth",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "nowhere",
+  "enum_labels": [
+   "Nowhere",
+   "Contours",
+   "Everywhere"
+  ],
+  "enum_values": [
+   "nowhere",
+   "contours",
+   "everywhere"
+  ],
+  "gui_type": 0,
+  "key": "scarf_seam_placement",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0%",
+  "gui_type": 0,
+  "key": "scarf_seam_start_height",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "15%",
+  "gui_type": 0,
+  "key": "seam_gap_distance",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "aligned",
+  "enum_labels": [
+   "Random",
+   "Nearest",
+   "Aligned",
+   "Rear"
+  ],
+  "enum_values": [
+   "random",
+   "nearest",
+   "aligned",
+   "rear"
+  ],
+  "gui_type": 0,
+  "key": "seam_position",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "silent_mode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "single_extruder_multi_material",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "single_extruder_multi_material_priming",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "6",
+  "gui_type": 0,
+  "key": "skirt_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "skirt_height",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "skirts",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "SL1",
+  "gui_type": 0,
+  "key": "sla_archive_format",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "sla_material_settings_id",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0.001",
+  "gui_type": 0,
+  "key": "sla_output_precision",
+  "max": 3.4028234663852886e+38,
+  "min": 9.999999974752427e-07,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "~~~noCLI",
+  "default": "",
+  "gui_type": 0,
+  "key": "sla_print_settings_id",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "0.049",
+  "gui_type": 0,
+  "key": "slice_closing_radius",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "regular",
+  "enum_labels": [
+   "Regular",
+   "Even-odd",
+   "Close holes"
+  ],
+  "enum_values": [
+   "regular",
+   "even_odd",
+   "close_holes"
+  ],
+  "gui_type": 0,
+  "key": "slicing_mode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "8",
+  "gui_type": 0,
+  "key": "slow_tilt_time",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "slowdown_below_layer_time",
+  "max": 1000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "small_perimeter_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "solid_infill_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "70",
+  "gui_type": 0,
+  "key": "solid_infill_below_area",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "solid_infill_every_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "solid_infill_extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "solid_infill_extrusion_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "20",
+  "gui_type": 0,
+  "key": "solid_infill_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "solid_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "solid_min_thickness",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "spiral_vase",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "staggered_inner_seams",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "-5",
+  "gui_type": 0,
+  "key": "standby_temperature_delta",
+  "max": 1500.0,
+  "min": -1500.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "\"; Filament gcode\\n\"",
+  "gui_type": 0,
+  "key": "start_filament_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "strings"
+ },
+ {
+  "cli": "",
+  "default": "G28 ; home all axes\\nG1 Z5 F5000 ; lift nozzle\\n",
+  "gui_type": 0,
+  "key": "start_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "4",
+  "gui_type": 0,
+  "key": "support_base_diameter",
+  "max": 30.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_base_height",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_base_safety_distance",
+  "max": 10.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_buildplate_only",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "45",
+  "gui_type": 0,
+  "key": "support_critical_angle",
+  "max": 90.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_enforcers_only",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0.4",
+  "gui_type": 0,
+  "key": "support_head_front_diameter",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.2",
+  "gui_type": 0,
+  "key": "support_head_penetration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_head_width",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_angle",
+  "max": 359.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_material_auto",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "enum_labels": [
+   "Same as top",
+   "0.1",
+   "0.2"
+  ],
+  "enum_values": [
+   "0",
+   "0.1",
+   "0.2"
+  ],
+  "gui_type": 2,
+  "key": "support_material_bottom_contact_distance",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "-1",
+  "enum_labels": [
+   "Same as top",
+   "0 (off)",
+   "1 (light)",
+   "2 (default)",
+   "3 (heavy)"
+  ],
+  "enum_values": [
+   "-1",
+   "0",
+   "1",
+   "2",
+   "3"
+  ],
+  "gui_type": 1,
+  "key": "support_material_bottom_interface_layers",
+  "max": 3.4028234663852886e+38,
+  "min": -1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_buildplate_only",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "support_material_closing_radius",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.2",
+  "enum_labels": [
+   "0 (soluble)",
+   "0.1 (detachable)",
+   "0.2 (detachable)"
+  ],
+  "enum_values": [
+   "0",
+   "0.1",
+   "0.2"
+  ],
+  "gui_type": 2,
+  "key": "support_material_contact_distance",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_enforce_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_material_extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_extrusion_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_interface_contact_loops",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_material_interface_extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "enum_labels": [
+   "0 (off)",
+   "1 (light)",
+   "2 (default)",
+   "3 (heavy)"
+  ],
+  "enum_values": [
+   "0",
+   "1",
+   "2",
+   "3"
+  ],
+  "gui_type": 1,
+  "key": "support_material_interface_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "rectilinear",
+  "enum_labels": [
+   "Default",
+   "Rectilinear",
+   "Concentric"
+  ],
+  "enum_values": [
+   "auto",
+   "rectilinear",
+   "concentric"
+  ],
+  "gui_type": 0,
+  "key": "support_material_interface_pattern",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_interface_spacing",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "100%",
+  "gui_type": 0,
+  "key": "support_material_interface_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "rectilinear",
+  "enum_labels": [
+   "Rectilinear",
+   "Rectilinear grid",
+   "Honeycomb"
+  ],
+  "enum_values": [
+   "rectilinear",
+   "rectilinear-grid",
+   "honeycomb"
+  ],
+  "gui_type": 0,
+  "key": "support_material_pattern",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "2.5",
+  "gui_type": 0,
+  "key": "support_material_spacing",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "60",
+  "gui_type": 0,
+  "key": "support_material_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "grid",
+  "enum_labels": [
+   "Grid",
+   "Snug",
+   "Organic"
+  ],
+  "enum_values": [
+   "grid",
+   "snug",
+   "organic"
+  ],
+  "gui_type": 0,
+  "key": "support_material_style",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_synchronize_layers",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "support_material_threshold",
+  "max": 90.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_material_with_sheath",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "50%",
+  "gui_type": 0,
+  "key": "support_material_xy_spacing",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "support_max_bridge_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "support_max_bridges_on_pillar",
+  "max": 50.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "support_max_pillar_link_distance",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "support_max_weight_on_model",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "support_object_elevation",
+  "max": 150.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "dynamic",
+  "enum_labels": [
+   "Zig-Zag",
+   "Cross",
+   "Dynamic"
+  ],
+  "enum_values": [
+   "zigzag",
+   "cross",
+   "dynamic"
+  ],
+  "gui_type": 0,
+  "key": "support_pillar_connection_mode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_pillar_diameter",
+  "max": 15.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.5",
+  "gui_type": 0,
+  "key": "support_pillar_widening_factor",
+  "max": 1.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "100",
+  "gui_type": 0,
+  "key": "support_points_density_relative",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "50%",
+  "gui_type": 0,
+  "key": "support_small_pillar_diameter_percent",
+  "max": 100.0,
+  "min": 1.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "40",
+  "gui_type": 0,
+  "key": "support_tree_angle",
+  "max": 85.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "25",
+  "gui_type": 0,
+  "key": "support_tree_angle_slow",
+  "max": 85.0,
+  "min": 10.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "support_tree_branch_diameter",
+  "max": 100.0,
+  "min": 0.10000000149011612,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "5",
+  "gui_type": 0,
+  "key": "support_tree_branch_diameter_angle",
+  "max": 15.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "support_tree_branch_diameter_double_wall",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "support_tree_branch_distance",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0.8",
+  "gui_type": 0,
+  "key": "support_tree_tip_diameter",
+  "max": 100.0,
+  "min": 0.10000000149011612,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "15%",
+  "gui_type": 0,
+  "key": "support_tree_top_rate",
+  "max": 3.4028234663852886e+38,
+  "min": 5.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "default",
+  "enum_labels": [
+   "Default",
+   "Branching (experimental)"
+  ],
+  "enum_values": [
+   "default",
+   "branching"
+  ],
+  "gui_type": 0,
+  "key": "support_tree_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "supports_enable",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "200",
+  "gui_type": 0,
+  "key": "temperature",
+  "max": 1500.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "template_custom_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "thick_bridges",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "thin_walls",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 7,
+  "key": "thumbnails",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "PNG",
+  "enum_labels": [
+   "PNG",
+   "JPG",
+   "QOI"
+  ],
+  "enum_values": [
+   "PNG",
+   "JPG",
+   "QOI"
+  ],
+  "gui_type": 0,
+  "key": "thumbnails_format",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "1,1",
+  "gui_type": 0,
+  "key": "tilt_down_cycles",
+  "max": 10.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "tilt_down_delay",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": ",layer1750",
+  "enum_labels": [
+   "120",
+   "200",
+   "300",
+   "400",
+   "600",
+   "800",
+   "1000",
+   "1250",
+   "1500",
+   "1750",
+   "2000",
+   "2250",
+   "5120",
+   "8000"
+  ],
+  "enum_values": [
+   "move120",
+   "layer200",
+   "move300",
+   "layer400",
+   "layer600",
+   "layer800",
+   "layer1000",
+   "layer1250",
+   "layer1500",
+   "layer1750",
+   "layer2000",
+   "layer2250",
+   "move5120",
+   "move8000"
+  ],
+  "gui_type": 0,
+  "key": "tilt_down_finish_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": ",layer160",
+  "enum_labels": [
+   "160",
+   "1600",
+   "3040",
+   "4480",
+   "5920",
+   "7360",
+   "8800",
+   "10240",
+   "11680",
+   "13120"
+  ],
+  "enum_values": [
+   "layer160",
+   "layer1600",
+   "layer3040",
+   "layer4480",
+   "layer5920",
+   "layer7360",
+   "layer8800",
+   "layer10240",
+   "layer11680",
+   "layer13120"
+  ],
+  "gui_type": 0,
+  "key": "tilt_down_finish_speed_slx",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": ",layer1750",
+  "enum_labels": [
+   "120",
+   "200",
+   "300",
+   "400",
+   "600",
+   "800",
+   "1000",
+   "1250",
+   "1500",
+   "1750",
+   "2000",
+   "2250",
+   "5120",
+   "8000"
+  ],
+  "enum_values": [
+   "move120",
+   "layer200",
+   "move300",
+   "layer400",
+   "layer600",
+   "layer800",
+   "layer1000",
+   "layer1250",
+   "layer1500",
+   "layer1750",
+   "layer2000",
+   "layer2250",
+   "move5120",
+   "move8000"
+  ],
+  "gui_type": 0,
+  "key": "tilt_down_initial_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": ",layer160",
+  "enum_labels": [
+   "160",
+   "1600",
+   "3040",
+   "4480",
+   "5920",
+   "7360",
+   "8800",
+   "10240",
+   "11680",
+   "13120"
+  ],
+  "enum_values": [
+   "layer160",
+   "layer1600",
+   "layer3040",
+   "layer4480",
+   "layer5920",
+   "layer7360",
+   "layer8800",
+   "layer10240",
+   "layer11680",
+   "layer13120"
+  ],
+  "gui_type": 0,
+  "key": "tilt_down_initial_speed_slx",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "tilt_down_offset_delay",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "tilt_down_offset_steps",
+  "max": 10000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "1,1",
+  "gui_type": 0,
+  "key": "tilt_up_cycles",
+  "max": 10.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "tilt_up_delay",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": ",layer1750",
+  "enum_labels": [
+   "120",
+   "200",
+   "300",
+   "400",
+   "600",
+   "800",
+   "1000",
+   "1250",
+   "1500",
+   "1750",
+   "2000",
+   "2250",
+   "5120",
+   "8000"
+  ],
+  "enum_values": [
+   "move120",
+   "layer200",
+   "move300",
+   "layer400",
+   "layer600",
+   "layer800",
+   "layer1000",
+   "layer1250",
+   "layer1500",
+   "layer1750",
+   "layer2000",
+   "layer2250",
+   "move5120",
+   "move8000"
+  ],
+  "gui_type": 0,
+  "key": "tilt_up_finish_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": ",layer160",
+  "enum_labels": [
+   "160",
+   "1600",
+   "3040",
+   "4480",
+   "5920",
+   "7360",
+   "8800",
+   "10240",
+   "11680",
+   "13120"
+  ],
+  "enum_values": [
+   "layer160",
+   "layer1600",
+   "layer3040",
+   "layer4480",
+   "layer5920",
+   "layer7360",
+   "layer8800",
+   "layer10240",
+   "layer11680",
+   "layer13120"
+  ],
+  "gui_type": 0,
+  "key": "tilt_up_finish_speed_slx",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": ",move8000",
+  "enum_labels": [
+   "120",
+   "200",
+   "300",
+   "400",
+   "600",
+   "800",
+   "1000",
+   "1250",
+   "1500",
+   "1750",
+   "2000",
+   "2250",
+   "5120",
+   "8000"
+  ],
+  "enum_values": [
+   "move120",
+   "layer200",
+   "move300",
+   "layer400",
+   "layer600",
+   "layer800",
+   "layer1000",
+   "layer1250",
+   "layer1500",
+   "layer1750",
+   "layer2000",
+   "layer2250",
+   "move5120",
+   "move8000"
+  ],
+  "gui_type": 0,
+  "key": "tilt_up_initial_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": ",layer160",
+  "enum_labels": [
+   "160",
+   "1600",
+   "3040",
+   "4480",
+   "5920",
+   "7360",
+   "8800",
+   "10240",
+   "11680",
+   "13120"
+  ],
+  "enum_values": [
+   "layer160",
+   "layer1600",
+   "layer3040",
+   "layer4480",
+   "layer5920",
+   "layer7360",
+   "layer8800",
+   "layer10240",
+   "layer11680",
+   "layer13120"
+  ],
+  "gui_type": 0,
+  "key": "tilt_up_initial_speed_slx",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "tilt_up_offset_delay",
+  "max": 20.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "1200,1200",
+  "gui_type": 0,
+  "key": "tilt_up_offset_steps",
+  "max": 10000.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "ints"
+ },
+ {
+  "cli": "",
+  "default": "",
+  "gui_type": 0,
+  "key": "toolchange_gcode",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "string"
+ },
+ {
+  "cli": "",
+  "default": "optimized",
+  "enum_labels": [
+   "Optimized",
+   "Cyclic"
+  ],
+  "enum_values": [
+   "optimized",
+   "cyclic"
+  ],
+  "gui_type": 0,
+  "key": "toolchange_ordering",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "top-fill-pattern|external-fill-pattern|solid-fill-pattern",
+  "default": "monotonic",
+  "enum_labels": [
+   "Rectilinear",
+   "Monotonic",
+   "Monotonic Lines",
+   "Aligned Rectilinear",
+   "Concentric",
+   "Hilbert Curve",
+   "Archimedean Chords",
+   "Octagram Spiral"
+  ],
+  "enum_values": [
+   "rectilinear",
+   "monotonic",
+   "monotoniclines",
+   "alignedrectilinear",
+   "concentric",
+   "hilbertcurve",
+   "archimedeanchords",
+   "octagramspiral"
+  ],
+  "gui_type": 0,
+  "key": "top_fill_pattern",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "top_infill_extrusion_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "none",
+  "enum_labels": [
+   "Disabled",
+   "All top surfaces",
+   "Topmost surface only"
+  ],
+  "enum_values": [
+   "none",
+   "top",
+   "topmost"
+  ],
+  "gui_type": 0,
+  "key": "top_one_perimeter_type",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enum"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "top_solid_infill_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "15",
+  "gui_type": 0,
+  "key": "top_solid_infill_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "3",
+  "gui_type": 0,
+  "key": "top_solid_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "top_solid_min_thickness",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0,0",
+  "gui_type": 0,
+  "key": "tower_hop_height",
+  "max": 100.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": ",layer22",
+  "enum_labels": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "8",
+   "11",
+   "14",
+   "18",
+   "22",
+   "24"
+  ],
+  "enum_values": [
+   "layer1",
+   "layer2",
+   "layer3",
+   "layer4",
+   "layer5",
+   "layer8",
+   "layer11",
+   "layer14",
+   "layer18",
+   "layer22",
+   "layer24"
+  ],
+  "gui_type": 0,
+  "key": "tower_speed",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "enums"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "travel_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "travel_lift_before_obstacle",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "travel_max_lift",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "travel_ramping_lift",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "travel_short_distance_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "travel_slope",
+  "max": 90.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "130",
+  "gui_type": 0,
+  "key": "travel_speed",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "travel_speed_z",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "use_firmware_retraction",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "use_relative_e_distances",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1,1",
+  "gui_type": 0,
+  "key": "use_tilt",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "use_volumetric_e",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "used_filament_compensation",
+  "max": 2.0,
+  "min": 0.5,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "variable_layer_height",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "1",
+  "gui_type": 0,
+  "key": "wall_distribution_count",
+  "max": 3.4028234663852886e+38,
+  "min": 1.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "wall_transition_angle",
+  "max": 59.0,
+  "min": 1.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "25%",
+  "gui_type": 0,
+  "key": "wall_transition_filter_deviation",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "100%",
+  "gui_type": 0,
+  "key": "wall_transition_length",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float_or_percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bools"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe_into_infill",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe_into_objects",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe_tower",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe_tower_acceleration",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "10",
+  "gui_type": 0,
+  "key": "wipe_tower_bridging",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "2",
+  "gui_type": 0,
+  "key": "wipe_tower_brim_width",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe_tower_cone_angle",
+  "max": 90.0,
+  "min": 0.0,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "100%",
+  "gui_type": 0,
+  "key": "wipe_tower_extra_flow",
+  "max": 300.0,
+  "min": 100.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "100%",
+  "gui_type": 0,
+  "key": "wipe_tower_extra_spacing",
+  "max": 300.0,
+  "min": 100.0,
+  "nullable": false,
+  "type": "percent"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe_tower_extruder",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wipe_tower_no_sparse_layers",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "60",
+  "gui_type": 0,
+  "key": "wipe_tower_width",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0,140,140,140,140,140,0,140,140,140,140,140,0,140,140,140,140,140,0,140,140,140,140,140,0",
+  "gui_type": 0,
+  "key": "wiping_volumes_matrix",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "floats"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "wiping_volumes_use_custom_matrix",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "bool"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "xy_size_compensation",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "z_offset",
+  "max": 3.4028234663852886e+38,
+  "min": -3.4028234663852886e+38,
+  "nullable": false,
+  "type": "float"
+ },
+ {
+  "cli": "",
+  "default": "0",
+  "gui_type": 0,
+  "key": "zcorrection_layers",
+  "max": 3.4028234663852886e+38,
+  "min": 0.0,
+  "nullable": false,
+  "type": "int"
+ }
+]
