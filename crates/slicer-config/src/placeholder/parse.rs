@@ -30,10 +30,21 @@ const KEYWORDS: &[&str] = &[
     "true",
 ];
 
+/// Deepest expression tree or parser nesting a script may use.
+///
+/// The parser, the evaluator and `Drop` all recurse once per level, so an
+/// unbounded depth could overflow the stack and abort the process. Real
+/// templates stay far below this.
+const MAX_DEPTH: usize = 128;
+
+const TOO_DEEP: &str = "Expression is nested too deeply.";
+
 struct Parser<'a> {
     src: &'a str,
     bytes: &'a [u8],
     i: usize,
+    /// Active nested `parse_cond` / `parse_unary` / `parse_if` calls.
+    nesting: usize,
 }
 
 pub(crate) fn parse_script(src: &str) -> Result<Vec<Chunk>, PlaceholderError> {
@@ -63,6 +74,7 @@ impl<'a> Parser<'a> {
             src,
             bytes: src.as_bytes(),
             i: 0,
+            nesting: 0,
         }
     }
 
@@ -383,6 +395,10 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_if(&mut self) -> Result<Stmt, PlaceholderError> {
+        self.nested(Self::parse_if_inner)
+    }
+
+    fn parse_if_inner(&mut self) -> Result<Stmt, PlaceholderError> {
         let mut arms = Vec::new();
         let cond = self.parse_cond()?;
         arms.push((cond, self.parse_if_body(&["elsif", "else", "endif"])?));
@@ -463,14 +479,37 @@ impl<'a> Parser<'a> {
         })
     }
 
-    fn expr(&self, start: usize, kind: ExprKind) -> Expr {
-        Expr {
+    fn expr(&self, start: usize, kind: ExprKind) -> Result<Expr, PlaceholderError> {
+        let depth = Expr::depth_of(&kind);
+        if depth > MAX_DEPTH {
+            return Err(self.err_at(start, TOO_DEEP));
+        }
+        Ok(Expr {
             span: Span::new(start, self.i),
             kind,
+            depth,
+        })
+    }
+
+    /// Runs `f` one nesting level deeper, failing past [`MAX_DEPTH`].
+    fn nested<T>(
+        &mut self,
+        f: impl FnOnce(&mut Self) -> Result<T, PlaceholderError>,
+    ) -> Result<T, PlaceholderError> {
+        if self.nesting >= MAX_DEPTH {
+            return Err(self.err(TOO_DEEP));
         }
+        self.nesting += 1;
+        let result = f(self);
+        self.nesting -= 1;
+        result
     }
 
     fn parse_cond(&mut self) -> Result<Expr, PlaceholderError> {
+        self.nested(Self::parse_cond_inner)
+    }
+
+    fn parse_cond_inner(&mut self) -> Result<Expr, PlaceholderError> {
         let start = self.i;
         let mut expr = self.parse_or()?;
         self.skip()?;
@@ -478,14 +517,14 @@ impl<'a> Parser<'a> {
             let then_branch = self.parse_cond()?;
             self.expect(b':', "Expecting a conditional expression.")?;
             let else_branch = self.parse_cond()?;
-            expr = Expr {
-                span: Span::new(start, self.i),
-                kind: ExprKind::Ternary {
+            expr = self.expr(
+                start,
+                ExprKind::Ternary {
                     cond: Box::new(expr),
                     then_branch: Box::new(then_branch),
                     else_branch: Box::new(else_branch),
                 },
-            };
+            )?;
         }
         Ok(expr)
     }
@@ -497,10 +536,7 @@ impl<'a> Parser<'a> {
             self.skip()?;
             if self.eat_keyword("or") || self.eat_op("||") {
                 let rhs = self.parse_and()?;
-                expr = Expr {
-                    span: Span::new(start, self.i),
-                    kind: ExprKind::Or(Box::new(expr), Box::new(rhs)),
-                };
+                expr = self.expr(start, ExprKind::Or(Box::new(expr), Box::new(rhs)))?;
             } else {
                 break;
             }
@@ -515,10 +551,7 @@ impl<'a> Parser<'a> {
             self.skip()?;
             if self.eat_keyword("and") || self.eat_op("&&") {
                 let rhs = self.parse_eq()?;
-                expr = Expr {
-                    span: Span::new(start, self.i),
-                    kind: ExprKind::And(Box::new(expr), Box::new(rhs)),
-                };
+                expr = self.expr(start, ExprKind::And(Box::new(expr), Box::new(rhs)))?;
             } else {
                 break;
             }
@@ -556,10 +589,7 @@ impl<'a> Parser<'a> {
             } else {
                 break;
             };
-            expr = Expr {
-                span: Span::new(start, self.i),
-                kind,
-            };
+            expr = self.expr(start, kind)?;
         }
         Ok(expr)
     }
@@ -585,10 +615,7 @@ impl<'a> Parser<'a> {
             } else {
                 break;
             };
-            expr = Expr {
-                span: Span::new(start, self.i),
-                kind,
-            };
+            expr = self.expr(start, kind)?;
         }
         Ok(expr)
     }
@@ -600,16 +627,10 @@ impl<'a> Parser<'a> {
             self.skip()?;
             if self.eat(b'+') {
                 let rhs = self.parse_mul()?;
-                expr = Expr {
-                    span: Span::new(start, self.i),
-                    kind: ExprKind::Add(Box::new(expr), Box::new(rhs)),
-                };
+                expr = self.expr(start, ExprKind::Add(Box::new(expr), Box::new(rhs)))?;
             } else if self.eat(b'-') {
                 let rhs = self.parse_mul()?;
-                expr = Expr {
-                    span: Span::new(start, self.i),
-                    kind: ExprKind::Sub(Box::new(expr), Box::new(rhs)),
-                };
+                expr = self.expr(start, ExprKind::Sub(Box::new(expr), Box::new(rhs)))?;
             } else {
                 break;
             }
@@ -624,22 +645,13 @@ impl<'a> Parser<'a> {
             self.skip()?;
             if self.eat(b'*') {
                 let rhs = self.parse_unary()?;
-                expr = Expr {
-                    span: Span::new(start, self.i),
-                    kind: ExprKind::Mul(Box::new(expr), Box::new(rhs)),
-                };
+                expr = self.expr(start, ExprKind::Mul(Box::new(expr), Box::new(rhs)))?;
             } else if self.eat(b'/') {
                 let rhs = self.parse_unary()?;
-                expr = Expr {
-                    span: Span::new(start, self.i),
-                    kind: ExprKind::Div(Box::new(expr), Box::new(rhs)),
-                };
+                expr = self.expr(start, ExprKind::Div(Box::new(expr), Box::new(rhs)))?;
             } else if self.eat(b'%') {
                 let rhs = self.parse_unary()?;
-                expr = Expr {
-                    span: Span::new(start, self.i),
-                    kind: ExprKind::Rem(Box::new(expr), Box::new(rhs)),
-                };
+                expr = self.expr(start, ExprKind::Rem(Box::new(expr), Box::new(rhs)))?;
             } else {
                 break;
             }
@@ -648,39 +660,43 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_unary(&mut self) -> Result<Expr, PlaceholderError> {
+        self.nested(Self::parse_unary_inner)
+    }
+
+    fn parse_unary_inner(&mut self) -> Result<Expr, PlaceholderError> {
         self.skip()?;
         let start = self.i;
         if let Some(var) = self.try_var()? {
-            return Ok(self.expr(start, ExprKind::Var(var)));
+            return self.expr(start, ExprKind::Var(var));
         }
         if self.eat(b'(') {
             let inner = self.parse_cond()?;
             self.expect(b')', "Expecting an expression.")?;
-            return Ok(self.expr(start, inner.kind));
+            return self.expr(start, inner.kind);
         }
         if self.eat(b'-') {
             let inner = self.parse_unary()?;
-            return Ok(self.expr(start, ExprKind::Neg(Box::new(inner))));
+            return self.expr(start, ExprKind::Neg(Box::new(inner)));
         }
         if self.eat(b'+') {
             let inner = self.parse_unary()?;
-            return Ok(self.expr(start, ExprKind::Plus(Box::new(inner))));
+            return self.expr(start, ExprKind::Plus(Box::new(inner)));
         }
         if self.eat(b'!') || self.eat_keyword("not") {
             let inner = self.parse_unary()?;
-            return Ok(self.expr(start, ExprKind::Not(Box::new(inner))));
+            return self.expr(start, ExprKind::Not(Box::new(inner)));
         }
         if self.eat_keyword("min") {
             let (left, right) = self.parse_two_args()?;
-            return Ok(self.expr(start, ExprKind::Min(Box::new(left), Box::new(right))));
+            return self.expr(start, ExprKind::Min(Box::new(left), Box::new(right)));
         }
         if self.eat_keyword("max") {
             let (left, right) = self.parse_two_args()?;
-            return Ok(self.expr(start, ExprKind::Max(Box::new(left), Box::new(right))));
+            return self.expr(start, ExprKind::Max(Box::new(left), Box::new(right)));
         }
         if self.eat_keyword("random") {
             let (left, right) = self.parse_two_args()?;
-            return Ok(self.expr(start, ExprKind::Random(Box::new(left), Box::new(right))));
+            return self.expr(start, ExprKind::Random(Box::new(left), Box::new(right)));
         }
         if self.eat_keyword("digits") {
             return self.parse_digits(start, false);
@@ -690,23 +706,23 @@ impl<'a> Parser<'a> {
         }
         if self.eat_keyword("int") {
             let inner = self.parse_one_arg()?;
-            return Ok(self.expr(start, ExprKind::IntCast(Box::new(inner))));
+            return self.expr(start, ExprKind::IntCast(Box::new(inner)));
         }
         if self.eat_keyword("round") {
             let inner = self.parse_one_arg()?;
-            return Ok(self.expr(start, ExprKind::Round(Box::new(inner))));
+            return self.expr(start, ExprKind::Round(Box::new(inner)));
         }
         if self.eat_keyword("is_nil") {
             let var = self.parse_var_arg("is_nil")?;
-            return Ok(self.expr(start, ExprKind::IsNil(var)));
+            return self.expr(start, ExprKind::IsNil(var));
         }
         if self.eat_keyword("empty") {
             let var = self.parse_var_arg("empty")?;
-            return Ok(self.expr(start, ExprKind::Empty(var)));
+            return self.expr(start, ExprKind::Empty(var));
         }
         if self.eat_keyword("size") {
             let var = self.parse_var_arg("size")?;
-            return Ok(self.expr(start, ExprKind::Size(var)));
+            return self.expr(start, ExprKind::Size(var));
         }
         if self.eat_keyword("one_of") {
             return self.parse_one_of(start);
@@ -716,16 +732,16 @@ impl<'a> Parser<'a> {
         }
         if self.peek() == Some(b'"') {
             let text = self.parse_string()?;
-            return Ok(self.expr(start, ExprKind::Str(text)));
+            return self.expr(start, ExprKind::Str(text));
         }
         if self.eat_keyword("true") {
-            return Ok(self.expr(start, ExprKind::Bool(true)));
+            return self.expr(start, ExprKind::Bool(true));
         }
         if self.eat_keyword("false") {
-            return Ok(self.expr(start, ExprKind::Bool(false)));
+            return self.expr(start, ExprKind::Bool(false));
         }
         if let Some(kind) = self.parse_number()? {
-            return Ok(self.expr(start, kind));
+            return self.expr(start, kind);
         }
         Err(self.err("Expecting an expression."))
     }
@@ -768,7 +784,7 @@ impl<'a> Parser<'a> {
             None
         };
         self.expect(b')', "Expecting a closing brace or an optional parameter.")?;
-        Ok(self.expr(
+        self.expr(
             start,
             ExprKind::Digits {
                 value: Box::new(value),
@@ -776,7 +792,7 @@ impl<'a> Parser<'a> {
                 decimals,
                 zeros,
             },
-        ))
+        )
     }
 
     fn parse_one_of(&mut self, start: usize) -> Result<Expr, PlaceholderError> {
@@ -818,13 +834,13 @@ impl<'a> Parser<'a> {
             b')',
             "Expecting a list of string patterns (simple text or rexep)",
         )?;
-        Ok(self.expr(
+        self.expr(
             start,
             ExprKind::OneOf {
                 value: Box::new(value),
                 patterns,
             },
-        ))
+        )
     }
 
     fn parse_interpolate(&mut self, start: usize) -> Result<Expr, PlaceholderError> {
@@ -847,13 +863,13 @@ impl<'a> Parser<'a> {
             let _ = self.eat(b',');
         }
         self.expect(b')', "Expecting an expression.")?;
-        Ok(self.expr(
+        self.expr(
             start,
             ExprKind::Interpolate {
                 x: Box::new(x),
                 points,
             },
-        ))
+        )
     }
 
     fn parse_regex(&mut self) -> Result<String, PlaceholderError> {

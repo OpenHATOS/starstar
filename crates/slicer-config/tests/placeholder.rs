@@ -707,3 +707,51 @@ fn reference_if_variable_cases() {
         assert_eq!(expand_vars(input, false), expected, "{input}");
     }
 }
+
+#[test]
+fn float_expansion_keeps_integer_zeros() {
+    assert_eq!(expand("{100000.0}"), "100000");
+    assert_eq!(expand("{10.0}"), "10");
+    assert_eq!(expand("{1.50}"), "1.5");
+}
+
+#[test]
+fn huge_repeat_is_rejected() {
+    assert!(
+        process(
+            "{local v = repeat(2000000000, \"abc\")}",
+            &scripting_config(),
+            &mut Context::new()
+        )
+        .is_err()
+    );
+    assert!(
+        process(
+            "{local v = repeat(2000000000, 1)}",
+            &scripting_config(),
+            &mut Context::new()
+        )
+        .is_err()
+    );
+    assert_eq!(expand("{local v = repeat(3, 1)}{v[2]}"), "1");
+}
+
+#[test]
+fn long_additive_chain_fails_cleanly() {
+    let chain = format!("{{1{}}}", "+1".repeat(200_000));
+    assert!(process(&chain, &scripting_config(), &mut Context::new()).is_err());
+    let parens = format!("{{{}1{}}}", "(".repeat(200_000), ")".repeat(200_000));
+    assert!(process(&parens, &scripting_config(), &mut Context::new()).is_err());
+    let short = format!("{{1{}}}", "+1".repeat(100));
+    assert_eq!(expand(&short), "101");
+    let nested = format!("{{{}1{}}}", "(".repeat(40), ")".repeat(40));
+    assert_eq!(expand(&nested), "1");
+    let ifs = format!("{}x{}", "{if true}".repeat(40), "{endif}".repeat(40));
+    assert_eq!(expand(&ifs), "x");
+    let deep_ifs = format!(
+        "{}x{}",
+        "{if true}".repeat(200_000),
+        "{endif}".repeat(200_000)
+    );
+    assert!(process(&deep_ifs, &scripting_config(), &mut Context::new()).is_err());
+}
