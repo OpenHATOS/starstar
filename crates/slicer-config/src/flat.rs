@@ -481,6 +481,12 @@ fn defaults() -> Result<BTreeMap<String, Value>, FlatError> {
     Ok(values)
 }
 
+impl crate::placeholder::ConfigView for FlatConfig {
+    fn get(&self, key: &str) -> Option<&Value> {
+        Self::get(self, key)
+    }
+}
+
 /// Why a flat configuration could not be produced.
 #[derive(Debug, thiserror::Error)]
 pub enum FlatError {

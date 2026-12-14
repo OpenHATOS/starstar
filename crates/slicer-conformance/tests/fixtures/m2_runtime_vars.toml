@@ -1,0 +1,18 @@
+# Runtime variables for M2 custom G-code gate tests that cannot be derived
+# solely from the config or simple golden markers.
+#
+# Keyed by corpus case `id` (or prefix before the entry hash).
+
+["smoke/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis"]
+# Source: derived from the reference `smoke` golden line:
+#   `M555 X119.4 Y95.4 W32 H15.2`
+# With `print_bed_max = [250, 210]` and MK4IS `start_gcode`:
+#   X = min(250, first_layer_print_min[0] + 32) - 32 => first_layer_print_min[0] = 119.4
+#   Y = max(0, first_layer_print_min[1]) - 4 => first_layer_print_min[1] = 99.4
+#   H = first_layer_print_max[1] - Y => first_layer_print_max[1] = 95.4 + 15.2 = 110.6
+# By symmetry of `cube-12mm.stl` centered at bed center (125, 105):
+#   first_layer_print_max[0] = 250 - 119.4 = 130.6
+#   first_layer_print_size = [130.6 - 119.4, 110.6 - 99.4] = [11.2, 11.2]
+first_layer_print_min = [119.4, 99.4]
+first_layer_print_max = [130.6, 110.6]
+first_layer_print_size = [11.2, 11.2]
