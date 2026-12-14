@@ -23,7 +23,7 @@ fn record() -> Recording {
 fn kernel_record_covers_the_required_oracle_functions() {
     let record = record();
     assert_ne!(record.note, "");
-    assert_eq!(record.cases.len(), 19);
+    assert_eq!(record.cases.len(), 27);
     let mut functions = BTreeSet::new();
     for case in &record.cases {
         functions.insert(case.request["fn"].as_str().expect("fn string"));
@@ -40,6 +40,7 @@ fn kernel_record_covers_the_required_oracle_functions() {
         "slice",
         "voronoi",
         "sort",
+        "nth_element",
     ] {
         assert!(functions.contains(required), "missing {required}");
     }
@@ -239,7 +240,7 @@ fn sort_oracle_cases_match_stl_compat() {
             .collect();
         assert_eq!(actual, expected, "case {}", case.name);
     }
-    assert!(tested >= 2, "expected at least 2 sort oracle cases");
+    assert_eq!(tested, 7, "expected all 7 sort oracle cases");
 }
 
 fn json_to_polygons(val: &serde_json::Value) -> starstar_slicer_geom::Polygons {
@@ -397,4 +398,124 @@ fn voronoi_oracle_cases_match() {
         );
     }
     assert_eq!(tested, 2);
+}
+
+#[test]
+fn mesh_and_slice_oracle_records_cover_every_corpus_model() {
+    use std::io::Read as _;
+    use std::path::PathBuf;
+
+    let corpus = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus");
+    let models_dir = corpus.join("models");
+    let mut model_names = BTreeSet::new();
+    for entry in std::fs::read_dir(&models_dir).expect("read corpus/models") {
+        let path = entry.expect("dir entry").path();
+        let ext = path
+            .extension()
+            .and_then(|s| s.to_str())
+            .map(str::to_ascii_lowercase);
+        if matches!(ext.as_deref(), Some("stl" | "obj")) {
+            let name = path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .expect("utf8 filename")
+                .to_owned();
+            model_names.insert(name);
+        }
+    }
+    assert!(
+        model_names.len() >= 22,
+        "expected at least 22 corpus models, got {}",
+        model_names.len()
+    );
+    assert!(
+        model_names.contains("ascii-cube-10mm.stl"),
+        "missing ASCII STL fixture ascii-cube-10mm.stl"
+    );
+
+    let compressed =
+        std::fs::File::open(corpus.join("oracle/mesh-kernels.json.zst")).expect("open zst");
+    let mut decoder = zstd::stream::read::Decoder::new(compressed).expect("zstd decoder");
+    let mut json_text = String::new();
+    decoder
+        .read_to_string(&mut json_text)
+        .expect("decompress mesh-kernels.json.zst");
+    let recording: Recording = serde_json::from_str(&json_text).expect("parse mesh-kernels");
+    assert_ne!(recording.note, "");
+
+    let mut repaired_models = BTreeSet::new();
+    let mut sliced_models = BTreeSet::new();
+    for case in &recording.cases {
+        verify_mesh_case(case, &mut repaired_models, &mut sliced_models);
+    }
+    assert_eq!(repaired_models, model_names);
+    assert_eq!(sliced_models, model_names);
+}
+
+fn verify_mesh_case(
+    case: &Case,
+    repaired_models: &mut BTreeSet<String>,
+    sliced_models: &mut BTreeSet<String>,
+) {
+    assert!(
+        case.response.get("error").is_none(),
+        "{} recorded an error: {:?}",
+        case.name,
+        case.response
+    );
+    let rel_path = case.request["path"].as_str().expect("path string");
+    let file_name = rel_path
+        .strip_prefix("models/")
+        .expect("models/ prefix")
+        .to_owned();
+    match case.request["fn"].as_str() {
+        Some("admesh_repair") => {
+            repaired_models.insert(file_name.clone());
+            let vertices = case.response["vertices"].as_array().expect("vertices");
+            let indices = case.response["indices"].as_array().expect("indices");
+            let stats = &case.response["stats"];
+            assert_eq!(
+                stats["number_of_facets"]
+                    .as_u64()
+                    .expect("number_of_facets"),
+                indices.len() as u64,
+                "{}",
+                case.name
+            );
+            assert_eq!(
+                stats["number_of_vertices"]
+                    .as_u64()
+                    .expect("number_of_vertices"),
+                vertices.len() as u64,
+                "{}",
+                case.name
+            );
+            assert!(!indices.is_empty(), "{}", case.name);
+            if file_name == "ascii-cube-10mm.stl" {
+                assert_eq!(stats["number_of_facets"], 12);
+                assert_eq!(stats["number_of_vertices"], 8);
+                assert_eq!(stats["open_edges"], 0);
+                let volume = stats["volume"].as_f64().expect("volume");
+                assert!((volume - 1000.0).abs() < 1e-2, "volume={volume}");
+            }
+        }
+        Some("slice_model") => {
+            sliced_models.insert(file_name);
+            let slices = case.response["slices"].as_array().expect("slices");
+            assert!(
+                slices.len() >= 5,
+                "{} has {} slices",
+                case.name,
+                slices.len()
+            );
+            assert!(
+                slices
+                    .iter()
+                    .any(|s| !s["polygons"].as_array().expect("polygons").is_empty()),
+                "{} had no non-empty slices",
+                case.name
+            );
+        }
+        other => panic!("unexpected mesh kernel {other:?}"),
+    }
 }

@@ -1,4 +1,7 @@
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -23,6 +26,8 @@
 #include "libslic3r/Model.hpp"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/Surface.hpp"
+#include "libslic3r/Format/STL.hpp"
+#include "libslic3r/Format/OBJ.hpp"
 #include "admesh/stl.h"
 
 using nlohmann::json;
@@ -267,6 +272,100 @@ static json fill_pattern(const json &req) {
     return {{"paths", polylines_json(fill->fill_surface(&surface, params))}};
 }
 
+static std::string resolve_model_path(const std::string &path) {
+    if (!path.empty() && path[0] != '/') {
+        if (const char *base = std::getenv("ORACLE_MODELS_DIR")) {
+            if (*base)
+                return std::string(base) + "/" + path;
+        }
+    }
+    return path;
+}
+
+static bool has_ext_ci(const std::string &path, const std::string &ext) {
+    if (path.size() < ext.size())
+        return false;
+    const size_t off = path.size() - ext.size();
+    for (size_t i = 0; i < ext.size(); ++i) {
+        if (std::tolower(static_cast<unsigned char>(path[off + i])) !=
+            std::tolower(static_cast<unsigned char>(ext[i])))
+            return false;
+    }
+    return true;
+}
+
+static TriangleMesh load_model_mesh(const std::string &raw_path) {
+    const std::string path = resolve_model_path(raw_path);
+    Model model;
+    bool ok = false;
+    if (has_ext_ci(path, ".stl"))
+        ok = load_stl(path.c_str(), &model);
+    else if (has_ext_ci(path, ".obj"))
+        ok = load_obj(path.c_str(), &model);
+    else
+        throw std::runtime_error("unsupported model extension: " + path);
+    if (!ok || model.objects.empty() || model.objects.front()->volumes.empty())
+        throw std::runtime_error("failed to load model: " + path);
+    return model.objects.front()->volumes.front()->mesh();
+}
+
+static json nth_element_items(const json &req) {
+    struct Item { double key; int id; };
+    std::vector<Item> items;
+    for (const auto &it : req.at("items"))
+        items.push_back({it.at("key").get<double>(), it.at("id").get<int>()});
+    const size_t nth = req.at("nth").get<size_t>();
+    if (nth >= items.size())
+        throw std::runtime_error("nth out of range");
+    std::nth_element(items.begin(), items.begin() + nth, items.end(),
+                     [](const Item &a, const Item &b) { return a.key < b.key; });
+    json ids = json::array();
+    for (const Item &it : items)
+        ids.push_back(it.id);
+    return {{"ids", std::move(ids)}, {"nth_id", items[nth].id}};
+}
+
+static json admesh_repair_model(const json &req) {
+    const TriangleMesh mesh = load_model_mesh(req.at("path").get<std::string>());
+    json vertices = json::array();
+    for (const stl_vertex &v : mesh.its.vertices)
+        vertices.push_back({v.x(), v.y(), v.z()});
+    json indices = json::array();
+    for (const stl_triangle_vertex_indices &f : mesh.its.indices)
+        indices.push_back({f.x(), f.y(), f.z()});
+    const TriangleMeshStats &st = mesh.stats();
+    json stats = {
+        {"number_of_facets", st.number_of_facets},
+        {"number_of_vertices", mesh.its.vertices.size()},
+        {"number_of_parts", st.number_of_parts},
+        {"open_edges", st.open_edges},
+        {"volume", st.volume},
+        {"min", {st.min.x(), st.min.y(), st.min.z()}},
+        {"max", {st.max.x(), st.max.y(), st.max.z()}},
+        {"size", {st.size.x(), st.size.y(), st.size.z()}},
+        {"repaired_errors", {
+            {"edges_fixed", st.repaired_errors.edges_fixed},
+            {"degenerate_facets", st.repaired_errors.degenerate_facets},
+            {"facets_removed", st.repaired_errors.facets_removed},
+            {"facets_reversed", st.repaired_errors.facets_reversed},
+            {"backwards_edges", st.repaired_errors.backwards_edges}
+        }}
+    };
+    return {{"vertices", std::move(vertices)}, {"indices", std::move(indices)}, {"stats", std::move(stats)}};
+}
+
+static json slice_model(const json &req) {
+    const TriangleMesh mesh = load_model_mesh(req.at("path").get<std::string>());
+    MeshSlicingParams params;
+    params.mode = static_cast<MeshSlicingParams::SlicingMode>(req.value("mode", 0));
+    json slices = json::array();
+    for (const auto &zj : req.at("zs")) {
+        const float z = zj.get<float>();
+        slices.push_back({{"z", z}, {"polygons", polygons_json(slice_mesh(mesh.its, z, params))}});
+    }
+    return {{"slices", std::move(slices)}};
+}
+
 static json sort_items(const json &req) {
     struct Item { double key; int id; };
     std::vector<Item> items;
@@ -290,6 +389,9 @@ int main() {
         else if (fn == "arachne_walls") out = arachne_walls(req);
         else if (fn == "fill_pattern") out = fill_pattern(req);
         else if (fn == "sort") out = sort_items(req);
+        else if (fn == "nth_element") out = nth_element_items(req);
+        else if (fn == "admesh_repair") out = admesh_repair_model(req);
+        else if (fn == "slice_model") out = slice_model(req);
         else throw std::runtime_error("unknown fn");
         std::cout << out.dump() << '\n';
     } catch (const std::exception &e) {
