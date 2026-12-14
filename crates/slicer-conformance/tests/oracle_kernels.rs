@@ -241,3 +241,115 @@ fn sort_oracle_cases_match_stl_compat() {
     }
     assert!(tested >= 2, "expected at least 2 sort oracle cases");
 }
+
+fn json_to_polygons(val: &serde_json::Value) -> starstar_slicer_geom::Polygons {
+    val.as_array()
+        .expect("polygons array")
+        .iter()
+        .map(|poly| {
+            let pts = poly
+                .as_array()
+                .expect("polygon points")
+                .iter()
+                .map(|pt| {
+                    starstar_slicer_geom::Point::new_scale(
+                        pt[0].as_f64().expect("x"),
+                        pt[1].as_f64().expect("y"),
+                    )
+                })
+                .collect();
+            starstar_slicer_geom::Polygon::new(pts)
+        })
+        .collect()
+}
+
+fn polygons_to_json(polys: &[starstar_slicer_geom::Polygon]) -> serde_json::Value {
+    serde_json::Value::Array(
+        polys
+            .iter()
+            .map(|p| {
+                serde_json::Value::Array(
+                    p.points
+                        .iter()
+                        .map(|pt| serde_json::json!([pt.x, pt.y]))
+                        .collect(),
+                )
+            })
+            .collect(),
+    )
+}
+
+fn expolygons_to_json(exps: &[starstar_slicer_geom::ExPolygon]) -> serde_json::Value {
+    serde_json::Value::Array(
+        exps.iter()
+            .map(|e| {
+                serde_json::json!({
+                    "contour": polygons_to_json(std::slice::from_ref(&e.contour))[0],
+                    "holes": polygons_to_json(&e.holes),
+                })
+            })
+            .collect(),
+    )
+}
+
+#[test]
+fn clipper_offset_oracle_cases_match() {
+    use starstar_slicer_geom::clipper::JoinType;
+    use starstar_slicer_geom::clipper_utils::offset;
+
+    let record = record();
+    let mut tested = 0usize;
+    for case in &record.cases {
+        if case.request["fn"].as_str() != Some("clipper_offset") {
+            continue;
+        }
+        tested += 1;
+        let polygons = json_to_polygons(&case.request["polygons"]);
+        #[allow(clippy::cast_possible_truncation)]
+        let delta = case.request["delta"].as_f64().unwrap_or(0.0) as f32;
+        let join = match case.request["join"].as_i64().unwrap_or(0) {
+            0 => JoinType::Square,
+            1 => JoinType::Round,
+            2 => JoinType::Miter,
+            other => panic!("unexpected join {other}"),
+        };
+        let miter = case.request["miter"].as_f64().unwrap_or(2.0);
+        let actual = polygons_to_json(&offset(&polygons, delta, join, miter));
+        assert_eq!(actual, case.response["polygons"], "case {}", case.name);
+    }
+    assert_eq!(tested, 5);
+}
+
+#[test]
+fn clipper_boolean_oracle_cases_match() {
+    use starstar_slicer_geom::clipper::PolyFillType;
+    use starstar_slicer_geom::clipper_utils::{ApplySafetyOffset, diff, intersection, union_ex};
+
+    let record = record();
+    let mut tested = 0usize;
+    for case in &record.cases {
+        if case.request["fn"].as_str() != Some("clipper_boolean") {
+            continue;
+        }
+        tested += 1;
+        let subject = json_to_polygons(&case.request["subject"]);
+        let clip = json_to_polygons(&case.request["clip"]);
+        match case.request["op"].as_str().expect("op") {
+            "union" => {
+                let actual = expolygons_to_json(&union_ex(&subject, &clip, PolyFillType::NonZero));
+                assert_eq!(actual, case.response["expolygons"], "case {}", case.name);
+            }
+            "intersection" => {
+                let actual =
+                    polygons_to_json(&intersection(&subject, &clip, ApplySafetyOffset::No));
+                assert_eq!(actual, case.response["polygons"], "case {}", case.name);
+            }
+            "difference" => {
+                let actual = polygons_to_json(&diff(&subject, &clip, ApplySafetyOffset::No));
+                assert_eq!(actual, case.response["polygons"], "case {}", case.name);
+            }
+            other => panic!("unexpected op {other}"),
+        }
+    }
+    assert_eq!(tested, 6);
+}
