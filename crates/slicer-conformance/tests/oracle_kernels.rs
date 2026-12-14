@@ -353,3 +353,48 @@ fn clipper_boolean_oracle_cases_match() {
     }
     assert_eq!(tested, 6);
 }
+
+#[test]
+fn voronoi_oracle_cases_match() {
+    use starstar_slicer_geom::Point;
+    use starstar_slicer_geom::voronoi::VoronoiDiagram;
+
+    let record = record();
+    let mut tested = 0usize;
+    for case in &record.cases {
+        if case.request["fn"].as_str() != Some("voronoi") {
+            continue;
+        }
+        tested += 1;
+        #[allow(clippy::cast_possible_truncation)]
+        let points: Vec<Point> = case.request["points"]
+            .as_array()
+            .expect("points array")
+            .iter()
+            .map(|pt| {
+                Point::new(
+                    pt[0].as_f64().expect("x") as i32,
+                    pt[1].as_f64().expect("y") as i32,
+                )
+            })
+            .collect();
+        let vd = VoronoiDiagram::from_points(&points).expect("voronoi build");
+        let actual: Vec<serde_json::Value> = vd
+            .cell_records()
+            .into_iter()
+            .map(|cell| {
+                serde_json::json!({
+                    "source": cell.source,
+                    "edges": cell.edges,
+                })
+            })
+            .collect();
+        assert_eq!(
+            serde_json::Value::Array(actual),
+            case.response["cells"],
+            "case {}",
+            case.name
+        );
+    }
+    assert_eq!(tested, 2);
+}

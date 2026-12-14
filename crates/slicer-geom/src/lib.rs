@@ -17,6 +17,7 @@ use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 pub mod clipper;
 pub mod clipper_utils;
 pub mod stl_compat;
+pub mod voronoi;
 
 /// `coord_t` of `libslic3r.h`.
 pub type Coord = i32;
