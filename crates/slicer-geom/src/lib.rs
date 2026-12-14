@@ -14,6 +14,7 @@
 
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
+pub mod clipper;
 pub mod stl_compat;
 
 /// `coord_t` of `libslic3r.h`.
