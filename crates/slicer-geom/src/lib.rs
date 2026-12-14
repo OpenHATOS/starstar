@@ -112,7 +112,7 @@ impl Point {
     #[must_use]
     pub fn norm(self) -> Coordf {
         let (x, y) = self.to_f64();
-        x.hypot(y)
+        (x * x + y * y).sqrt()
     }
 }
 
@@ -181,6 +181,19 @@ impl Polygon {
         Self { points }
     }
 
+    /// `Polygon::length`: perimeter length in scaled units.
+    #[must_use]
+    pub fn length(&self) -> Coordf {
+        let mut l = 0.0;
+        if self.points.len() > 1 {
+            l = (self.points[self.points.len() - 1] - self.points[0]).norm();
+            for i in 1..self.points.len() {
+                l += (self.points[i] - self.points[i - 1]).norm();
+            }
+        }
+        l
+    }
+
     /// `Polygon::area`: `0.5 * sum(cross2(p1, p2))` in doubles.
     #[must_use]
     pub fn area(&self) -> Coordf {
@@ -193,6 +206,12 @@ impl Polygon {
         clipper_area(&self.points) >= 0.0
     }
 
+    /// `Polygon::is_clockwise`.
+    #[must_use]
+    pub fn is_clockwise(&self) -> bool {
+        !self.is_counter_clockwise()
+    }
+
     /// `Polygon::make_counter_clockwise`.
     pub fn make_counter_clockwise(&mut self) -> bool {
         if self.is_counter_clockwise() {
@@ -201,6 +220,22 @@ impl Polygon {
             self.points.reverse();
             true
         }
+    }
+
+    /// `Polygon::make_clockwise`.
+    pub fn make_clockwise(&mut self) -> bool {
+        if self.is_counter_clockwise() {
+            self.points.reverse();
+            true
+        } else {
+            false
+        }
+    }
+
+    /// `Polygon::is_valid`: at least 3 vertices.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        self.points.len() >= 3
     }
 
     /// `get_extents(polygon)`.
@@ -244,10 +279,28 @@ pub struct ExPolygon {
 }
 
 impl ExPolygon {
-    /// The signed contour area minus the hole areas.
+    /// `ExPolygon::area`: contour area minus hole areas (holes have negative area).
     #[must_use]
     pub fn area(&self) -> Coordf {
-        self.contour.area() - self.holes.iter().map(Polygon::area).sum::<Coordf>()
+        let mut a = self.contour.area();
+        for hole in &self.holes {
+            a -= -hole.area();
+        }
+        a
+    }
+
+    /// `ExPolygon::is_valid`: valid CCW contour and valid CW holes.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        if !self.contour.is_valid() || !self.contour.is_counter_clockwise() {
+            return false;
+        }
+        for hole in &self.holes {
+            if !hole.is_valid() || hole.is_counter_clockwise() {
+                return false;
+            }
+        }
+        true
     }
 
     /// `get_extents(ex)`.
@@ -442,16 +495,62 @@ mod tests {
             Point::new(3_000_000, 3_000_000),
             Point::new(0, 3_000_000),
         ]);
+        // Holes in PrusaSlicer are clockwise (negative area).
         let hole = Polygon::new(vec![
             Point::new(1_000_000, 1_000_000),
-            Point::new(2_000_000, 1_000_000),
-            Point::new(2_000_000, 2_000_000),
             Point::new(1_000_000, 2_000_000),
+            Point::new(2_000_000, 2_000_000),
+            Point::new(2_000_000, 1_000_000),
         ]);
         let expolygon = ExPolygon {
             contour,
             holes: vec![hole],
         };
+        assert!(expolygon.is_valid());
         assert!((expolygon.area() - 8.0e12).abs() < 1e-6);
+    }
+
+    #[test]
+    fn polygon_orientation_length_and_validity() {
+        let mut square = Polygon::new(vec![
+            Point::new(0, 0),
+            Point::new(1_000_000, 0),
+            Point::new(1_000_000, 1_000_000),
+            Point::new(0, 1_000_000),
+        ]);
+        assert!(square.is_valid());
+        assert!(!square.is_clockwise());
+        assert!((square.length() - 4.0e6).abs() < 1e-6);
+
+        assert!(square.make_clockwise());
+        assert!(square.is_clockwise());
+        assert!(!square.make_clockwise());
+
+        let degenerate = Polygon::new(vec![Point::new(0, 0), Point::new(1_000_000, 0)]);
+        assert!(!degenerate.is_valid());
+    }
+
+    #[test]
+    fn expolygon_is_valid_checks_winding() {
+        let ccw = Polygon::new(vec![
+            Point::new(0, 0),
+            Point::new(3_000_000, 0),
+            Point::new(3_000_000, 3_000_000),
+            Point::new(0, 3_000_000),
+        ]);
+        let mut cw = ccw.clone();
+        cw.make_clockwise();
+
+        let invalid_contour = ExPolygon {
+            contour: cw.clone(),
+            holes: vec![],
+        };
+        assert!(!invalid_contour.is_valid());
+
+        let invalid_hole = ExPolygon {
+            contour: ccw.clone(),
+            holes: vec![ccw],
+        };
+        assert!(!invalid_hole.is_valid());
     }
 }
