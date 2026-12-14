@@ -4,7 +4,7 @@
 
 use super::{Coord, IntPoint};
 
-pub(crate) const PI: f64 = 3.141_592_653_589_793_238;
+pub(crate) const PI: f64 = std::f64::consts::PI;
 pub(crate) const TWO_PI: f64 = PI * 2.0;
 pub(crate) const DEF_ARC_TOLERANCE: f64 = 0.25;
 
@@ -143,7 +143,6 @@ pub(crate) struct OutRec {
     pub is_hole: bool,
     pub is_open: bool,
     pub first_left: Option<usize>,
-    pub poly_nd: Option<usize>,
     pub pts: Option<usize>,
     pub bottom_pt: Option<usize>,
 }

@@ -2,10 +2,10 @@
 //!
 //! Translated from `src/clipper/clipper.cpp:3345-3777` of `PrusaSlicer` `version_2.9.7`.
 
-use super::types::{near_zero, round_coord, DoublePoint, DEF_ARC_TOLERANCE, PI, TWO_PI};
+use super::types::{DEF_ARC_TOLERANCE, DoublePoint, PI, TWO_PI, near_zero, round_coord};
 use super::{
-    orientation, reverse_path, ClipType, Clipper, EndType, IntPoint, JoinType, Path, Paths,
-    PolyFillType, PolyNode, PolyTree, PolyType,
+    ClipType, Clipper, EndType, IntPoint, JoinType, Path, Paths, PolyFillType, PolyNode, PolyTree,
+    PolyType, orientation, reverse_path,
 };
 
 fn get_unit_normal(pt1: IntPoint, pt2: IntPoint) -> DoublePoint {
@@ -445,8 +445,8 @@ impl ClipperOffset {
         self.sin_a =
             self.normals[k_idx].x * self.normals[j].y - self.normals[j].x * self.normals[k_idx].y;
         if (self.sin_a * self.delta).abs() < 1.0 {
-            let cos_a =
-                self.normals[k_idx].x * self.normals[j].x + self.normals[j].y * self.normals[k_idx].y;
+            let cos_a = self.normals[k_idx].x * self.normals[j].x
+                + self.normals[j].y * self.normals[k_idx].y;
             if cos_a > 0.0 {
                 self.dest_poly.push(IntPoint::new(
                     round_coord(f64::from(self.src_poly[j].x) + self.normals[k_idx].x * self.delta),
@@ -454,10 +454,8 @@ impl ClipperOffset {
                 ));
                 return;
             }
-        } else if self.sin_a > 1.0 {
-            self.sin_a = 1.0;
-        } else if self.sin_a < -1.0 {
-            self.sin_a = -1.0;
+        } else {
+            self.sin_a = self.sin_a.clamp(-1.0, 1.0);
         }
 
         if self.sin_a * self.delta < 0.0 {

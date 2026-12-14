@@ -2,6 +2,18 @@
 //!
 //! Translated from `src/clipper/clipper.{hpp,cpp}` of `PrusaSlicer` `version_2.9.7`.
 
+#![allow(
+    clippy::collapsible_if,
+    clippy::comparison_chain,
+    clippy::if_not_else,
+    clippy::if_same_then_else,
+    clippy::items_after_statements,
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::struct_excessive_bools,
+    clippy::too_many_lines
+)]
+
 mod engine;
 mod offset;
 mod types;
@@ -298,7 +310,11 @@ pub fn point_in_polygon(pt: IntPoint, path: &[IntPoint]) -> i32 {
 
 /// `ClipperLib::SimplifyPolygon`.
 #[must_use]
-pub fn simplify_polygon(in_poly: &[IntPoint], fill_type: PolyFillType, strictly_simple: bool) -> Paths {
+pub fn simplify_polygon(
+    in_poly: &[IntPoint],
+    fill_type: PolyFillType,
+    strictly_simple: bool,
+) -> Paths {
     let mut c = Clipper::new(0);
     c.set_strictly_simple(strictly_simple);
     c.add_path(in_poly, PolyType::Subject, true);
@@ -309,7 +325,11 @@ pub fn simplify_polygon(in_poly: &[IntPoint], fill_type: PolyFillType, strictly_
 
 /// `ClipperLib::SimplifyPolygons`.
 #[must_use]
-pub fn simplify_polygons(in_polys: &[Path], fill_type: PolyFillType, strictly_simple: bool) -> Paths {
+pub fn simplify_polygons(
+    in_polys: &[Path],
+    fill_type: PolyFillType,
+    strictly_simple: bool,
+) -> Paths {
     let mut c = Clipper::new(0);
     c.set_strictly_simple(strictly_simple);
     c.add_paths(in_polys, PolyType::Subject, true);
@@ -432,7 +452,6 @@ pub fn clean_polygons(in_polys: &[Path], distance: f64) -> Paths {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum NodeType {
     Any,
-    Open,
     Closed,
 }
 
@@ -440,7 +459,6 @@ fn add_poly_node_to_paths(node: &PolyNode, node_type: NodeType, paths: &mut Path
     let matches = match node_type {
         NodeType::Any => true,
         NodeType::Closed => !node.is_open(),
-        NodeType::Open => return,
     };
     if !node.contour.is_empty() && matches {
         paths.push(node.contour.clone());

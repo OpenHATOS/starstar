@@ -4,18 +4,17 @@
 
 use std::collections::BinaryHeap;
 
-use crate::stl_compat::sort_by;
 use crate::Coord;
+use crate::stl_compat::sort_by;
 
 use super::types::{
-    get_dx, get_overlap, horz_segments_overlap, intersect_point, is_horizontal,
+    Direction, EdgeSide, HORIZONTAL, IntersectNode, Join, LocalMinimum, OutPt, OutRec, SKIP, TEdge,
+    UNASSIGNED, get_dx, get_overlap, horz_segments_overlap, intersect_point, is_horizontal,
     pt2_is_between_pt1_and_pt3, slopes_equal_3, slopes_equal_4, slopes_equal_edges, top_x,
-    Direction, EdgeSide, IntersectNode, Join, LocalMinimum, OutPt, OutRec, TEdge, HORIZONTAL,
-    SKIP, UNASSIGNED,
 };
 use super::{
-    init_options, ClipType, IntPoint, IntRect, Path, Paths, PolyFillType, PolyNode, PolyTree,
-    PolyType, ZFillCallback,
+    ClipType, IntPoint, IntRect, Path, Paths, PolyFillType, PolyNode, PolyTree, PolyType,
+    ZFillCallback, init_options,
 };
 
 /// `ClipperLib::Clipper` (`clipper.hpp:417-535`).
@@ -200,11 +199,7 @@ impl Clipper {
                 result.top = result.top.min(self.edges[e].top.y);
             }
         }
-        if any {
-            result
-        } else {
-            IntRect::default()
-        }
+        if any { result } else { IntRect::default() }
     }
 
     pub fn execute_paths(
@@ -316,7 +311,8 @@ impl Clipper {
             }
         }
 
-        if (!closed && e == self.edges[e].next) || (closed && self.edges[e].prev == self.edges[e].next)
+        if (!closed && e == self.edges[e].next)
+            || (closed && self.edges[e].prev == self.edges[e].next)
         {
             self.edges.truncate(base);
             return false;
@@ -426,7 +422,11 @@ impl Clipper {
                 Some(right_bound)
             };
             self.minima_list.push(LocalMinimum {
-                y: self.edges[e_prev].bot.y.min(self.edges[left_bound].bot.y).max(self.edges[left_bound].bot.y),
+                y: self.edges[e_prev]
+                    .bot
+                    .y
+                    .min(self.edges[left_bound].bot.y)
+                    .max(self.edges[left_bound].bot.y),
                 left_bound: lb_opt,
                 right_bound: rb_opt,
             });
@@ -882,11 +882,7 @@ impl Clipper {
                         edge_wd
                     }
                 } else if edge_wd == 0 {
-                    if e_wc < 0 {
-                        e_wc - 1
-                    } else {
-                        e_wc + 1
-                    }
+                    if e_wc < 0 { e_wc - 1 } else { e_wc + 1 }
                 } else if e_wd * edge_wd < 0 {
                     e_wc
                 } else {
@@ -1003,31 +999,30 @@ impl Clipper {
     }
 
     fn add_local_min_poly(&mut self, e1: usize, e2: usize, pt: IntPoint) -> usize {
-        let (result, e, prev_e_opt) = if is_horizontal(&self.edges[e2])
-            || self.edges[e1].dx > self.edges[e2].dx
-        {
-            let res = self.add_out_pt(e1, pt);
-            self.edges[e2].out_idx = self.edges[e1].out_idx;
-            self.edges[e1].side = EdgeSide::Left;
-            self.edges[e2].side = EdgeSide::Right;
-            let prev = if self.edges[e1].prev_in_ael == Some(e2) {
-                self.edges[e2].prev_in_ael
+        let (result, e, prev_e_opt) =
+            if is_horizontal(&self.edges[e2]) || self.edges[e1].dx > self.edges[e2].dx {
+                let res = self.add_out_pt(e1, pt);
+                self.edges[e2].out_idx = self.edges[e1].out_idx;
+                self.edges[e1].side = EdgeSide::Left;
+                self.edges[e2].side = EdgeSide::Right;
+                let prev = if self.edges[e1].prev_in_ael == Some(e2) {
+                    self.edges[e2].prev_in_ael
+                } else {
+                    self.edges[e1].prev_in_ael
+                };
+                (res, e1, prev)
             } else {
-                self.edges[e1].prev_in_ael
+                let res = self.add_out_pt(e2, pt);
+                self.edges[e1].out_idx = self.edges[e2].out_idx;
+                self.edges[e1].side = EdgeSide::Right;
+                self.edges[e2].side = EdgeSide::Left;
+                let prev = if self.edges[e2].prev_in_ael == Some(e1) {
+                    self.edges[e1].prev_in_ael
+                } else {
+                    self.edges[e2].prev_in_ael
+                };
+                (res, e2, prev)
             };
-            (res, e1, prev)
-        } else {
-            let res = self.add_out_pt(e2, pt);
-            self.edges[e1].out_idx = self.edges[e2].out_idx;
-            self.edges[e1].side = EdgeSide::Right;
-            self.edges[e2].side = EdgeSide::Left;
-            let prev = if self.edges[e2].prev_in_ael == Some(e1) {
-                self.edges[e1].prev_in_ael
-            } else {
-                self.edges[e2].prev_in_ael
-            };
-            (res, e2, prev)
-        };
 
         if let Some(prev_e) = prev_e_opt {
             if self.edges[prev_e].out_idx >= 0
@@ -1714,7 +1709,6 @@ impl Clipper {
             is_hole: false,
             is_open: false,
             first_left: None,
-            poly_nd: None,
             pts: None,
             bottom_pt: None,
         });
@@ -2616,7 +2610,8 @@ impl Clipper {
             let p_cur = self.out_pts[op].pt;
             let p_next = self.out_pts[next].pt;
             if p_next.y == pt.y
-                && (p_next.x == pt.x || (p_cur.y == pt.y && ((p_next.x > pt.x) == (p_cur.x < pt.x))))
+                && (p_next.x == pt.x
+                    || (p_cur.y == pt.y && ((p_next.x > pt.x) == (p_cur.x < pt.x))))
             {
                 return -1;
             }
@@ -3074,8 +3069,7 @@ impl Clipper {
                 } else if self.poly2_contains_poly1(pts1, pts2) {
                     self.poly_outs[out_rec2_new].is_hole = self.poly_outs[out_rec1].is_hole;
                     self.poly_outs[out_rec1].is_hole = !self.poly_outs[out_rec2_new].is_hole;
-                    self.poly_outs[out_rec2_new].first_left =
-                        self.poly_outs[out_rec1].first_left;
+                    self.poly_outs[out_rec2_new].first_left = self.poly_outs[out_rec1].first_left;
                     self.poly_outs[out_rec1].first_left = Some(out_rec2_new);
                     if self.using_poly_tree {
                         self.fixup_first_lefts2(out_rec1, out_rec2_new);
@@ -3087,8 +3081,7 @@ impl Clipper {
                     }
                 } else {
                     self.poly_outs[out_rec2_new].is_hole = self.poly_outs[out_rec1].is_hole;
-                    self.poly_outs[out_rec2_new].first_left =
-                        self.poly_outs[out_rec1].first_left;
+                    self.poly_outs[out_rec2_new].first_left = self.poly_outs[out_rec1].first_left;
                     if self.using_poly_tree {
                         self.fixup_first_lefts1(out_rec1, out_rec2_new);
                     }

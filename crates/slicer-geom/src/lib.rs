@@ -15,6 +15,7 @@
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
 pub mod clipper;
+pub mod clipper_utils;
 pub mod stl_compat;
 
 /// `coord_t` of `libslic3r.h`.
@@ -256,6 +257,9 @@ pub type Polygons = Vec<Polygon>;
 pub struct Polyline {
     pub points: Points,
 }
+
+/// `Polylines`.
+pub type Polylines = Vec<Polyline>;
 
 impl Polyline {
     /// A polyline over `points`.
