@@ -161,14 +161,15 @@ impl Clipper {
         };
         let mut any = false;
         for lm in &self.minima_list {
+            if !any {
+                result.left = Coord::MAX;
+                result.top = Coord::MAX;
+                result.right = Coord::MIN;
+                result.bottom = Coord::MIN;
+                any = true;
+            }
+            result.bottom = result.bottom.max(lm.y);
             if let Some(lb) = lm.left_bound {
-                if !any {
-                    result.left = self.edges[lb].bot.x;
-                    result.top = self.edges[lb].bot.y;
-                    result.right = self.edges[lb].bot.x;
-                    result.bottom = self.edges[lb].bot.y;
-                    any = true;
-                }
                 result.bottom = result.bottom.max(self.edges[lb].bot.y);
             }
             for start in [lm.left_bound, lm.right_bound].into_iter().flatten() {
@@ -2620,8 +2621,10 @@ impl Clipper {
                     if p_next.x > pt.x {
                         result = 1 - result;
                     } else {
-                        let d = i64::from(p_cur.x - pt.x) * i64::from(p_next.y - pt.y)
-                            - i64::from(p_next.x - pt.x) * i64::from(p_cur.y - pt.y);
+                        let d = i128::from(i64::from(p_cur.x) - i64::from(pt.x))
+                            * i128::from(i64::from(p_next.y) - i64::from(pt.y))
+                            - i128::from(i64::from(p_next.x) - i64::from(pt.x))
+                                * i128::from(i64::from(p_cur.y) - i64::from(pt.y));
                         if d == 0 {
                             return -1;
                         }
@@ -2630,8 +2633,10 @@ impl Clipper {
                         }
                     }
                 } else if p_next.x > pt.x {
-                    let d = i64::from(p_cur.x - pt.x) * i64::from(p_next.y - pt.y)
-                        - i64::from(p_next.x - pt.x) * i64::from(p_cur.y - pt.y);
+                    let d = i128::from(i64::from(p_cur.x) - i64::from(pt.x))
+                        * i128::from(i64::from(p_next.y) - i64::from(pt.y))
+                        - i128::from(i64::from(p_next.x) - i64::from(pt.x))
+                            * i128::from(i64::from(p_cur.y) - i64::from(pt.y));
                     if d == 0 {
                         return -1;
                     }

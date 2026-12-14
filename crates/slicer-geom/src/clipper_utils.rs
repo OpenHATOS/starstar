@@ -2,6 +2,13 @@
 //!
 //! Translated from `src/libslic3r/ClipperUtils.{hpp,cpp}` of `PrusaSlicer`
 //! `version_2.9.7`.
+//!
+//! Upstream `ClipperUtils` notices:
+//! Copyright (c) Prusa Research 2016 - 2023 Tomáš Mészáros, Vojtěch Bubník,
+//!   Pavel Mikuš, Lukáš Matěna, Lukáš Hejl, Filip Sykala
+//! Copyright (c) Slic3r 2013 - 2015 Alessandro Ranellucci
+//! Copyright (c) 2015 Maksim Derbasov
+//! Released under the terms of the `AGPLv3` or higher.
 
 use crate::clipper::{
     ClipType, Clipper, ClipperOffset, EndType, IntPoint, JoinType, Path, Paths, PolyFillType,
@@ -129,8 +136,7 @@ pub fn raw_offset(
     } else {
         co.miter_limit = miter_limit;
     }
-    co.shortest_edge_length =
-        f64::from((offset * CLIPPER_OFFSET_SHORTEST_EDGE_FACTOR as f32).abs());
+    co.shortest_edge_length = (f64::from(offset) * CLIPPER_OFFSET_SHORTEST_EDGE_FACTOR).abs();
 
     let mut out = Vec::with_capacity(paths.len());
     let mut out_this = Paths::new();
