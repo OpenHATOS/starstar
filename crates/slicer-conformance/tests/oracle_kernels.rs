@@ -208,3 +208,36 @@ fn sort_record_is_ordered() {
         .expect("sort case");
     assert_eq!(case.response["ids"], serde_json::json!([4, 2, 3, 1, 5]));
 }
+
+#[test]
+fn sort_oracle_cases_match_stl_compat() {
+    let record = record();
+    let mut tested = 0usize;
+    for case in &record.cases {
+        if case.request["fn"].as_str() != Some("sort") {
+            continue;
+        }
+        tested += 1;
+        let mut items: Vec<(f64, i64)> = case.request["items"]
+            .as_array()
+            .expect("items array")
+            .iter()
+            .map(|entry| {
+                (
+                    entry["key"].as_f64().expect("numeric key"),
+                    entry["id"].as_i64().expect("integer id"),
+                )
+            })
+            .collect();
+        starstar_slicer_geom::stl_compat::sort_by(&mut items, |a, b| a.0 < b.0);
+        let actual: Vec<i64> = items.into_iter().map(|(_, id)| id).collect();
+        let expected: Vec<i64> = case.response["ids"]
+            .as_array()
+            .expect("ids array")
+            .iter()
+            .map(|v| v.as_i64().expect("integer id"))
+            .collect();
+        assert_eq!(actual, expected, "case {}", case.name);
+    }
+    assert!(tested >= 2, "expected at least 2 sort oracle cases");
+}

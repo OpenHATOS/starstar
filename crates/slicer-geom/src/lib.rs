@@ -14,6 +14,8 @@
 
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
+pub mod stl_compat;
+
 /// `coord_t` of `libslic3r.h`.
 pub type Coord = i32;
 /// `coordf_t` of `libslic3r.h`.

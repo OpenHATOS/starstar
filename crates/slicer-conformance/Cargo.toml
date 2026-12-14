@@ -23,6 +23,7 @@ tempfile.workspace = true
 
 [dev-dependencies]
 starstar-slicer-config = { path = "../slicer-config" }
+starstar-slicer-geom = { path = "../slicer-geom" }
 
 [lints.rust]
 unsafe_code = "forbid"
