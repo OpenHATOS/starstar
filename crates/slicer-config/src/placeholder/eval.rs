@@ -68,6 +68,32 @@ pub(crate) fn eval_boolean(
 }
 
 impl Env<'_> {
+    /// Unescapes a string literal when its branch runs.
+    fn string_literal(&self, raw: &str, at: usize) -> Result<E, PlaceholderError> {
+        let mut out = String::new();
+        let mut chars = raw.char_indices();
+        while let Some((index, ch)) = chars.next() {
+            if ch != '\\' {
+                out.push(ch);
+                continue;
+            }
+            match chars.next() {
+                Some((_, 'n')) => out.push('\n'),
+                Some((_, 'r')) => out.push('\r'),
+                Some((_, '"')) => out.push('"'),
+                Some((_, '\\')) => out.push('\\'),
+                _ => {
+                    return Err(error_at(
+                        self.src,
+                        at + index + 1,
+                        "Invalid escape sequence",
+                    ));
+                }
+            }
+        }
+        Ok(E::Str(out))
+    }
+
     fn fail(&self, span: Span, message: &str) -> PlaceholderError {
         error_at(self.src, span.start, message)
     }
@@ -146,7 +172,7 @@ impl Env<'_> {
             ExprKind::Int(value) => Ok(E::Int(*value)),
             ExprKind::Float(value) => Ok(E::Float(*value)),
             ExprKind::Bool(value) => Ok(E::Bool(*value)),
-            ExprKind::Str(value) => Ok(E::Str(value.clone())),
+            ExprKind::Str(value, at) => self.string_literal(value, *at),
             ExprKind::Var(var) => self.read_var(var),
             ExprKind::Neg(inner) => match self.eval(inner)? {
                 E::Int(value) => Ok(E::Int(value.wrapping_neg())),
@@ -934,6 +960,12 @@ impl Env<'_> {
         }
         let element = self.eval(value)?;
         let count = usize::try_from(count).unwrap_or(0);
+        // The destination may store each element as text, so bound by the
+        // largest representation: a `String` header plus its bytes.
+        let per_element = std::mem::size_of::<String>() + element.to_text().len();
+        if count.saturating_mul(per_element) > REPEAT_SIZE_LIMIT {
+            return Err(self.fail(count_expr.span, "Too many elements to fill a vector with."));
+        }
         Ok((element, count))
     }
 
@@ -1537,6 +1569,8 @@ fn format_fixed(value: f64, decimals: usize) -> String {
 /// Backtracking and compiled-automaton bounds for placeholder regexes.
 const REGEX_BACKTRACK_LIMIT: usize = 1_000_000;
 const REGEX_SIZE_LIMIT: usize = 1 << 20;
+/// Most bytes of element storage one `repeat(count, value)` may allocate.
+const REPEAT_SIZE_LIMIT: usize = 64 << 20;
 
 fn regex_match(text: &str, pattern: &str) -> Result<bool, String> {
     let regex = compile_regex(&format!(r"(?s:\A(?:{pattern})\z)")).or_else(|_| {
