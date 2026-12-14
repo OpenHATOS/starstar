@@ -35,7 +35,7 @@ impl Expr {
             var.index.as_ref().map_or(0, |index| index.depth)
         }
         let children = match kind {
-            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) | ExprKind::Str(_) => 0,
+            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) | ExprKind::Str(..) => 0,
             ExprKind::Var(v) | ExprKind::IsNil(v) | ExprKind::Empty(v) | ExprKind::Size(v) => {
                 var(v)
             }
@@ -97,7 +97,8 @@ pub(crate) enum ExprKind {
     Int(i32),
     Float(f64),
     Bool(bool),
-    Str(String),
+    /// Raw (still escaped) text and the byte offset of its first character.
+    Str(String, usize),
     Var(VarRef),
     Neg(Box<Expr>),
     Plus(Box<Expr>),

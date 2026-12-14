@@ -114,7 +114,10 @@ pub fn evaluate_boolean_expression(
 }
 
 pub(crate) fn error_at(src: &str, at: usize, message: &str) -> PlaceholderError {
-    let at = at.min(src.len());
+    let mut at = at.min(src.len());
+    while !src.is_char_boundary(at) {
+        at -= 1;
+    }
     let line_nr = src[..at].bytes().filter(|byte| *byte == b'\n').count() + 1;
     let line_start = src[..at].rfind('\n').map_or(0, |pos| pos + 1);
     let line_end = src[at..].find('\n').map_or(src.len(), |pos| at + pos);

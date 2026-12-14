@@ -69,7 +69,7 @@ pub(crate) fn eval_boolean(
 
 impl Env<'_> {
     /// Unescapes a string literal when its branch runs.
-    fn string_literal(&self, raw: &str, span: Span) -> Result<E, PlaceholderError> {
+    fn string_literal(&self, raw: &str, at: usize) -> Result<E, PlaceholderError> {
         let mut out = String::new();
         let mut chars = raw.char_indices();
         while let Some((index, ch)) = chars.next() {
@@ -83,8 +83,9 @@ impl Env<'_> {
                 Some((_, '"')) => out.push('"'),
                 Some((_, '\\')) => out.push('\\'),
                 _ => {
-                    return Err(self.fail(
-                        Span::new(span.start + 1 + index, span.start + 2 + index),
+                    return Err(error_at(
+                        self.src,
+                        at + index + 1,
                         "Invalid escape sequence",
                     ));
                 }
@@ -171,7 +172,7 @@ impl Env<'_> {
             ExprKind::Int(value) => Ok(E::Int(*value)),
             ExprKind::Float(value) => Ok(E::Float(*value)),
             ExprKind::Bool(value) => Ok(E::Bool(*value)),
-            ExprKind::Str(value) => self.string_literal(value, expr.span),
+            ExprKind::Str(value, at) => self.string_literal(value, *at),
             ExprKind::Var(var) => self.read_var(var),
             ExprKind::Neg(inner) => match self.eval(inner)? {
                 E::Int(value) => Ok(E::Int(value.wrapping_neg())),

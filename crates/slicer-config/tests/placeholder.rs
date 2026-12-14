@@ -755,3 +755,20 @@ fn long_additive_chain_fails_cleanly() {
     );
     assert!(process(&deep_ifs, &scripting_config(), &mut Context::new()).is_err());
 }
+
+#[test]
+fn escape_errors_near_utf8_do_not_panic() {
+    for text in [
+        "{(\"é\\q\")}",
+        "{\"é\\q\"}",
+        "{\"\\é\"}",
+        "{if false}{\"\\é\"}{else}ok{endif}",
+    ] {
+        let result = process(text, &scripting_config(), &mut Context::new());
+        if text.contains("if false") {
+            assert_eq!(result.unwrap(), "ok");
+        } else {
+            assert!(result.is_err(), "{text:?} should fail");
+        }
+    }
+}

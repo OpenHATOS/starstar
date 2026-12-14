@@ -732,7 +732,7 @@ impl<'a> Parser<'a> {
         }
         if self.peek() == Some(b'"') {
             let text = self.parse_string()?;
-            return self.expr(start, ExprKind::Str(text));
+            return self.expr(start, ExprKind::Str(text, start + 1));
         }
         if self.eat_keyword("true") {
             return self.expr(start, ExprKind::Bool(true));
@@ -917,10 +917,15 @@ impl<'a> Parser<'a> {
             }
             if byte == b'\\' {
                 self.i += 1;
-                if self.peek().is_none() {
+                let Some(escaped) = self.peek() else {
                     return Err(self.err_at(self.i - 1, "Invalid escape sequence"));
+                };
+                // Skip one whole character; its validity is checked at evaluation.
+                let end = self.i + utf8_len(escaped);
+                if end > self.bytes.len() {
+                    return Err(self.err("Invalid utf8 sequence"));
                 }
-                self.i += 1;
+                self.i = end;
                 continue;
             }
             if byte >= 0x80 {
