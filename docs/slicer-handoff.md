@@ -50,7 +50,7 @@ and holds its work issues as sub-issues.
 | M0b | [Kernel oracle and numerics](https://github.com/OpenHATOS/starstar/milestone/2) | [#11](https://github.com/OpenHATOS/starstar/issues/11) | #12–#14 | Oracle records for Clipper, slicing, Voronoi and libm; glibc decision recorded in the design |
 | M1 | [Config and profiles](https://github.com/OpenHATOS/starstar/milestone/3) | [#15](https://github.com/OpenHATOS/starstar/issues/15) | #16–#20 | `--save` output identical for all `config-sweep` cases; `config` section identical in both entry modes |
 | M2 | [Placeholder language and custom G-code](https://github.com/OpenHATOS/starstar/milestone/4) | [#21](https://github.com/OpenHATOS/starstar/issues/21) | #22–#23 | `start_gcode` and `end_gcode` sections identical in `placeholder` and `smoke` |
-| M3 | [Geometry kernel and mesh](https://github.com/OpenHATOS/starstar/milestone/5) | [#24](https://github.com/OpenHATOS/starstar/issues/24) | #25–#31 | All oracle kernel records match |
+| M3 | [Geometry kernel and mesh](https://github.com/OpenHATOS/starstar/milestone/5) | [#24](https://github.com/OpenHATOS/starstar/issues/24) | #25–#31 | Every `kernels.json` case matches the Rust dispatcher |
 | M4 | [First vertical slice](https://github.com/OpenHATOS/starstar/milestone/6) | [#32](https://github.com/OpenHATOS/starstar/issues/32) | #33–#39 | `smoke` and classic `perimeters` layers identical with `--mask no-estimates` |
 | M5 | [Time estimates and progress](https://github.com/OpenHATOS/starstar/milestone/7) | [#40](https://github.com/OpenHATOS/starstar/issues/40) | #41–#42 | `smoke` strict |
 | M6 | [Full FFF feature set](https://github.com/OpenHATOS/starstar/milestone/8) | [#43](https://github.com/OpenHATOS/starstar/issues/43) | #44–#53 | `perimeters`, `infill`, `features` strict |
@@ -115,7 +115,7 @@ and holds its work issues as sub-issues.
      AGPL-3.0.
   2. Same arithmetic: same operand order, `f32` stays `f32`, no `mul_add`,
      no `target-cpu=native`, no fast-math. Use the libstdc++-compatible
-     `sort`/`nth_element` (M3) wherever keys can tie.
+     `sort` (M3) wherever keys can tie; 2.9.7 has no `nth_element` call site.
   3. Sequential first; add `rayon` only after a milestone passes, and only
      where results are combined in index order.
 - Out of scope unless the user says otherwise: SLA, multi-material and wipe

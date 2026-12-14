@@ -123,7 +123,7 @@ Third-party code that the FFF path uses:
 | Library | Where | Port approach |
 |---|---|---|
 | Clipper 6.4.2 (bundled, patched) | almost everything | Line-by-line translation |
-| Clipper2 | `ClipperUtils.hpp` | Translate the pinned version (the `clipper2` Rust crates are not checked for parity) |
+| Clipper2 | `ClipperUtils.hpp` | Not in the 2.9.7 build (`SLIC3R_USE_CLIPPER2` is commented out); do not port |
 | Boost.Polygon Voronoi | Arachne, `Geometry/Voronoi*`, medial axis | Check the `boostvoronoi` crate (a Rust port) for parity, else translate |
 | Eigen | 60 files: points, transforms, AABB | `nalgebra`/hand-written; match evaluation order |
 | libigl AABB | `AABBMesh`, seam visibility | Translate the parts used |
@@ -143,7 +143,7 @@ source of unit-level characterization cases.
 |---|---|---|
 | libm (`sin`, `cos`, `atan2`, `pow`, `acos`) | Rust `f64::sin` calls the host glibc (2.44); the reference uses the runtime glibc (2.42). Results can differ between glibc versions; not yet measured | Run the conformance suite in a container with the reference runtime's glibc, or link a pinned libm; add a probe test that compares libm results on recorded inputs |
 | FMA contraction | GCC may fuse `a*b+c` when the target has FMA; Rust never does | Not yet checked: confirm the Flathub build flags target baseline x86-64 (no FMA). Never use `mul_add`; never build with `target-cpu=native` |
-| `std::sort` on equal keys | libstdc++ introsort and Rust `sort_unstable` order equal elements differently | Translate libstdc++ `std::sort` (and `std::nth_element`) and use it wherever keys can tie |
+| `std::sort` on equal keys | libstdc++ introsort and Rust `sort_unstable` order equal elements differently | Translate libstdc++ `std::sort` and use it wherever keys can tie (2.9.7 has no `nth_element` call site) |
 | `std::unordered_map` iteration | Order depends on libstdc++ hashing and bucket count | Find each iteration that affects output; reproduce the order or sort |
 | Eigen vectorization | SSE2 packet code sums in a different order from scalar code | Reproduce the order for each Eigen call that feeds output |
 | Float to text | G-code uses `XYZF_EXPORT_DIGITS = 3`, `E_EXPORT_DIGITS = 5` and its own formatter | Translate `GCodeFormatter` exactly; characterize the number formatting directly |
