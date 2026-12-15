@@ -15438,7 +15438,7 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-179d2a79"
+id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-5277b906"
 suite = "vertical-slice"
 models = ["models/box-20.stl"]
 entry = "presets"
@@ -15451,53 +15451,13 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "e2236effc30fc96a8db88eb088da08a52c3c54ae07a7ed8a2404d87b008a571d"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "1"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-5f791f11"
-suite = "vertical-slice"
-models = ["models/box-20.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "564309960907af97236740bbbba8821c739ed92f9f8e743e5cf6b0317854ae00"
+sha256 = "f9226cb67c92012231fb2fddd6ffed0ee4d02538303e90d86d54b469d78fe8b6"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
 seam_position = "rear"
@@ -15516,7 +15476,7 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-76a1b494"
+id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-86fdfdf8"
 suite = "vertical-slice"
 models = ["models/box-20.stl"]
 entry = "presets"
@@ -15529,54 +15489,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "4f632f436c6b903a43960f733f07b9e0796c21ce160aa79040d10f7a262b1e4c"
+sha256 = "fc07a391de7a151978f42cc530e9df244190652e93922da5a9de62639667d963"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "2"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-7922c73c"
-suite = "vertical-slice"
-models = ["models/box-20.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "66eebd928ff72807cb1849c3dbcfc578a57f50a1e00a3108f4c077a38c4c08e2"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -15598,7 +15518,7 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-f0d9db83"
+id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-8b12d86f"
 suite = "vertical-slice"
 models = ["models/box-20.stl"]
 entry = "presets"
@@ -15611,214 +15531,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "45c03cb45acf3d8a9129fd97b4d520313a23e08cdd1c58e8afa858ebc211a878"
+sha256 = "a6440b36a0e0c8447afd33cc44b29b074187f7d01bde2b3360a84302df042652"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "4"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-1242d5a3"
-suite = "vertical-slice"
-models = ["models/box-20.stl"]
-entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "cae80064d159f7c990fab1ccefde97d8219282d67cf700f47f09bc81878a37fa"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "1"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-2de66b38"
-suite = "vertical-slice"
-models = ["models/box-20.stl"]
-entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "f828056bab5eaeea7bd9bdb43dc0a37e01471672b18349a44d4503bad9892637"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "4"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-a3e0d08a"
-suite = "vertical-slice"
-models = ["models/box-20.stl"]
-entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "d7f6fec2b4fef0e554f1fa712ec5f9b7dad9312cc82415e00006748061df597f"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-enable_dynamic_overhang_speeds = "0"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-ba83aff4"
-suite = "vertical-slice"
-models = ["models/box-20.stl"]
-entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "c4b5edcd2b7419d6ec4dbbc25729c755bbd2c9fa1ee011e3f69b24f70afa7836"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "3"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-fa759fea"
-suite = "vertical-slice"
-models = ["models/box-20.stl"]
-entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "e7fea1740866a186d39ac10688369f1b7eda5b9452c5da626c6914f9bc5dea8a"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -15840,9 +15560,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-03659a02"
+id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-e8c5bb08"
 suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
+models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MINI & MINI+ Input Shaper"
 print = "0.20mm SPEED @MINIIS 0.4"
@@ -15853,50 +15573,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "8ff3a3dfb27c58aef4bea866febf3e15da5ac4a8ca8acfc356d32109ce6f10dc"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-enable_dynamic_overhang_speeds = "0"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-591a11a9"
-suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "1992814bc34b4699f3c8560e6b50b53e1e363dca63cb3728b66e5ec9c0295afa"
+sha256 = "556e8a7c90b8b3d3a3c353b23ade6e9bffe744b12ab48a4ee8c0e232f9d5cec9"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -15918,9 +15602,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-5e802170"
+id = "vertical-slice/box-20/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-fe9461a7"
 suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
+models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MINI & MINI+ Input Shaper"
 print = "0.20mm SPEED @MINIIS 0.4"
@@ -15931,13 +15615,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "558ce6d4f14e0387e8d1bd0445e475134e5d811836644206466bd2fa64406005"
+sha256 = "641559023b992d8f9ddf3b1a2b8e654639126578d11ba0ffbd48077b79dfd881"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -15959,91 +15644,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-787a33b0"
+id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-33fb967a"
 suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "0d57ee46ba094eaf60137c787a52364d65548461e7609fea10ea6753f54e5466"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "3"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-ccac8176"
-suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "5f965f3432a2d5665f74bc8954bb4e748099fdce73e59f9eee4ac78e62872322"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "2"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-162f43fc"
-suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
+models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
 print = "0.20mm SPEED @MK4IS 0.4"
@@ -16054,13 +15657,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "12930098ad2f48b977d4e894ad5e078ef07e39b56235e6c6539622c7108c7122"
+sha256 = "5cfa0a634869b420b59765bb95dabe2d66f0a1a609b7981e999b65bac322eec2"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16082,9 +15686,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-20afcec7"
+id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-813df8c2"
 suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
+models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
 print = "0.20mm SPEED @MK4IS 0.4"
@@ -16095,13 +15699,94 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "df57cb8fb62e15f63e961bc47ce49d6de6a21c25bb7ff5befcf719a98702911d"
+sha256 = "86b3e9340fe9fec9971da3bf99f44b89ff0b7efcc84191a90508aa38dd5fb4cf"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "3"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-cb0c5a26"
+suite = "vertical-slice"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "86398ffd1d084955a62e9e16ddb1419039c7af7fc9a7045fae94648d7f41025f"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-cefe77b6"
+suite = "vertical-slice"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "0ea8c2d03160b629a12218f45e1fac8928ae833c0de6b0a89d5c225ff5482a5e"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16123,9 +15808,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-3d2b37fe"
+id = "vertical-slice/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-ee0beb52"
 suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
+models = ["models/box-20.stl"]
 entry = "presets"
 printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
 print = "0.20mm SPEED @MK4IS 0.4"
@@ -16136,50 +15821,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "24649dba47bba5479f2da26865fb9c1704f522e5131ef6a762b00ad2a532fbef"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-enable_dynamic_overhang_speeds = "0"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-4c4e6b84"
-suite = "vertical-slice"
-models = ["models/cube-12mm.stl"]
-entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "2fd61dd91205e1dea5fafaa65e5c580716b79dab8f76ba249d0d0a5c2f058ffb"
+sha256 = "bfbb3901f600e67dbd99c00e0d4f9f236f51884d7eae95fcc52a99ae142e6917"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16201,26 +15850,27 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-96a305d6"
+id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-3aab3267"
 suite = "vertical-slice"
 models = ["models/cube-12mm.stl"]
 entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
 args = [
     "--dont-arrange",
     "--center",
     "100,100",
 ]
 tier = "core"
-sha256 = "72d335dccc71457354f81028a2b20c2cfe7c6c8baa71040ba52ac64be6d89f37"
+sha256 = "8477dfbb293e2d27ea46ea76fc4ba59426b4d5430fa9306de99c358f1e1f924c"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16242,9 +15892,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-01e041e6"
+id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-4c0aee55"
 suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
+models = ["models/cube-12mm.stl"]
 entry = "presets"
 printer = "Original Prusa MINI & MINI+ Input Shaper"
 print = "0.20mm SPEED @MINIIS 0.4"
@@ -16255,132 +15905,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "f56ba91f0648563eb0780c8cd848c9281ae00e48e1d3e933d02a2519218ee826"
+sha256 = "edd1a147cd67b93a657c593c9c7388acf695850aecaa094860914ec6feacb7ba"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "3"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-4c446b28"
-suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "c1bb323a29477a1c6ea4b53c041947b57fa52c5af78dcd230177e9f1a53a21bc"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
-fill_density = "0%"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-perimeters = "4"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-top_solid_layers = "0"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-6140debe"
-suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "b0ce10c6079778930fddb0591590fe61808b49f9d2a97625066f5588db103b43"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-enable_dynamic_overhang_speeds = "0"
-fill_pattern = "rectilinear"
-perimeter_generator = "classic"
-seam_position = "rear"
-top_fill_pattern = "rectilinear"
-travel_ramping_lift = "0"
-
-[cases.gate]
-sections = [
-    "header",
-    "start_gcode",
-    "layers",
-    "end_gcode",
-    "stats",
-    "config",
-]
-mask = "strict"
-
-[[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-684b43e2"
-suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
-entry = "presets"
-printer = "Original Prusa MINI & MINI+ Input Shaper"
-print = "0.20mm SPEED @MINIIS 0.4"
-filament = "Prusament PLA @MINIIS"
-args = [
-    "--dont-arrange",
-    "--center",
-    "100,100",
-]
-tier = "core"
-sha256 = "29482f77f270dde82335ccd9d2d5ca35be720d303e95ffe9e28b7a577dd57db5"
-
-[cases.overrides]
-arc_fitting = "disabled"
-bottom_fill_pattern = "rectilinear"
-bottom_solid_layers = "0"
-enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16402,9 +15934,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-8d2861a2"
+id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-79c5a4f9"
 suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
+models = ["models/cube-12mm.stl"]
 entry = "presets"
 printer = "Original Prusa MINI & MINI+ Input Shaper"
 print = "0.20mm SPEED @MINIIS 0.4"
@@ -16415,13 +15947,56 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "395a31e04ccaab5ece2cd9c5f71d4bf856f0e2dc947bdf680186664a9c9d779c"
+sha256 = "3b5727fe9d1a29caf122600677bfbff81e3ae3029b3637d83041d354923de6c1"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "4"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-d532969e"
+suite = "vertical-slice"
+models = ["models/cube-12mm.stl"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "98db5b3a99b3e3be5a37e19b8213940992266faaa222e3059644bfcfd0d9d941"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16443,25 +16018,26 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-069a0742"
+id = "vertical-slice/cube-12mm/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-fa8ac06b"
 suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
+models = ["models/cube-12mm.stl"]
 entry = "presets"
-printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
-print = "0.20mm SPEED @MK4IS 0.4"
-filament = "Prusament PLA @PGIS"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
 args = [
     "--dont-arrange",
     "--center",
     "100,100",
 ]
 tier = "core"
-sha256 = "9f6707eecb9804f1de6e92e4cedd23d3c0fbe5c1c6af7ec73ca120891bde1e83"
+sha256 = "80ee398da0f4731d653de03deb8cde93a3b111da38b9dd2699bafd4a96687af8"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
 seam_position = "rear"
@@ -16480,9 +16056,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-4cb81337"
+id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-2d14620d"
 suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
+models = ["models/cube-12mm.stl"]
 entry = "presets"
 printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
 print = "0.20mm SPEED @MK4IS 0.4"
@@ -16493,13 +16069,94 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "c3b8ce00c245fc23a5992b53770f5030d7c6ad24cfcc81c29eac4e4e507a560e"
+sha256 = "3a06e336ded6165499e6f00563c21ec6f79fca48e0c04f5198d73ff36e51fde2"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-359035f5"
+suite = "vertical-slice"
+models = ["models/cube-12mm.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "b6048f4d32b6dee53efa5de5ffe20d7989985e0c338ed35799b3f05b0b850cbe"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "2"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-4664244e"
+suite = "vertical-slice"
+models = ["models/cube-12mm.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "f50f1c8e877ce40d63011aafad40716073d969c88793bc9763e331b887dd7fb7"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16521,9 +16178,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-df583339"
+id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-a90f01b4"
 suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
+models = ["models/cube-12mm.stl"]
 entry = "presets"
 printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
 print = "0.20mm SPEED @MK4IS 0.4"
@@ -16534,13 +16191,14 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "c204646d4260feae08dbb7f95b483c6178df87f3d57e95b02367e0a2e83f2424"
+sha256 = "94473e428bb2b10a6ca37a17523dd93c315406f2d590d71b482de54b90cb67e3"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16562,9 +16220,9 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-e79b734c"
+id = "vertical-slice/cube-12mm/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-a9e1c822"
 suite = "vertical-slice"
-models = ["models/cylinder-r8-h15.stl"]
+models = ["models/cube-12mm.stl"]
 entry = "presets"
 printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
 print = "0.20mm SPEED @MK4IS 0.4"
@@ -16575,13 +16233,136 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "f43b13e9e9899dcbb42ecd608b2a5a5f8724681c51cd6ee9a5904e24c1e0eabb"
+sha256 = "45f1130e4e6140abc88bb17e00c6c1c35606af50973d250c3b99c3aef19b1fa6"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "4"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-13c38a54"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "c3b2bc4c65aebce9f6382e32ce02f54e003110352c297f07fb83291c160c072d"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "1"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-23d5123e"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "c946193c4d07bd4b0b06554c7c794b6b61bd6548e43667e75db67182f4efdd44"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-24c3a3c6"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "89560d1a198395ae876baa98589bd1eb51f233e685713784eabcda67f52c935a"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
@@ -16603,7 +16384,91 @@ sections = [
 mask = "strict"
 
 [[cases]]
-id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-f0e049eb"
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-3dacd3ef"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "9d8a1cf8e6f421808e270fb20ba3c98b2956a370a576d5b64c05951326e2a21b"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "3"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-954e6400"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "e61e159ce638add63c146d066ab30f6711d167cb80585df9fb4a3e51546b075f"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "4"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-396641c5"
 suite = "vertical-slice"
 models = ["models/cylinder-r8-h15.stl"]
 entry = "presets"
@@ -16616,17 +16481,182 @@ args = [
     "100,100",
 ]
 tier = "core"
-sha256 = "f35eb244e1827fd6d0620b24c03ff8cfd79789cd0782bcd92f57b24e81581a4d"
+sha256 = "2a472cbd507f973defaf4528e8fc40f562ca8e80e6327ba537363aacb4dab640"
 
 [cases.overrides]
 arc_fitting = "disabled"
 bottom_fill_pattern = "rectilinear"
 bottom_solid_layers = "0"
 enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "3"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-5835b891"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "9702d561962971cff26e1f6755498be0c748ac0ec9969c4a9bec9a2e98bac9de"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
 fill_density = "0%"
 fill_pattern = "rectilinear"
 perimeter_generator = "classic"
 perimeters = "4"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-69282a97"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "2eec537940a393e749aaca811593c5aca77dc09129822e4ea6b842832b6a87c9"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "2"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+top_solid_layers = "0"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-76cee8ab"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "7b20cd91f309f63f12feb4e7335a69c1b005940ad93506328f9b0d300494407e"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+seam_position = "rear"
+top_fill_pattern = "rectilinear"
+travel_ramping_lift = "0"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "vertical-slice/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-c6810d6f"
+suite = "vertical-slice"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--dont-arrange",
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "5e79f9b6120bf85c26c2739b2cac19f48c093ebb26fb4d452e7c4c3271d16d90"
+
+[cases.overrides]
+arc_fitting = "disabled"
+bottom_fill_pattern = "rectilinear"
+bottom_solid_layers = "0"
+enable_dynamic_overhang_speeds = "0"
+filament_travel_ramping_lift = "0"
+fill_density = "0%"
+fill_pattern = "rectilinear"
+perimeter_generator = "classic"
+perimeters = "1"
 seam_position = "rear"
 top_fill_pattern = "rectilinear"
 top_solid_layers = "0"
