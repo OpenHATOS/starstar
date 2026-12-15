@@ -19,6 +19,7 @@ use thiserror::Error;
 
 use crate::flow::{Flow, FlowError, FlowRole};
 use crate::layer::{Layer, LayerRegion};
+use crate::perimeter::{PerimeterParams, process_classic};
 use crate::slicing::{SlicingParameters, generate_layer_height_profile, generate_object_layers};
 use crate::surface::{Surface, SurfaceType};
 
@@ -335,14 +336,54 @@ impl PrintObject {
         Ok(())
     }
 
-    /// `posPerimeters` skeleton step (`PrintObject::make_perimeters`).
+    /// `posPerimeters` (`PrintObject::make_perimeters`).
     ///
     /// # Errors
     ///
-    /// Propagates errors from [`Self::slice`].
+    /// Propagates errors from [`Self::slice`] or [`PerimeterParams::from_config`].
     pub fn make_perimeters(&mut self) -> Result<(), PrintError> {
         self.slice()?;
         if self.steps.set_started(PrintObjectStep::Perimeters as usize) {
+            let region = PrintRegion::new(0, self.config.clone());
+            let layer_count = self.layers.len();
+            let all_lslices: Vec<Vec<starstar_slicer_geom::ExPolygon>> =
+                self.layers.iter().map(|l| l.lslices.clone()).collect();
+
+            for layer_id in 0..layer_count {
+                let lower = layer_id
+                    .checked_sub(1)
+                    .map(|idx| all_lslices[idx].as_slice());
+                let upper =
+                    (layer_id + 1 < layer_count).then(|| all_lslices[layer_id + 1].as_slice());
+                let layer = &mut self.layers[layer_id];
+                let params =
+                    PerimeterParams::from_config(&self.config, &region, layer_id, layer.height)?;
+                if let Some(layer_region) = layer.regions.first_mut() {
+                    layer_region.perimeters.clear();
+                    layer_region.thin_fills.clear();
+                    layer_region.fill_expolygons.clear();
+                    layer_region.fill_surfaces.clear();
+                    for surface in &layer_region.slices.surfaces {
+                        process_classic(
+                            &params,
+                            surface,
+                            lower,
+                            upper,
+                            &mut layer_region.perimeters,
+                            &mut layer_region.thin_fills,
+                            &mut layer_region.fill_expolygons,
+                        );
+                    }
+                    let fill_surfaces: Vec<Surface> = layer_region
+                        .fill_expolygons
+                        .iter()
+                        .cloned()
+                        .map(|ex| Surface::new(SurfaceType::Internal, ex))
+                        .collect();
+                    layer_region.fill_surfaces.append(fill_surfaces);
+                }
+            }
+
             self.steps.set_done(PrintObjectStep::Perimeters as usize);
             self.completed_steps.push(PrintObjectStep::Perimeters);
         }

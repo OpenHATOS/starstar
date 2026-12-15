@@ -7,6 +7,7 @@
 pub mod extrusion;
 pub mod flow;
 pub mod layer;
+pub mod perimeter;
 pub mod print;
 pub mod slicing;
 pub mod surface;
@@ -17,6 +18,7 @@ pub use extrusion::{
 };
 pub use flow::{Flow, FlowError, FlowRole};
 pub use layer::{Layer, LayerRegion, LayerSlice, LayerSliceLink};
+pub use perimeter::{PerimeterParams, process_classic};
 pub use print::{
     Print, PrintError, PrintInstance, PrintObject, PrintObjectStep, PrintRegion, PrintStep,
 };
