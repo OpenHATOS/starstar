@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -366,6 +367,57 @@ static json slice_model(const json &req) {
     return {{"slices", std::move(slices)}};
 }
 
+static json unordered_map_ops(const json &req) {
+    const std::string key_type = req.at("key_type");
+    if (key_type == "int") {
+        std::unordered_map<int, int> m;
+        for (const auto &op : req.at("ops")) {
+            const std::string kind = op.at("op");
+            if (kind == "insert") m.emplace(op.at("key").get<int>(), op.value("value", 0));
+            else if (kind == "erase") m.erase(op.at("key").get<int>());
+            else if (kind == "reserve") m.reserve(op.at("n").get<size_t>());
+            else throw std::runtime_error("unknown op: " + kind);
+        }
+        json keys = json::array();
+        for (const auto &kv : m) keys.push_back(kv.first);
+        return {{"bucket_count", m.bucket_count()}, {"keys", std::move(keys)}};
+    }
+    if (key_type == "string") {
+        std::unordered_map<std::string, int> m;
+        for (const auto &op : req.at("ops")) {
+            const std::string kind = op.at("op");
+            if (kind == "insert") m.emplace(op.at("key").get<std::string>(), op.value("value", 0));
+            else if (kind == "erase") m.erase(op.at("key").get<std::string>());
+            else if (kind == "reserve") m.reserve(op.at("n").get<size_t>());
+            else throw std::runtime_error("unknown op: " + kind);
+        }
+        json keys = json::array();
+        for (const auto &kv : m) keys.push_back(kv.first);
+        return {{"bucket_count", m.bucket_count()}, {"keys", std::move(keys)}};
+    }
+    if (key_type == "point") {
+        std::unordered_map<Point, int, PointHash> m;
+        for (const auto &op : req.at("ops")) {
+            const std::string kind = op.at("op");
+            if (kind == "insert") {
+                const auto &k = op.at("key");
+                m.emplace(Point(k[0].get<coord_t>(), k[1].get<coord_t>()), op.value("value", 0));
+            } else if (kind == "erase") {
+                const auto &k = op.at("key");
+                m.erase(Point(k[0].get<coord_t>(), k[1].get<coord_t>()));
+            } else if (kind == "reserve") {
+                m.reserve(op.at("n").get<size_t>());
+            } else {
+                throw std::runtime_error("unknown op: " + kind);
+            }
+        }
+        json keys = json::array();
+        for (const auto &kv : m) keys.push_back({kv.first.x(), kv.first.y()});
+        return {{"bucket_count", m.bucket_count()}, {"keys", std::move(keys)}};
+    }
+    throw std::runtime_error("unknown key_type: " + key_type);
+}
+
 static json sort_items(const json &req) {
     struct Item { double key; int id; };
     std::vector<Item> items;
@@ -392,6 +444,7 @@ int main() {
         else if (fn == "nth_element") out = nth_element_items(req);
         else if (fn == "admesh_repair") out = admesh_repair_model(req);
         else if (fn == "slice_model") out = slice_model(req);
+        else if (fn == "unordered_map") out = unordered_map_ops(req);
         else throw std::runtime_error("unknown fn");
         std::cout << out.dump() << '\n';
     } catch (const std::exception &e) {

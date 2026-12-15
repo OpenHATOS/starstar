@@ -23,7 +23,7 @@ fn record() -> Recording {
 fn kernel_record_covers_the_required_oracle_functions() {
     let record = record();
     assert_ne!(record.note, "");
-    assert_eq!(record.cases.len(), 27);
+    assert_eq!(record.cases.len(), 32);
     let mut functions = BTreeSet::new();
     for case in &record.cases {
         functions.insert(case.request["fn"].as_str().expect("fn string"));
@@ -41,6 +41,7 @@ fn kernel_record_covers_the_required_oracle_functions() {
         "voronoi",
         "sort",
         "nth_element",
+        "unordered_map",
     ] {
         assert!(functions.contains(required), "missing {required}");
     }
@@ -518,4 +519,96 @@ fn verify_mesh_case(
         }
         other => panic!("unexpected mesh kernel {other:?}"),
     }
+}
+
+#[test]
+fn unordered_map_oracle_cases_match_stl_compat() {
+    use starstar_slicer_geom::Point;
+    use starstar_slicer_geom::stl_compat::{DefaultStdHash, PointHash};
+
+    let record = record();
+    let mut tested = 0usize;
+    for case in &record.cases {
+        if case.request["fn"].as_str() != Some("unordered_map") {
+            continue;
+        }
+        tested += 1;
+        match case.request["key_type"].as_str().expect("key_type") {
+            "int" => replay_unordered_map(
+                case,
+                DefaultStdHash,
+                |v| i32::try_from(v.as_i64().expect("key")).expect("i32"),
+                |k| serde_json::json!(k),
+            ),
+            "string" => replay_unordered_map(
+                case,
+                DefaultStdHash,
+                |v| v.as_str().expect("key").to_owned(),
+                |k| serde_json::json!(k),
+            ),
+            "point" => replay_unordered_map(
+                case,
+                PointHash,
+                |v| {
+                    let arr = v.as_array().expect("point key");
+                    Point::new(
+                        i32::try_from(arr[0].as_i64().expect("x")).expect("i32"),
+                        i32::try_from(arr[1].as_i64().expect("y")).expect("i32"),
+                    )
+                },
+                |p| serde_json::json!([p.x, p.y]),
+            ),
+            other => panic!("unexpected key_type {other}"),
+        }
+    }
+    assert_eq!(tested, 5);
+}
+
+fn replay_unordered_map<K, H, FKey, FJson>(
+    case: &Case,
+    hasher: H,
+    mut parse_key: FKey,
+    mut to_json: FJson,
+) where
+    K: Eq,
+    H: starstar_slicer_geom::stl_compat::StdHasher<K>,
+    FKey: FnMut(&serde_json::Value) -> K,
+    FJson: FnMut(&K) -> serde_json::Value,
+{
+    use starstar_slicer_geom::stl_compat::UnorderedMap;
+
+    let mut map: UnorderedMap<K, i32, H> = UnorderedMap::with_hasher(hasher);
+    for op in case.request["ops"].as_array().expect("ops array") {
+        match op["op"].as_str().expect("op") {
+            "insert" => {
+                let k = parse_key(&op["key"]);
+                let v = i32::try_from(op["value"].as_i64().unwrap_or(0)).expect("i32");
+                map.insert(k, v);
+            }
+            "erase" => {
+                let k = parse_key(&op["key"]);
+                map.remove(&k);
+            }
+            "reserve" => {
+                let n = usize::try_from(op["n"].as_u64().expect("n")).expect("usize");
+                map.reserve(n);
+            }
+            other => panic!("unexpected op {other}"),
+        }
+    }
+    assert_eq!(
+        map.bucket_count() as u64,
+        case.response["bucket_count"]
+            .as_u64()
+            .expect("bucket_count"),
+        "case {}",
+        case.name
+    );
+    let keys: Vec<serde_json::Value> = map.keys().map(&mut to_json).collect();
+    assert_eq!(
+        serde_json::Value::Array(keys),
+        case.response["keys"],
+        "case {}",
+        case.name
+    );
 }

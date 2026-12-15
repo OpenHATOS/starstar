@@ -3253,6 +3253,937 @@
         ],
         "nth_id": 55
       }
+    },
+    {
+      "name": "unordered-map-int-basic",
+      "request": {
+        "fn": "unordered_map",
+        "key_type": "int",
+        "ops": [
+          {
+            "op": "insert",
+            "key": 10,
+            "value": 30
+          },
+          {
+            "op": "insert",
+            "key": 23,
+            "value": 69
+          },
+          {
+            "op": "insert",
+            "key": 5,
+            "value": 15
+          },
+          {
+            "op": "insert",
+            "key": 18,
+            "value": 54
+          },
+          {
+            "op": "insert",
+            "key": 0,
+            "value": 0
+          },
+          {
+            "op": "insert",
+            "key": 13,
+            "value": 39
+          },
+          {
+            "op": "insert",
+            "key": 26,
+            "value": 78
+          },
+          {
+            "op": "insert",
+            "key": 7,
+            "value": 21
+          },
+          {
+            "op": "insert",
+            "key": 20,
+            "value": 60
+          },
+          {
+            "op": "insert",
+            "key": 1,
+            "value": 3
+          }
+        ]
+      },
+      "response": {
+        "bucket_count": 13,
+        "keys": [
+          1,
+          20,
+          7,
+          26,
+          13,
+          0,
+          18,
+          5,
+          23,
+          10
+        ]
+      }
+    },
+    {
+      "name": "unordered-map-int-rehash",
+      "request": {
+        "fn": "unordered_map",
+        "key_type": "int",
+        "ops": [
+          {
+            "op": "insert",
+            "key": 0,
+            "value": 0
+          },
+          {
+            "op": "insert",
+            "key": 14,
+            "value": 1
+          },
+          {
+            "op": "insert",
+            "key": 28,
+            "value": 2
+          },
+          {
+            "op": "insert",
+            "key": 42,
+            "value": 3
+          },
+          {
+            "op": "insert",
+            "key": 56,
+            "value": 4
+          },
+          {
+            "op": "insert",
+            "key": 65,
+            "value": 5
+          },
+          {
+            "op": "insert",
+            "key": 79,
+            "value": 6
+          },
+          {
+            "op": "insert",
+            "key": 93,
+            "value": 7
+          },
+          {
+            "op": "insert",
+            "key": 107,
+            "value": 8
+          },
+          {
+            "op": "insert",
+            "key": 121,
+            "value": 9
+          },
+          {
+            "op": "insert",
+            "key": 130,
+            "value": 10
+          },
+          {
+            "op": "insert",
+            "key": 144,
+            "value": 11
+          },
+          {
+            "op": "insert",
+            "key": 158,
+            "value": 12
+          },
+          {
+            "op": "insert",
+            "key": 172,
+            "value": 13
+          },
+          {
+            "op": "insert",
+            "key": 186,
+            "value": 14
+          },
+          {
+            "op": "insert",
+            "key": 195,
+            "value": 15
+          },
+          {
+            "op": "insert",
+            "key": 209,
+            "value": 16
+          },
+          {
+            "op": "insert",
+            "key": 223,
+            "value": 17
+          },
+          {
+            "op": "insert",
+            "key": 237,
+            "value": 18
+          },
+          {
+            "op": "insert",
+            "key": 251,
+            "value": 19
+          },
+          {
+            "op": "insert",
+            "key": 260,
+            "value": 20
+          },
+          {
+            "op": "insert",
+            "key": 274,
+            "value": 21
+          },
+          {
+            "op": "insert",
+            "key": 288,
+            "value": 22
+          },
+          {
+            "op": "insert",
+            "key": 302,
+            "value": 23
+          },
+          {
+            "op": "insert",
+            "key": 316,
+            "value": 24
+          },
+          {
+            "op": "insert",
+            "key": 325,
+            "value": 25
+          },
+          {
+            "op": "insert",
+            "key": 339,
+            "value": 26
+          },
+          {
+            "op": "insert",
+            "key": 353,
+            "value": 27
+          },
+          {
+            "op": "insert",
+            "key": 367,
+            "value": 28
+          },
+          {
+            "op": "insert",
+            "key": 381,
+            "value": 29
+          },
+          {
+            "op": "insert",
+            "key": 390,
+            "value": 30
+          },
+          {
+            "op": "insert",
+            "key": 404,
+            "value": 31
+          },
+          {
+            "op": "insert",
+            "key": 418,
+            "value": 32
+          },
+          {
+            "op": "insert",
+            "key": 432,
+            "value": 33
+          },
+          {
+            "op": "insert",
+            "key": 446,
+            "value": 34
+          },
+          {
+            "op": "insert",
+            "key": 455,
+            "value": 35
+          },
+          {
+            "op": "insert",
+            "key": 469,
+            "value": 36
+          },
+          {
+            "op": "insert",
+            "key": 483,
+            "value": 37
+          },
+          {
+            "op": "insert",
+            "key": 497,
+            "value": 38
+          },
+          {
+            "op": "insert",
+            "key": 511,
+            "value": 39
+          }
+        ]
+      },
+      "response": {
+        "bucket_count": 59,
+        "keys": [
+          511,
+          497,
+          483,
+          446,
+          432,
+          418,
+          404,
+          390,
+          381,
+          121,
+          237,
+          353,
+          469,
+          56,
+          172,
+          288,
+          107,
+          223,
+          339,
+          455,
+          42,
+          158,
+          274,
+          93,
+          209,
+          325,
+          28,
+          144,
+          260,
+          79,
+          195,
+          14,
+          130,
+          65,
+          0,
+          186,
+          302,
+          251,
+          367,
+          316
+        ]
+      }
+    },
+    {
+      "name": "unordered-map-int-erase-reinsert",
+      "request": {
+        "fn": "unordered_map",
+        "key_type": "int",
+        "ops": [
+          {
+            "op": "insert",
+            "key": 0,
+            "value": 0
+          },
+          {
+            "op": "insert",
+            "key": 13,
+            "value": 13
+          },
+          {
+            "op": "insert",
+            "key": 26,
+            "value": 26
+          },
+          {
+            "op": "insert",
+            "key": 39,
+            "value": 39
+          },
+          {
+            "op": "insert",
+            "key": 1,
+            "value": 1
+          },
+          {
+            "op": "insert",
+            "key": 14,
+            "value": 14
+          },
+          {
+            "op": "insert",
+            "key": 27,
+            "value": 27
+          },
+          {
+            "op": "insert",
+            "key": 2,
+            "value": 2
+          },
+          {
+            "op": "insert",
+            "key": 15,
+            "value": 15
+          },
+          {
+            "op": "insert",
+            "key": 28,
+            "value": 28
+          },
+          {
+            "op": "insert",
+            "key": 3,
+            "value": 3
+          },
+          {
+            "op": "insert",
+            "key": 16,
+            "value": 16
+          },
+          {
+            "op": "insert",
+            "key": 4,
+            "value": 4
+          },
+          {
+            "op": "erase",
+            "key": 39
+          },
+          {
+            "op": "erase",
+            "key": 13
+          },
+          {
+            "op": "erase",
+            "key": 0
+          },
+          {
+            "op": "erase",
+            "key": 14
+          },
+          {
+            "op": "erase",
+            "key": 28
+          },
+          {
+            "op": "insert",
+            "key": 52,
+            "value": 52
+          },
+          {
+            "op": "insert",
+            "key": 13,
+            "value": 13
+          },
+          {
+            "op": "insert",
+            "key": 100,
+            "value": 100
+          },
+          {
+            "op": "insert",
+            "key": 101,
+            "value": 101
+          },
+          {
+            "op": "insert",
+            "key": 102,
+            "value": 102
+          },
+          {
+            "op": "insert",
+            "key": 103,
+            "value": 103
+          },
+          {
+            "op": "insert",
+            "key": 104,
+            "value": 104
+          },
+          {
+            "op": "insert",
+            "key": 105,
+            "value": 105
+          }
+        ]
+      },
+      "response": {
+        "bucket_count": 29,
+        "keys": [
+          105,
+          104,
+          26,
+          52,
+          1,
+          27,
+          2,
+          3,
+          103,
+          16,
+          4,
+          13,
+          100,
+          101,
+          15,
+          102
+        ]
+      }
+    },
+    {
+      "name": "unordered-map-string",
+      "request": {
+        "fn": "unordered_map",
+        "key_type": "string",
+        "ops": [
+          {
+            "op": "insert",
+            "key": "",
+            "value": 0
+          },
+          {
+            "op": "insert",
+            "key": "a",
+            "value": 1
+          },
+          {
+            "op": "insert",
+            "key": "ab",
+            "value": 2
+          },
+          {
+            "op": "insert",
+            "key": "abc",
+            "value": 3
+          },
+          {
+            "op": "insert",
+            "key": "hello",
+            "value": 4
+          },
+          {
+            "op": "insert",
+            "key": "world",
+            "value": 5
+          },
+          {
+            "op": "insert",
+            "key": "abcdefgh",
+            "value": 6
+          },
+          {
+            "op": "insert",
+            "key": "abcdefghi",
+            "value": 7
+          },
+          {
+            "op": "insert",
+            "key": "0.20mm SPEED @MK4IS",
+            "value": 8
+          },
+          {
+            "op": "insert",
+            "key": "Original Prusa MK4 Input Shaper 0.4 nozzle",
+            "value": 9
+          },
+          {
+            "op": "insert",
+            "key": "perimeters",
+            "value": 10
+          },
+          {
+            "op": "insert",
+            "key": "infill",
+            "value": 11
+          },
+          {
+            "op": "insert",
+            "key": "support",
+            "value": 12
+          },
+          {
+            "op": "insert",
+            "key": "brim",
+            "value": 13
+          },
+          {
+            "op": "insert",
+            "key": "skirt",
+            "value": 14
+          },
+          {
+            "op": "insert",
+            "key": "rectilinear",
+            "value": 15
+          },
+          {
+            "op": "insert",
+            "key": "monotonic",
+            "value": 16
+          },
+          {
+            "op": "insert",
+            "key": "gyroid",
+            "value": 17
+          },
+          {
+            "op": "insert",
+            "key": "arachne",
+            "value": 18
+          },
+          {
+            "op": "insert",
+            "key": "seam",
+            "value": 19
+          }
+        ]
+      },
+      "response": {
+        "bucket_count": 29,
+        "keys": [
+          "arachne",
+          "gyroid",
+          "monotonic",
+          "rectilinear",
+          "seam",
+          "skirt",
+          "brim",
+          "",
+          "a",
+          "ab",
+          "abc",
+          "world",
+          "hello",
+          "abcdefgh",
+          "abcdefghi",
+          "Original Prusa MK4 Input Shaper 0.4 nozzle",
+          "infill",
+          "0.20mm SPEED @MK4IS",
+          "support",
+          "perimeters"
+        ]
+      }
+    },
+    {
+      "name": "unordered-map-point",
+      "request": {
+        "fn": "unordered_map",
+        "key_type": "point",
+        "ops": [
+          {
+            "op": "insert",
+            "key": [
+              -10000000,
+              -15000000
+            ],
+            "value": 0
+          },
+          {
+            "op": "insert",
+            "key": [
+              -8300000,
+              -12100000
+            ],
+            "value": 1
+          },
+          {
+            "op": "insert",
+            "key": [
+              -6600000,
+              -9200000
+            ],
+            "value": 2
+          },
+          {
+            "op": "insert",
+            "key": [
+              -4900000,
+              -6300000
+            ],
+            "value": 3
+          },
+          {
+            "op": "insert",
+            "key": [
+              -3200000,
+              -3400000
+            ],
+            "value": 4
+          },
+          {
+            "op": "insert",
+            "key": [
+              -1500000,
+              -500000
+            ],
+            "value": 5
+          },
+          {
+            "op": "insert",
+            "key": [
+              200000,
+              2400000
+            ],
+            "value": 6
+          },
+          {
+            "op": "insert",
+            "key": [
+              1900000,
+              5300000
+            ],
+            "value": 7
+          },
+          {
+            "op": "insert",
+            "key": [
+              3600000,
+              8200000
+            ],
+            "value": 8
+          },
+          {
+            "op": "insert",
+            "key": [
+              5300000,
+              11100000
+            ],
+            "value": 9
+          },
+          {
+            "op": "insert",
+            "key": [
+              7000000,
+              14000000
+            ],
+            "value": 10
+          },
+          {
+            "op": "insert",
+            "key": [
+              8700000,
+              16900000
+            ],
+            "value": 11
+          },
+          {
+            "op": "insert",
+            "key": [
+              10400000,
+              19800000
+            ],
+            "value": 12
+          },
+          {
+            "op": "insert",
+            "key": [
+              12100000,
+              22700000
+            ],
+            "value": 13
+          },
+          {
+            "op": "insert",
+            "key": [
+              13800000,
+              25600000
+            ],
+            "value": 14
+          },
+          {
+            "op": "insert",
+            "key": [
+              15500000,
+              28500000
+            ],
+            "value": 15
+          },
+          {
+            "op": "insert",
+            "key": [
+              17200000,
+              31400000
+            ],
+            "value": 16
+          },
+          {
+            "op": "insert",
+            "key": [
+              18900000,
+              34300000
+            ],
+            "value": 17
+          },
+          {
+            "op": "insert",
+            "key": [
+              20600000,
+              37200000
+            ],
+            "value": 18
+          },
+          {
+            "op": "insert",
+            "key": [
+              22300000,
+              40100000
+            ],
+            "value": 19
+          },
+          {
+            "op": "insert",
+            "key": [
+              24000000,
+              43000000
+            ],
+            "value": 20
+          },
+          {
+            "op": "insert",
+            "key": [
+              25700000,
+              45900000
+            ],
+            "value": 21
+          },
+          {
+            "op": "insert",
+            "key": [
+              27400000,
+              48800000
+            ],
+            "value": 22
+          },
+          {
+            "op": "insert",
+            "key": [
+              29100000,
+              51700000
+            ],
+            "value": 23
+          },
+          {
+            "op": "insert",
+            "key": [
+              30800000,
+              54600000
+            ],
+            "value": 24
+          }
+        ]
+      },
+      "response": {
+        "bucket_count": 29,
+        "keys": [
+          [
+            30800000,
+            54600000
+          ],
+          [
+            18900000,
+            34300000
+          ],
+          [
+            17200000,
+            31400000
+          ],
+          [
+            15500000,
+            28500000
+          ],
+          [
+            13800000,
+            25600000
+          ],
+          [
+            12100000,
+            22700000
+          ],
+          [
+            20600000,
+            37200000
+          ],
+          [
+            -10000000,
+            -15000000
+          ],
+          [
+            22300000,
+            40100000
+          ],
+          [
+            -8300000,
+            -12100000
+          ],
+          [
+            24000000,
+            43000000
+          ],
+          [
+            -6600000,
+            -9200000
+          ],
+          [
+            25700000,
+            45900000
+          ],
+          [
+            -4900000,
+            -6300000
+          ],
+          [
+            200000,
+            2400000
+          ],
+          [
+            27400000,
+            48800000
+          ],
+          [
+            -3200000,
+            -3400000
+          ],
+          [
+            1900000,
+            5300000
+          ],
+          [
+            29100000,
+            51700000
+          ],
+          [
+            -1500000,
+            -500000
+          ],
+          [
+            3600000,
+            8200000
+          ],
+          [
+            5300000,
+            11100000
+          ],
+          [
+            7000000,
+            14000000
+          ],
+          [
+            8700000,
+            16900000
+          ],
+          [
+            10400000,
+            19800000
+          ]
+        ]
+      }
     }
   ]
 }
