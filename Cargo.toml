@@ -9,6 +9,7 @@ members = [
     "crates/slicer-conformance",
     "crates/slicer-config",
     "crates/slicer-geom",
+    "crates/slicer-mesh",
 ]
 
 [workspace.package]

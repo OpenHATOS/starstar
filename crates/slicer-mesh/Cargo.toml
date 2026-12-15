@@ -1,0 +1,20 @@
+[package]
+name = "starstar-slicer-mesh"
+description = "STL/OBJ loading, admesh repair, and mesh slicing for starstar-slicer"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+thiserror.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

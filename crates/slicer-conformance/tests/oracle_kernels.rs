@@ -612,3 +612,129 @@ fn replay_unordered_map<K, H, FKey, FJson>(
         case.name
     );
 }
+
+#[test]
+fn admesh_repair_oracle_cases_match_slicer_mesh() {
+    use std::io::Read as _;
+    use std::path::PathBuf;
+
+    let corpus = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus");
+    let compressed =
+        std::fs::File::open(corpus.join("oracle/mesh-kernels.json.zst")).expect("open zst");
+    let mut decoder = zstd::stream::read::Decoder::new(compressed).expect("zstd decoder");
+    let mut json_text = String::new();
+    decoder
+        .read_to_string(&mut json_text)
+        .expect("decompress mesh-kernels.json.zst");
+    let recording: Recording = serde_json::from_str(&json_text).expect("parse mesh-kernels");
+
+    let mut tested = 0usize;
+    for case in &recording.cases {
+        if case.request["fn"].as_str() != Some("admesh_repair") {
+            continue;
+        }
+        tested += 1;
+        verify_admesh_repair_case(case, &corpus);
+    }
+    assert_eq!(tested, 22);
+}
+
+fn verify_admesh_repair_case(case: &Case, corpus: &std::path::Path) {
+    let rel_path = case.request["path"].as_str().expect("path string");
+    let mut mesh = starstar_slicer_mesh::load_model(&corpus.join(rel_path))
+        .unwrap_or_else(|e| panic!("load {rel_path}: {e}"));
+    mesh.center_around_origin();
+    let st = &case.response["stats"];
+    assert_eq!(
+        u64::from(mesh.stats.number_of_facets),
+        st["number_of_facets"].as_u64().expect("facets"),
+        "{}",
+        case.name
+    );
+    assert_eq!(
+        mesh.its.vertices.len() as u64,
+        st["number_of_vertices"].as_u64().expect("vertices"),
+        "{}",
+        case.name
+    );
+    assert_eq!(
+        i64::from(mesh.stats.number_of_parts),
+        st["number_of_parts"].as_i64().expect("parts"),
+        "{}",
+        case.name
+    );
+    assert_eq!(
+        i64::from(mesh.stats.open_edges),
+        st["open_edges"].as_i64().expect("open_edges"),
+        "{}",
+        case.name
+    );
+    let re = &st["repaired_errors"];
+    assert_eq!(
+        i64::from(mesh.stats.repaired_errors.edges_fixed),
+        re["edges_fixed"].as_i64().expect("edges_fixed"),
+        "{}",
+        case.name
+    );
+    assert_eq!(
+        i64::from(mesh.stats.repaired_errors.degenerate_facets),
+        re["degenerate_facets"].as_i64().expect("degenerate_facets"),
+        "{}",
+        case.name
+    );
+    assert_eq!(
+        i64::from(mesh.stats.repaired_errors.facets_removed),
+        re["facets_removed"].as_i64().expect("facets_removed"),
+        "{}",
+        case.name
+    );
+    assert_eq!(
+        i64::from(mesh.stats.repaired_errors.facets_reversed),
+        re["facets_reversed"].as_i64().expect("facets_reversed"),
+        "{}",
+        case.name
+    );
+    assert_eq!(
+        i64::from(mesh.stats.repaired_errors.backwards_edges),
+        re["backwards_edges"].as_i64().expect("backwards_edges"),
+        "{}",
+        case.name
+    );
+    let exp_vol = st["volume"].as_f64().expect("volume");
+    assert!(
+        (f64::from(mesh.stats.volume) - exp_vol).abs() < 1e-2,
+        "{}: volume actual={} expected={exp_vol}",
+        case.name,
+        mesh.stats.volume
+    );
+
+    #[allow(clippy::cast_possible_truncation)]
+    let exp_verts: Vec<[f32; 3]> = case.response["vertices"]
+        .as_array()
+        .expect("vertices")
+        .iter()
+        .map(|v| {
+            [
+                v[0].as_f64().expect("x") as f32,
+                v[1].as_f64().expect("y") as f32,
+                v[2].as_f64().expect("z") as f32,
+            ]
+        })
+        .collect();
+    assert_eq!(mesh.its.vertices, exp_verts, "{} vertices", case.name);
+
+    #[allow(clippy::cast_possible_truncation)]
+    let exp_indices: Vec<[i32; 3]> = case.response["indices"]
+        .as_array()
+        .expect("indices")
+        .iter()
+        .map(|f| {
+            [
+                f[0].as_i64().expect("i0") as i32,
+                f[1].as_i64().expect("i1") as i32,
+                f[2].as_i64().expect("i2") as i32,
+            ]
+        })
+        .collect();
+    assert_eq!(mesh.its.indices, exp_indices, "{} indices", case.name);
+}
