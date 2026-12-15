@@ -111,6 +111,7 @@ pub struct GCodeWriter {
     last_bed_temperature: u32,
     last_bed_temperature_reached: bool,
     pos: [f64; 3],
+    zhop: f64,
 }
 
 impl Default for GCodeWriter {
@@ -141,6 +142,7 @@ impl GCodeWriter {
             last_bed_temperature: 0,
             last_bed_temperature_reached: true,
             pos: [0.0, 0.0, 0.0],
+            zhop: 0.0,
         }
     }
 
@@ -172,6 +174,11 @@ impl GCodeWriter {
     #[must_use]
     pub fn extrusion_axis(&self) -> &str {
         &self.extrusion_axis
+    }
+
+    #[must_use]
+    pub const fn get_zhop(&self) -> f64 {
+        self.zhop
     }
 
     #[must_use]
