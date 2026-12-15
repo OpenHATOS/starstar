@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod extrusion;
+pub mod fill;
 pub mod flow;
 pub mod layer;
 pub mod perimeter;
@@ -16,6 +17,8 @@ pub use extrusion::{
     ExtrusionAttributes, ExtrusionEntity, ExtrusionEntityCollection, ExtrusionLoop,
     ExtrusionLoopRole, ExtrusionMultiPath, ExtrusionPath, ExtrusionRole,
 };
+pub use fill::rectilinear::FillRectilinear;
+pub use fill::{FillBase, FillParams, InfillPattern};
 pub use flow::{Flow, FlowError, FlowRole};
 pub use layer::{Layer, LayerRegion, LayerSlice, LayerSliceLink};
 pub use perimeter::{PerimeterParams, process_classic};
