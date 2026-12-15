@@ -1,15 +1,23 @@
-//! `libstdc++`-compatible `std::sort` (introsort).
+//! `libstdc++`-compatible `std::sort` (introsort) and `std::unordered_map` /
+//! `std::unordered_set` iteration order.
 //!
 //! Translated from GCC `libstdc++` `bits/stl_algo.h` (`__sort`,
 //! `__introsort_loop`, `__final_insertion_sort`, `__insertion_sort`,
 //! `__unguarded_insertion_sort`, `__unguarded_linear_insert`,
 //! `__unguarded_partition_pivot`, `__unguarded_partition`,
-//! `__move_median_to_first`) and `bits/stl_heap.h` (`__make_heap`,
-//! `__sort_heap`, `__pop_heap`, `__adjust_heap`, `__push_heap`), matching the
-//! `PrusaSlicer` 2.9.7 Linux `x86_64` build so tied keys sort identically.
+//! `__move_median_to_first`), `bits/stl_heap.h` (`__make_heap`,
+//! `__sort_heap`, `__pop_heap`, `__adjust_heap`, `__push_heap`), and
+//! `bits/hashtable.h` / `bits/hashtable_policy.h` (`_Hashtable`,
+//! `_Prime_rehash_policy`, `_Hash_bytes`), matching the `PrusaSlicer` 2.9.7
+//! Linux `x86_64` build so tied keys sort identically and unordered iteration
+//! matches `libstdc++`.
 //!
 //! `std::nth_element` has no call site in `PrusaSlicer` 2.9.7 `src/` and is
 //! omitted per the M3 design amendment.
+
+pub mod unordered;
+
+pub use unordered::{DefaultStdHash, PointHash, StdHasher, UnorderedMap, UnorderedSet};
 
 const THRESHOLD: usize = 16;
 
