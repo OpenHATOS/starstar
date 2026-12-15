@@ -371,7 +371,7 @@ fn compute_infill_areas(
         let overlap = if params.infill_overlap.percent {
             default_overlap * (params.infill_overlap.value * 0.01)
         } else {
-            scale_(params.infill_overlap.value)
+            params.infill_overlap.value
         } as Coord;
         inset -= overlap;
     }
@@ -408,8 +408,8 @@ pub fn process_classic(
     let ext_min_spacing =
         (f64::from(ext_perimeter_spacing) * (1.0 - INSET_OVERLAP_TOLERANCE)) as Coord;
 
-    let total_perimeters = params.perimeters + usize::from(surface.extra_perimeters);
-    let mut loop_number: isize = isize::try_from(total_perimeters).unwrap_or(isize::MAX) - 1;
+    let total_perimeters = (params.perimeters + usize::from(surface.extra_perimeters)).min(10_000);
+    let mut loop_number: isize = isize::try_from(total_perimeters).unwrap_or(10_000) - 1;
     if loop_number > 0
         && ((params.top_one_perimeter_type != "none" && upper_slices.is_none())
             || (params.only_one_perimeter_first_layer && params.layer_id == 0))
@@ -425,8 +425,8 @@ pub fn process_classic(
 
     if loop_number >= 0 {
         let depth_count = usize::try_from(loop_number + 1).unwrap_or(0);
-        let mut contours = vec![Vec::new(); depth_count];
-        let mut holes = vec![Vec::new(); depth_count];
+        let mut contours: Vec<Vec<PerimeterGeneratorLoop>> = Vec::new();
+        let mut holes: Vec<Vec<PerimeterGeneratorLoop>> = Vec::new();
 
         for i in 0..depth_count {
             let offsets = if i == 0 {
@@ -462,19 +462,20 @@ pub fn process_classic(
                 break;
             }
 
+            let mut depth_contours = Vec::with_capacity(offsets.len());
+            let mut depth_holes = Vec::new();
             for ex in &offsets {
-                contours[i].push(PerimeterGeneratorLoop::new(ex.contour.clone(), i, true));
+                depth_contours.push(PerimeterGeneratorLoop::new(ex.contour.clone(), i, true));
                 for hole in &ex.holes {
-                    holes[i].push(PerimeterGeneratorLoop::new(hole.clone(), i, false));
+                    depth_holes.push(PerimeterGeneratorLoop::new(hole.clone(), i, false));
                 }
             }
+            contours.push(depth_contours);
+            holes.push(depth_holes);
             last = offsets;
         }
 
-        if loop_number >= 0 {
-            let valid_depths = usize::try_from(loop_number + 1).unwrap_or(0);
-            contours.truncate(valid_depths);
-            holes.truncate(valid_depths);
+        if loop_number >= 0 && !contours.is_empty() {
             nest_loops(&mut contours, &mut holes);
             let mut entities = traverse_loops_classic(params, &contours[0]);
             if params.external_perimeters_first || (params.layer_id == 0 && params.brim_width > 0.0)
@@ -608,6 +609,29 @@ mod tests {
                 ExtrusionRole::Perimeter,
             ]
         );
+        // Winding of each loop must be preserved when external_perimeters_first reverses loop order.
+        if let ExtrusionEntity::Loop(ext_loop) = &loops.entities[0] {
+            assert!(!ext_loop.polygon().is_clockwise());
+        } else {
+            panic!("expected loop");
+        }
+
+        // Large perimeter counts are bounded cleanly without huge pre-allocations.
+        let huge = test_params(1_000_000, false);
+        let mut huge_loops = ExtrusionEntityCollection::new();
+        let mut huge_gap = ExtrusionEntityCollection::new();
+        let mut huge_fill = Vec::new();
+        process_classic(
+            &huge,
+            &surface,
+            Some(std::slice::from_ref(&surface.expolygon)),
+            Some(std::slice::from_ref(&surface.expolygon)),
+            &mut huge_loops,
+            &mut huge_gap,
+            &mut huge_fill,
+        );
+        assert!(!huge_loops.is_empty());
+        assert_eq!(huge_fill.len(), 0);
     }
 
     #[test]
