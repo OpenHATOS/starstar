@@ -10,6 +10,7 @@ authors.workspace = true
 publish = false
 
 [dependencies]
+starstar-slicer-geom = { path = "../slicer-geom" }
 thiserror.workspace = true
 
 [lints.rust]

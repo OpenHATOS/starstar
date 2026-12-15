@@ -7,6 +7,7 @@
 
 mod admesh;
 mod obj;
+pub mod slicer;
 
 use std::path::Path;
 
