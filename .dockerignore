@@ -15,6 +15,7 @@ crates/*
 !crates/slicer-conformance/
 !crates/slicer-config/
 !crates/slicer-core/
+!crates/slicer-gcode/
 !crates/slicer-geom/
 !crates/slicer-mesh/
 crates/*/*
@@ -35,6 +36,8 @@ crates/*/*
 !crates/slicer-config/data/
 !crates/slicer-core/Cargo.toml
 !crates/slicer-core/src/
+!crates/slicer-gcode/Cargo.toml
+!crates/slicer-gcode/src/
 !crates/slicer-geom/Cargo.toml
 !crates/slicer-geom/src/
 !crates/slicer-mesh/Cargo.toml

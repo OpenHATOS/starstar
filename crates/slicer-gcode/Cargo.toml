@@ -1,0 +1,21 @@
+[package]
+name = "starstar-slicer-gcode"
+description = "PrusaSlicer 2.9.7 G-code writer and number formatter for starstar-slicer"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+starstar-slicer-config = { path = "../slicer-config" }
+starstar-slicer-core = { path = "../slicer-core" }
+starstar-slicer-geom = { path = "../slicer-geom" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
