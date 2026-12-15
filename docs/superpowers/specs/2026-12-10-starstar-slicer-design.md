@@ -35,10 +35,11 @@ G-code as the pinned PrusaSlicer from the same model and the same profiles.
   A CLI flag writes PrusaSlicer's string instead. Line 1 is masked, so this
   does not affect conformance. A test print on real printers checks the
   default (issue #78).
-- **Platform:** x86_64 Linux. Conformance runs on the host: the 2026-12-11
-  libm parity probe showed identical bit patterns on the reference glibc 2.42
-  and host glibc 2.44 (`libm.json`). Keep a pinned container in reserve for
-  new inputs that differ.
+- **Platform:** x86_64 Linux. Conformance runs on the probed host runtime
+  (host glibc 2.44 matched the reference glibc 2.42 bit-for-bit on the
+  2026-12-11 `libm` parity probe in `libm.json`). Hosts on other glibc
+  releases must run the parity probe or use a pinned container; keep a
+  pinned container in reserve for new inputs that differ.
 
 ## Scope
 
@@ -154,7 +155,7 @@ cases are in `corpus/manifest.toml`.
 | `infill` | primitives | MK4IS default | each `fill_pattern` × density 15%/40%/100%; `top_fill_pattern` and `bottom_fill_pattern` | core |
 | `features` | primitives + upstream test models | MK4IS, MK4S, MINIIS defaults | bridges, overhangs, ironing, brim, skirt, fuzzy skin, spiral vase, arc fitting off and on, z-hop types, avoid crossing perimeters | core |
 | `supports` | overhang models | MK4IS default | snug, grid, organic; `support_material_auto` | core |
-| `vertical-slice` | cube-12mm, box-20 | MK4IS default | single-object `--dont-arrange` classic perimeter + rectilinear infill baseline (M4 `--mask no-estimates`, M5 strict) | core |
+| `vertical-slice` | cube-12mm, box-20, cylinder-r8-h15 | MK4IS 0.4 and MINIIS, vendor default print and filament | single-object `--dont-arrange` baseline with `perimeter_generator = classic`, `arc_fitting = disabled`, `seam_position = rear`, rectilinear fill, `enable_dynamic_overhang_speeds = 0`, `travel_ramping_lift = 0`; plus variants with `fill_density = 0%`, zero top/bottom layers, and `perimeters` 1–4 (M4 `--mask no-estimates`, M5 strict) | core |
 | `placement` | 1–4 objects | MK4IS default | default arrange; `--dont-arrange`; `--center`; sequential printing | core |
 | `binary` | smoke models | each printer's default | `binary_gcode = 1` | core |
 | `fleet` | `prints/**/*.stl` and real parts | the profiles used for each print | none | extended |

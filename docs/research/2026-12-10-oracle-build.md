@@ -30,8 +30,10 @@ comparison because:
   `-ffp-contract=fast`) nor `-ffast-math` (checked in #14),
 - the oracle build uses matching IEEE-754 arithmetic without `-ffast-math`
   or `target-cpu=native`, and
-- the `libm` parity probe (`libm.json`) and `libstdc++` container/algorithm
-  records (`kernels.json`) match the reference runtime.
+- the `libm` parity probe (`libm.json`, which verified host glibc 2.44 against
+  the Flatpak glibc 2.42 reference; the `debian:trixie-slim` container's
+  `libm` itself has not been probed separately) and `libstdc++`
+  container/algorithm records (`kernels.json`) match the reference runtime.
 
 ## Build outline
 

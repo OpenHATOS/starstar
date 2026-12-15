@@ -158,8 +158,10 @@ and holds its work issues as sub-issues.
   keeps its placement. Default arrange is M7.
 - **libm parity** (host glibc 2.44 against the reference's 2.42) was
   resolved in M0b (#13, 2026-12-11): the parity probe (`libm.json`) showed
-  identical bit patterns on both runtimes, so conformance runs on the host.
-  Keep a pinned container in reserve if new inputs differ.
+  identical bit patterns on that probed pair, so conformance runs on the
+  probed host. Hosts on other glibc releases must run the parity probe or
+  use a pinned container, and a pinned container stays in reserve if new
+  inputs differ.
 - **Research files on this workstation:**
   `/mnt/storage/projects/starstar-slicer-research/` has the `version_2.9.7` source clone
   (`ps-2.9.7/`; re-clone with
