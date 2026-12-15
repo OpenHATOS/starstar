@@ -545,8 +545,8 @@ mod tests {
         let obj = &print.objects[0];
         assert_eq!(obj.layers.len(), 10);
         assert!(obj.layers.iter().all(|l| !l.lslices.is_empty()));
-        assert!(!obj.layers[0].lslices_ex[0].overlaps_above.is_empty());
-        assert!(!obj.layers[9].lslices_ex[0].overlaps_below.is_empty());
+        assert_eq!(obj.layers[0].lslices_ex[0].overlaps_above.len(), 1);
+        assert_eq!(obj.layers[9].lslices_ex[0].overlaps_below.len(), 1);
         assert_eq!(
             obj.completed_steps,
             vec![

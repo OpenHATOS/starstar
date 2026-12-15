@@ -328,7 +328,7 @@ mod tests {
         let pct = Flow::new_from_config_width(FlowRole::Perimeter, 200.0, true, 0.4, 0.2).unwrap();
         assert!((pct.width() - 0.4).abs() < 1e-6);
         assert!(f.mm3_per_mm().unwrap() > 0.0);
-        assert!(f.scaled_width() == 450_000);
+        assert_eq!(f.scaled_width(), 450_000);
     }
 
     #[test]
