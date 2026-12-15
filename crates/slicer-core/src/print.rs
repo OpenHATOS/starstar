@@ -10,7 +10,7 @@
 
 use starstar_slicer_config::flat::FlatConfig;
 use starstar_slicer_config::value::{FloatOrPercent, Value};
-use starstar_slicer_geom::Point;
+use starstar_slicer_geom::{BoundingBox, Point};
 use starstar_slicer_mesh::TriangleMesh;
 use starstar_slicer_mesh::slicer::{
     MeshSlicingParams, MeshSlicingParamsEx, SlicingMode, slice_mesh_ex,
@@ -113,6 +113,36 @@ impl PrintRegion {
         Self { id, config }
     }
 
+    /// 1-based extruder index for `role` (`PrintRegion::extruder`).
+    #[must_use]
+    pub fn extruder(&self, role: FlowRole) -> usize {
+        let extruder_key = match role {
+            FlowRole::ExternalPerimeter | FlowRole::Perimeter => "perimeter_extruder",
+            FlowRole::Infill => "infill_extruder",
+            FlowRole::SolidInfill | FlowRole::TopSolidInfill => "solid_infill_extruder",
+            FlowRole::SupportMaterial => "support_material_extruder",
+            FlowRole::SupportMaterialInterface => "support_material_interface_extruder",
+        };
+        match self.config.get(extruder_key) {
+            Some(Value::Int(Some(v))) if *v > 0 => usize::try_from(*v).unwrap_or(1),
+            _ => 1,
+        }
+    }
+
+    /// Nozzle diameter for `role` (`nozzle_diameter` indexed by 0-based `extruder - 1`).
+    #[must_use]
+    pub fn nozzle_diameter(&self, role: FlowRole) -> f32 {
+        let extruder_idx = self.extruder(role).saturating_sub(1);
+        match self.config.get("nozzle_diameter") {
+            Some(Value::Floats(vals)) if !vals.is_empty() => vals
+                .get(extruder_idx)
+                .or_else(|| vals.last())
+                .and_then(|v| *v)
+                .unwrap_or(0.4) as f32,
+            _ => 0.4,
+        }
+    }
+
     /// Computes extrusion [`Flow`] for `role` at `layer_height` (`PrintRegion::flow`).
     ///
     /// # Errors
@@ -124,26 +154,7 @@ impl PrintRegion {
         layer_height: f64,
         first_layer: bool,
     ) -> Result<Flow, FlowError> {
-        let extruder_key = match role {
-            FlowRole::ExternalPerimeter | FlowRole::Perimeter => "perimeter_extruder",
-            FlowRole::Infill => "infill_extruder",
-            FlowRole::SolidInfill | FlowRole::TopSolidInfill => "solid_infill_extruder",
-            FlowRole::SupportMaterial => "support_material_extruder",
-            FlowRole::SupportMaterialInterface => "support_material_interface_extruder",
-        };
-        let extruder_1based = match self.config.get(extruder_key) {
-            Some(Value::Int(Some(v))) if *v > 0 => *v,
-            _ => 1,
-        };
-        let extruder_idx = usize::try_from(extruder_1based - 1).unwrap_or(0);
-        let nozzle_diameter = match self.config.get("nozzle_diameter") {
-            Some(Value::Floats(vals)) if !vals.is_empty() => vals
-                .get(extruder_idx)
-                .or_else(|| vals.last())
-                .and_then(|v| *v)
-                .unwrap_or(0.4) as f32,
-            _ => 0.4,
-        };
+        let nozzle_diameter = self.nozzle_diameter(role);
         let key = match role {
             FlowRole::ExternalPerimeter => "external_perimeter_extrusion_width",
             FlowRole::Perimeter => "perimeter_extrusion_width",
@@ -191,6 +202,36 @@ impl PrintRegion {
             nozzle_diameter,
             layer_height as f32,
         )
+    }
+
+    /// Computes bridging [`Flow`] for `role` (`LayerRegion::bridging_flow`).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`FlowError`] if the underlying flow calculation fails.
+    pub fn bridging_flow(
+        &self,
+        role: FlowRole,
+        layer_height: f64,
+        first_layer: bool,
+        thick_bridges: bool,
+        force_thick_bridges: bool,
+    ) -> Result<Flow, FlowError> {
+        let bridge_flow_ratio = match self.config.get("bridge_flow_ratio") {
+            Some(Value::Float(Some(v))) => *v,
+            _ => 1.0,
+        };
+        if !bridge_flow_ratio.is_finite() || bridge_flow_ratio <= 0.0 {
+            return Err(FlowError::NegativeFlow);
+        }
+        if thick_bridges || force_thick_bridges {
+            let nozzle_diameter = self.nozzle_diameter(role);
+            let dmr = (bridge_flow_ratio.sqrt() as f32) * nozzle_diameter;
+            Ok(Flow::bridging_flow(dmr, nozzle_diameter))
+        } else {
+            self.flow(role, layer_height, first_layer)?
+                .with_flow_ratio(bridge_flow_ratio)
+        }
     }
 }
 
@@ -255,6 +296,20 @@ impl PrintObject {
             steps: StepTracker::default(),
             completed_steps: Vec::new(),
         }
+    }
+
+    #[must_use]
+    pub fn bounding_box(&self) -> BoundingBox {
+        let mut bbox = BoundingBox::new();
+        bbox.extend(Point::new_scale(
+            f64::from(self.mesh.stats.min[0]),
+            f64::from(self.mesh.stats.min[1]),
+        ));
+        bbox.extend(Point::new_scale(
+            f64::from(self.mesh.stats.max[0]),
+            f64::from(self.mesh.stats.max[1]),
+        ));
+        bbox
     }
 
     #[must_use]
@@ -363,10 +418,11 @@ impl PrintObject {
                     layer_region.thin_fills.clear();
                     layer_region.fill_expolygons.clear();
                     layer_region.fill_surfaces.clear();
-                    for surface in &layer_region.slices.surfaces {
+                    for raw_ex in &layer_region.raw_slices {
+                        let surface = Surface::new(SurfaceType::Internal, raw_ex.clone());
                         process_classic(
                             &params,
-                            surface,
+                            &surface,
                             lower,
                             upper,
                             &mut layer_region.perimeters,
@@ -390,31 +446,33 @@ impl PrintObject {
         Ok(())
     }
 
-    /// `posPrepareInfill` skeleton step (`PrintObject::prepare_infill`).
+    /// `posPrepareInfill` (`PrintObject::prepare_infill`).
     ///
     /// # Errors
     ///
-    /// Propagates errors from [`Self::make_perimeters`].
+    /// Propagates errors from [`Self::make_perimeters`] or infill surface preparation.
     pub fn prepare_infill(&mut self) -> Result<(), PrintError> {
         self.make_perimeters()?;
         if self
             .steps
             .set_started(PrintObjectStep::PrepareInfill as usize)
         {
+            crate::infill::prepare_infill(self)?;
             self.steps.set_done(PrintObjectStep::PrepareInfill as usize);
             self.completed_steps.push(PrintObjectStep::PrepareInfill);
         }
         Ok(())
     }
 
-    /// `posInfill` skeleton step (`PrintObject::infill`).
+    /// `posInfill` (`PrintObject::infill`).
     ///
     /// # Errors
     ///
-    /// Propagates errors from [`Self::prepare_infill`].
+    /// Propagates errors from [`Self::prepare_infill`] or infill generation.
     pub fn infill(&mut self) -> Result<(), PrintError> {
         self.prepare_infill()?;
         if self.steps.set_started(PrintObjectStep::Infill as usize) {
+            crate::infill::make_fills(self)?;
             self.steps.set_done(PrintObjectStep::Infill as usize);
             self.completed_steps.push(PrintObjectStep::Infill);
         }
