@@ -57,7 +57,9 @@ pub struct MeshSlicingParamsEx {
     pub resolution: f64,
 }
 
-/// Slices `mesh` at multiple unscaled Z heights (`slice_mesh` in `TriangleMeshSlicer.cpp:1934-2017`).
+/// Slices `mesh` at multiple ascending unscaled Z heights (`slice_mesh` in `TriangleMeshSlicer.cpp:1934-2017`).
+///
+/// Precondition: `zs` must be sorted in ascending order.
 #[must_use]
 pub fn slice_mesh(
     mesh: &IndexedTriangleSet,
@@ -212,7 +214,7 @@ pub fn slice_mesh_ex(
                 let mut best_idx = 0usize;
                 let mut best_area = -1.0_f64;
                 for (i, poly) in ex.iter().enumerate() {
-                    let a = poly.area().abs();
+                    let a = poly.contour.area().abs();
                     if a > best_area {
                         best_area = a;
                         best_idx = i;
