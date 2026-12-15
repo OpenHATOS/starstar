@@ -6,18 +6,32 @@ pinned PrusaSlicer 2.9.7 sources without the Flatpak GUI. It links the
 
 ## What is recorded already
 
-`crates/slicer-conformance/corpus/oracle/kernels.json` and
-`fill-kernels.json` contain request and response pairs for:
+`crates/slicer-conformance/corpus/oracle/kernels.json`, `mesh-kernels.json.zst`,
+and `fill-kernels.json` contain request and response pairs for:
 
 - Clipper offsets (outward, inward, zero, miter limit, miter vs round join),
 - Clipper boolean operations (union, intersection, difference, touching),
-- mesh slicing at mid-height, exact top, exact bottom, and EvenOdd mode,
+- mesh slicing at mid-height, exact top, exact bottom, and EvenOdd mode (`kernels.json`),
+- `admesh_repair` and `slice_model` across all 22 corpus models (`mesh-kernels.json.zst`),
 - Boost.Polygon Voronoi cells (square and collinear inputs),
-- `std::sort` ordering with tied and negative keys,
+- `std::sort` ordering (including tied and negative keys), `std::nth_element` records, and `std::unordered_map` (`libstdc++` `_Hashtable`) bucket counts and iteration order,
 - Arachne walls (square and thin region), including junction widths and inner contours,
 - all 20 fill patterns, plus variable-width concentric fill.
 
 `corpus/oracle/libm.json` contains the separate libm parity probe.
+
+## Toolchain note (Debian trixie GCC vs Flatpak runtime)
+
+The kernel oracle is built with Debian trixie's GCC (`gcc`/`g++` 14) rather
+than the Flathub Flatpak toolchain. This is acceptable for bit-exact oracle
+comparison because:
+
+- the Flathub PrusaSlicer 2.9.7 build uses neither FMA (`-mfma` /
+  `-ffp-contract=fast`) nor `-ffast-math` (checked in #14),
+- the oracle build uses matching IEEE-754 arithmetic without `-ffast-math`
+  or `target-cpu=native`, and
+- the `libm` parity probe (`libm.json`) and `libstdc++` container/algorithm
+  records (`kernels.json`) match the reference runtime.
 
 ## Build outline
 
