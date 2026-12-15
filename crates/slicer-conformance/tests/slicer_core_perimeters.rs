@@ -105,9 +105,9 @@ fn vertical_slice_classic_perimeters_match_requested_counts() {
                     );
                 } else {
                     assert!(
-                        ext_count >= region.slices.len(),
+                        ext_count >= layer.lslices.len(),
                         "{case_id} layer {layer_idx}: expected >= {} external perimeters, got {ext_count}",
-                        region.slices.len()
+                        layer.lslices.len()
                     );
                     if requested_perimeters > 1 {
                         assert!(

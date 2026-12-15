@@ -3,7 +3,7 @@
 //! Translated from `src/libslic3r/Fill/FillBase.{hpp,cpp}` and
 //! `src/libslic3r/Point.hpp` of `PrusaSlicer` `version_2.9.7`.
 //! Copyright (C) Prusa Research 2016 - 2023 Vojtěch Bubník et al.
-//! Copyright (C) SuperSlicer 2018 - 2019 Remi Durand
+//! Copyright (C) `SuperSlicer` 2018 - 2019 Remi Durand
 //! Copyright (C) Slic3r 2011 - 2015 Alessandro Ranellucci et al.
 //! (`AGPL-3.0-only`).
 
@@ -167,6 +167,7 @@ impl FillBase {
     /// Computes infill orientation and reference point (`Fill::_infill_direction`
     /// in `FillBase.cpp:147-189`).
     #[must_use]
+    #[allow(clippy::float_cmp)]
     pub fn infill_direction(
         &self,
         surface: &Surface,

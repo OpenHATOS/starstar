@@ -152,4 +152,54 @@ impl SurfaceCollection {
             .filter(|s| s.surface_type == surface_type)
             .collect()
     }
+
+    #[must_use]
+    pub fn filter_by_types(&self, surface_types: &[SurfaceType]) -> Vec<&Surface> {
+        self.surfaces
+            .iter()
+            .filter(|s| surface_types.contains(&s.surface_type))
+            .collect()
+    }
+
+    pub fn keep_types(&mut self, surface_types: &[SurfaceType]) {
+        self.surfaces
+            .retain(|s| surface_types.contains(&s.surface_type));
+    }
+
+    pub fn remove_type(&mut self, surface_type: SurfaceType) {
+        self.surfaces.retain(|s| s.surface_type != surface_type);
+    }
+
+    pub fn remove_types(&mut self, surface_types: &[SurfaceType]) {
+        self.surfaces
+            .retain(|s| !surface_types.contains(&s.surface_type));
+    }
+
+    pub fn set_type(&mut self, surface_type: SurfaceType) {
+        for s in &mut self.surfaces {
+            s.surface_type = surface_type;
+        }
+    }
+
+    pub fn append_expolygons(
+        &mut self,
+        expolygons: impl IntoIterator<Item = ExPolygon>,
+        surface_type: SurfaceType,
+    ) {
+        for ex in expolygons {
+            self.surfaces.push(Surface::new(surface_type, ex));
+        }
+    }
+
+    pub fn append_expolygons_with_template(
+        &mut self,
+        expolygons: impl IntoIterator<Item = ExPolygon>,
+        template: &Surface,
+    ) {
+        for ex in expolygons {
+            let mut s = template.clone();
+            s.expolygon = ex;
+            self.surfaces.push(s);
+        }
+    }
 }

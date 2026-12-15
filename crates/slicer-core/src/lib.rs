@@ -7,6 +7,7 @@
 pub mod extrusion;
 pub mod fill;
 pub mod flow;
+pub mod infill;
 pub mod layer;
 pub mod perimeter;
 pub mod print;

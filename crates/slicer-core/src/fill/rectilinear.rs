@@ -10,7 +10,9 @@
 #![allow(
     clippy::cast_possible_truncation,
     clippy::cast_possible_wrap,
-    clippy::cast_sign_loss
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::too_many_lines
 )]
 
 use std::cmp::Ordering;
@@ -127,11 +129,7 @@ fn remove_sticks_poly(poly: &mut Polygon) -> bool {
         modified = true;
     }
     while poly.points.len() >= 3
-        && is_stick(
-            *poly.points.last().unwrap(),
-            poly.points[0],
-            poly.points[1],
-        )
+        && is_stick(*poly.points.last().unwrap(), poly.points[0], poly.points[1])
     {
         poly.points.remove(0);
     }
@@ -192,19 +190,16 @@ fn segment_length(poly: &Polygon, seg1: usize, p1: Point, seg2: usize, p2: Point
     let mut p_prev = p1;
     let mut len = 0.0_f64;
     if seg1 <= seg2 {
-        for i in seg1..seg2 {
-            let p_this = poly.points[i];
+        for &p_this in &poly.points[seg1..seg2] {
             len += (p_prev - p_this).norm();
             p_prev = p_this;
         }
     } else {
-        for i in seg1..poly.points.len() {
-            let p_this = poly.points[i];
+        for &p_this in &poly.points[seg1..] {
             len += (p_prev - p_this).norm();
             p_prev = p_this;
         }
-        for i in 0..seg2 {
-            let p_this = poly.points[i];
+        for &p_this in &poly.points[..seg2] {
             len += (p_prev - p_this).norm();
             p_prev = p_this;
         }
@@ -322,15 +317,24 @@ impl SegmentIntersection {
     }
 
     const fn is_inner(&self) -> bool {
-        matches!(self.ty, IntersectionType::InnerLow | IntersectionType::InnerHigh)
+        matches!(
+            self.ty,
+            IntersectionType::InnerLow | IntersectionType::InnerHigh
+        )
     }
 
     const fn is_outer(&self) -> bool {
-        matches!(self.ty, IntersectionType::OuterLow | IntersectionType::OuterHigh)
+        matches!(
+            self.ty,
+            IntersectionType::OuterLow | IntersectionType::OuterHigh
+        )
     }
 
     const fn is_low(&self) -> bool {
-        matches!(self.ty, IntersectionType::InnerLow | IntersectionType::OuterLow)
+        matches!(
+            self.ty,
+            IntersectionType::InnerLow | IntersectionType::OuterLow
+        )
     }
 
     const fn has_left_horizontal(&self) -> bool {
@@ -552,7 +556,12 @@ impl ExPolygonWithOffset {
         let mut polygons_outer = if aoffset1 == 0 {
             src_polys
         } else {
-            offset(&src_polys, aoffset1 as f32, JoinType::Miter, DEFAULT_MITER_LIMIT)
+            offset(
+                &src_polys,
+                aoffset1 as f32,
+                JoinType::Miter,
+                DEFAULT_MITER_LIMIT,
+            )
         };
         let mut polygons_inner = if aoffset2 < 0 {
             offset(
@@ -648,12 +657,12 @@ fn intersection_on_prev_next_vertical_line_valid(
     let vline_other = &segs[other_line_idx];
     let other_idx = i_intersection_other as usize;
     let it_other = &vline_other.intersections[other_idx];
-    let other2_idx = if it_other.is_low() {
+    let adjacent_idx = if it_other.is_low() {
         other_idx - 1
     } else {
         other_idx + 1
     };
-    if vline_other.intersections[other2_idx].is_inner() {
+    if vline_other.intersections[adjacent_idx].is_inner() {
         return false;
     }
     if it_this.horizontal_quality(side) != LinkQuality::Valid {
@@ -983,6 +992,187 @@ fn slice_region_by_vertical_lines(
     Some(segs)
 }
 
+fn connect_single_intersection(
+    poly_with_offset: &ExPolygonWithOffset,
+    segs: &mut [SegmentedIntersectionLine],
+    i_vline: usize,
+    i_intersection: usize,
+    params: &FillParams,
+    link_max_length: Coord,
+) {
+    let n_vlines = segs.len();
+    let itsct = segs[i_vline].intersections[i_intersection].clone();
+    let poly = poly_with_offset.contour(itsct.contour_idx);
+    let forward = itsct.is_low();
+
+    let mut iprev = -1_i32;
+    let mut d_prev = i32::MAX;
+    if i_vline > 0 {
+        for (i, itsct2) in segs[i_vline - 1].intersections.iter().enumerate() {
+            if itsct.contour_idx == itsct2.contour_idx && itsct.ty == itsct2.ty {
+                let d = distance_of_segments(poly, itsct2.segment_idx, itsct.segment_idx, forward);
+                if d < d_prev {
+                    iprev = i as i32;
+                    d_prev = d;
+                }
+            }
+        }
+    }
+
+    let mut inext = -1_i32;
+    let mut d_next = i32::MAX;
+    if i_vline + 1 < n_vlines {
+        for (i, itsct2) in segs[i_vline + 1].intersections.iter().enumerate() {
+            if itsct.contour_idx == itsct2.contour_idx && itsct.ty == itsct2.ty {
+                let d = distance_of_segments(poly, itsct.segment_idx, itsct2.segment_idx, forward);
+                if d < d_next {
+                    inext = i as i32;
+                    d_next = d;
+                }
+            }
+        }
+    }
+
+    let mut same_prev = false;
+    let mut same_next = false;
+    for (i, it2) in segs[i_vline].intersections.iter().enumerate() {
+        if i != i_intersection && it2.contour_idx == itsct.contour_idx && it2.ty != itsct.ty {
+            let d1 = distance_of_segments(poly, it2.segment_idx, itsct.segment_idx, forward);
+            if d1 < d_prev {
+                iprev = i as i32;
+                d_prev = d1;
+                same_prev = true;
+            }
+            let d2 = distance_of_segments(poly, itsct.segment_idx, it2.segment_idx, forward);
+            if d2 < d_next {
+                inext = i as i32;
+                d_next = d2;
+                same_next = true;
+            }
+        }
+    }
+
+    let mut prev_quality = LinkQuality::Valid;
+    let mut next_quality = LinkQuality::Valid;
+
+    if same_prev {
+        let (lo, hi) = if i_intersection < iprev as usize {
+            (i_intersection + 1, iprev as usize)
+        } else {
+            (iprev as usize + 1, i_intersection)
+        };
+        if segs[i_vline].intersections[lo..hi]
+            .iter()
+            .any(SegmentIntersection::is_inner)
+        {
+            prev_quality = LinkQuality::Invalid;
+        }
+    }
+
+    if same_next {
+        let (lo, hi) = if i_intersection < inext as usize {
+            (i_intersection + 1, inext as usize)
+        } else {
+            (inext as usize + 1, i_intersection)
+        };
+        if segs[i_vline].intersections[lo..hi]
+            .iter()
+            .any(SegmentIntersection::is_inner)
+        {
+            next_quality = LinkQuality::Invalid;
+        }
+    }
+
+    if same_prev
+        && same_next
+        && ((iprev as usize > i_intersection) == (inext as usize > i_intersection))
+    {
+        prev_quality = LinkQuality::Invalid;
+        next_quality = LinkQuality::Invalid;
+    }
+
+    if params.dont_connect() {
+        if prev_quality == LinkQuality::Valid {
+            prev_quality = LinkQuality::TooLong;
+        }
+        if next_quality == LinkQuality::Valid {
+            next_quality = LinkQuality::TooLong;
+        }
+    } else if link_max_length > 0 {
+        let max_len = Coordf::from(link_max_length);
+        if prev_quality == LinkQuality::Valid {
+            let len = if same_prev {
+                measure_perimeter_segment_on_vertical_line_length(
+                    poly_with_offset,
+                    segs,
+                    i_vline,
+                    iprev as usize,
+                    i_intersection,
+                    forward,
+                )
+            } else {
+                measure_perimeter_horizontal_segment_length(
+                    poly_with_offset,
+                    segs,
+                    i_vline - 1,
+                    iprev as usize,
+                    i_intersection,
+                )
+            };
+            if len > max_len {
+                prev_quality = LinkQuality::TooLong;
+            }
+        }
+        if next_quality == LinkQuality::Valid {
+            let len = if same_next {
+                measure_perimeter_segment_on_vertical_line_length(
+                    poly_with_offset,
+                    segs,
+                    i_vline,
+                    i_intersection,
+                    inext as usize,
+                    forward,
+                )
+            } else {
+                measure_perimeter_horizontal_segment_length(
+                    poly_with_offset,
+                    segs,
+                    i_vline,
+                    i_intersection,
+                    inext as usize,
+                )
+            };
+            if len > max_len {
+                next_quality = LinkQuality::TooLong;
+            }
+        }
+    }
+
+    let target = &mut segs[i_vline].intersections[i_intersection];
+    target.prev_on_contour = iprev;
+    target.prev_on_contour_type = if same_prev {
+        if (iprev as usize) < i_intersection {
+            LinkType::Down
+        } else {
+            LinkType::Up
+        }
+    } else {
+        LinkType::Horizontal
+    };
+    target.next_on_contour = inext;
+    target.next_on_contour_type = if same_next {
+        if (inext as usize) < i_intersection {
+            LinkType::Down
+        } else {
+            LinkType::Up
+        }
+    } else {
+        LinkType::Horizontal
+    };
+    target.prev_on_contour_quality = prev_quality;
+    target.next_on_contour_quality = next_quality;
+}
+
 fn connect_segment_intersections_by_contours(
     poly_with_offset: &ExPolygonWithOffset,
     segs: &mut [SegmentedIntersectionLine],
@@ -993,179 +1183,14 @@ fn connect_segment_intersections_by_contours(
     for i_vline in 0..n_vlines {
         let n_itsct = segs[i_vline].intersections.len();
         for i_intersection in 0..n_itsct {
-            let itsct = segs[i_vline].intersections[i_intersection].clone();
-            let poly = poly_with_offset.contour(itsct.contour_idx);
-            let forward = itsct.is_low();
-
-            let mut iprev = -1_i32;
-            let mut d_prev = i32::MAX;
-            if i_vline > 0 {
-                for (i, itsct2) in segs[i_vline - 1].intersections.iter().enumerate() {
-                    if itsct.contour_idx == itsct2.contour_idx && itsct.ty == itsct2.ty {
-                        let d =
-                            distance_of_segments(poly, itsct2.segment_idx, itsct.segment_idx, forward);
-                        if d < d_prev {
-                            iprev = i as i32;
-                            d_prev = d;
-                        }
-                    }
-                }
-            }
-
-            let mut inext = -1_i32;
-            let mut d_next = i32::MAX;
-            if i_vline + 1 < n_vlines {
-                for (i, itsct2) in segs[i_vline + 1].intersections.iter().enumerate() {
-                    if itsct.contour_idx == itsct2.contour_idx && itsct.ty == itsct2.ty {
-                        let d =
-                            distance_of_segments(poly, itsct.segment_idx, itsct2.segment_idx, forward);
-                        if d < d_next {
-                            inext = i as i32;
-                            d_next = d;
-                        }
-                    }
-                }
-            }
-
-            let mut same_prev = false;
-            let mut same_next = false;
-            for (i, it2) in segs[i_vline].intersections.iter().enumerate() {
-                if i != i_intersection && it2.contour_idx == itsct.contour_idx && it2.ty != itsct.ty
-                {
-                    let d1 = distance_of_segments(poly, it2.segment_idx, itsct.segment_idx, forward);
-                    if d1 < d_prev {
-                        iprev = i as i32;
-                        d_prev = d1;
-                        same_prev = true;
-                    }
-                    let d2 = distance_of_segments(poly, itsct.segment_idx, it2.segment_idx, forward);
-                    if d2 < d_next {
-                        inext = i as i32;
-                        d_next = d2;
-                        same_next = true;
-                    }
-                }
-            }
-
-            let mut prev_quality = LinkQuality::Valid;
-            let mut next_quality = LinkQuality::Valid;
-
-            if same_prev {
-                let (lo, hi) = if i_intersection < iprev as usize {
-                    (i_intersection + 1, iprev as usize)
-                } else {
-                    (iprev as usize + 1, i_intersection)
-                };
-                if segs[i_vline].intersections[lo..hi]
-                    .iter()
-                    .any(SegmentIntersection::is_inner)
-                {
-                    prev_quality = LinkQuality::Invalid;
-                }
-            }
-
-            if same_next {
-                let (lo, hi) = if i_intersection < inext as usize {
-                    (i_intersection + 1, inext as usize)
-                } else {
-                    (inext as usize + 1, i_intersection)
-                };
-                if segs[i_vline].intersections[lo..hi]
-                    .iter()
-                    .any(SegmentIntersection::is_inner)
-                {
-                    next_quality = LinkQuality::Invalid;
-                }
-            }
-
-            if same_prev
-                && same_next
-                && ((iprev as usize > i_intersection) == (inext as usize > i_intersection))
-            {
-                prev_quality = LinkQuality::Invalid;
-                next_quality = LinkQuality::Invalid;
-            }
-
-            if params.dont_connect() {
-                if prev_quality == LinkQuality::Valid {
-                    prev_quality = LinkQuality::TooLong;
-                }
-                if next_quality == LinkQuality::Valid {
-                    next_quality = LinkQuality::TooLong;
-                }
-            } else if link_max_length > 0 {
-                let max_len = Coordf::from(link_max_length);
-                if prev_quality == LinkQuality::Valid {
-                    let len = if same_prev {
-                        measure_perimeter_segment_on_vertical_line_length(
-                            poly_with_offset,
-                            segs,
-                            i_vline,
-                            iprev as usize,
-                            i_intersection,
-                            forward,
-                        )
-                    } else {
-                        measure_perimeter_horizontal_segment_length(
-                            poly_with_offset,
-                            segs,
-                            i_vline - 1,
-                            iprev as usize,
-                            i_intersection,
-                        )
-                    };
-                    if len > max_len {
-                        prev_quality = LinkQuality::TooLong;
-                    }
-                }
-                if next_quality == LinkQuality::Valid {
-                    let len = if same_next {
-                        measure_perimeter_segment_on_vertical_line_length(
-                            poly_with_offset,
-                            segs,
-                            i_vline,
-                            i_intersection,
-                            inext as usize,
-                            forward,
-                        )
-                    } else {
-                        measure_perimeter_horizontal_segment_length(
-                            poly_with_offset,
-                            segs,
-                            i_vline,
-                            i_intersection,
-                            inext as usize,
-                        )
-                    };
-                    if len > max_len {
-                        next_quality = LinkQuality::TooLong;
-                    }
-                }
-            }
-
-            let target = &mut segs[i_vline].intersections[i_intersection];
-            target.prev_on_contour = iprev;
-            target.prev_on_contour_type = if same_prev {
-                if (iprev as usize) < i_intersection {
-                    LinkType::Down
-                } else {
-                    LinkType::Up
-                }
-            } else {
-                LinkType::Horizontal
-            };
-            target.next_on_contour = inext;
-            target.next_on_contour_type = if same_next {
-                if (inext as usize) < i_intersection {
-                    LinkType::Down
-                } else {
-                    LinkType::Up
-                }
-            } else {
-                LinkType::Horizontal
-            };
-            target.prev_on_contour_quality = prev_quality;
-            target.next_on_contour_quality = next_quality;
+            connect_single_intersection(
+                poly_with_offset,
+                segs,
+                i_vline,
+                i_intersection,
+                params,
+                link_max_length,
+            );
         }
 
         // Symmetrize LinkQuality::Invalid on vertical connections.
@@ -1230,13 +1255,160 @@ fn finish_polyline(
     remove_duplicate_points(&mut polyline_current.points);
     if polyline_current.points.len() <= 1
         || (polyline_current.points.len() == 2
-            && (polyline_current.points[0].x - polyline_current.points[1].x).abs()
-                < SCALED_EPSILON
-            && (polyline_current.points[0].y - polyline_current.points[1].y).abs()
-                < SCALED_EPSILON)
+            && (polyline_current.points[0].x - polyline_current.points[1].x).abs() < SCALED_EPSILON
+            && (polyline_current.points[0].y - polyline_current.points[1].y).abs() < SCALED_EPSILON)
     {
         polylines_out.pop();
     }
+}
+
+enum ConnectAction {
+    Continue {
+        next_vline: usize,
+        next_intersection: usize,
+    },
+    Finish(usize),
+}
+
+fn try_connect_perimeter(
+    poly_with_offset: &ExPolygonWithOffset,
+    segs: &mut [SegmentedIntersectionLine],
+    i_vline: usize,
+    cur_idx: usize,
+    going_up: bool,
+    consistent_pattern: bool,
+    polylines_out: &mut Polylines,
+) -> ConnectAction {
+    let i_prev = segs[i_vline].intersections[cur_idx].left_horizontal();
+    let i_next = segs[i_vline].intersections[cur_idx].right_horizontal();
+
+    let prev_valid =
+        intersection_on_prev_vertical_line_valid(segs, i_vline, cur_idx) && !consistent_pattern;
+    let next_valid = intersection_on_next_vertical_line_valid(segs, i_vline, cur_idx);
+    let horiz_valid = prev_valid || next_valid;
+
+    if i_prev != -1 {
+        segs[i_vline - 1].intersections[i_prev as usize].consumed_perimeter_right = true;
+    }
+    if i_next != -1 {
+        segs[i_vline].intersections[cur_idx].consumed_perimeter_right = true;
+    }
+
+    if horiz_valid {
+        let take_next = if prev_valid && next_valid {
+            let dist_prev = measure_perimeter_horizontal_segment_length(
+                poly_with_offset,
+                segs,
+                i_vline - 1,
+                i_prev as usize,
+                cur_idx,
+            );
+            let dist_next = measure_perimeter_horizontal_segment_length(
+                poly_with_offset,
+                segs,
+                i_vline,
+                cur_idx,
+                i_next as usize,
+            );
+            dist_next < dist_prev
+        } else {
+            next_valid
+        };
+        let target_idx = if take_next {
+            i_next as usize
+        } else {
+            i_prev as usize
+        };
+        let contour_idx = segs[i_vline].intersections[cur_idx].contour_idx;
+        let pos_x = segs[i_vline].pos;
+        let pos_y = segs[i_vline].intersections[cur_idx].pos();
+        let polyline_current = polylines_out.last_mut().unwrap();
+        polyline_current.points.push(Point::new(pos_x, pos_y));
+        emit_perimeter_prev_next_segment(
+            poly_with_offset,
+            segs,
+            i_vline,
+            contour_idx,
+            cur_idx,
+            target_idx,
+            polyline_current,
+            take_next,
+        );
+        let next_vline = if take_next { i_vline + 1 } else { i_vline - 1 };
+        return ConnectAction::Continue {
+            next_vline,
+            next_intersection: target_idx,
+        };
+    }
+
+    let i_vertical = segs[i_vline].intersections[cur_idx].vertical_outside();
+    let vertical_link_quality = if i_vertical == -1 {
+        LinkQuality::Invalid
+    } else {
+        let check_idx = if going_up {
+            i_vertical as usize
+        } else {
+            i_vertical as usize - 1
+        };
+        if segs[i_vline].intersections[check_idx].consumed_vertical_up {
+            LinkQuality::Invalid
+        } else {
+            segs[i_vline].intersections[cur_idx].vertical_outside_quality()
+        }
+    };
+
+    if vertical_link_quality != LinkQuality::Invalid {
+        let vert_idx = i_vertical as usize;
+        let contour_idx = segs[i_vline].intersections[cur_idx].contour_idx;
+        let pos_x = segs[i_vline].pos;
+        let pos_y = segs[i_vline].intersections[cur_idx].pos();
+        let forward = if going_up {
+            segs[i_vline].intersections[cur_idx].has_left_vertical_up()
+        } else {
+            segs[i_vline].intersections[cur_idx].has_right_vertical_down()
+        };
+        if vertical_link_quality == LinkQuality::Valid {
+            let polyline_current = polylines_out.last_mut().unwrap();
+            polyline_current.points.push(Point::new(pos_x, pos_y));
+            emit_perimeter_segment_on_vertical_line(
+                poly_with_offset,
+                segs,
+                i_vline,
+                contour_idx,
+                cur_idx,
+                vert_idx,
+                polyline_current,
+                forward,
+            );
+        } else {
+            polylines_out
+                .last_mut()
+                .unwrap()
+                .points
+                .push(Point::new(pos_x, pos_y));
+            let next_pt = Point::new(pos_x, segs[i_vline].intersections[vert_idx].pos());
+            polylines_out.push(Polyline::new(vec![next_pt]));
+        }
+        if going_up {
+            for it in &mut segs[i_vline].intersections[cur_idx..vert_idx] {
+                it.consumed_vertical_up = true;
+            }
+            segs[i_vline].intersections[cur_idx].consumed_perimeter_right = true;
+            segs[i_vline].intersections[cur_idx + 1].consumed_perimeter_right = true;
+        } else {
+            for it in &mut segs[i_vline].intersections[vert_idx..cur_idx] {
+                it.consumed_vertical_up = true;
+            }
+            segs[i_vline].intersections[cur_idx].consumed_perimeter_right = true;
+            segs[i_vline].intersections[cur_idx - 1].consumed_perimeter_right = true;
+        }
+        return ConnectAction::Continue {
+            next_vline: i_vline,
+            next_intersection: vert_idx,
+        };
+    }
+
+    ConnectAction::Finish(if going_up { cur_idx + 1 } else { cur_idx - 1 })
 }
 
 fn traverse_graph_generate_polylines(
@@ -1262,14 +1434,12 @@ fn traverse_graph_generate_polylines(
         let mut cur_idx = if let Some(idx) = i_intersection {
             idx
         } else {
-            let Some((next_v, next_i)) = find_next_unconsumed_start(segs, consistent_pattern) else {
+            let Some((next_v, next_i)) = find_next_unconsumed_start(segs, consistent_pattern)
+            else {
                 break;
             };
             i_vline = next_v;
-            let pt = Point::new(
-                segs[i_vline].pos,
-                segs[i_vline].intersections[next_i].pos(),
-            );
+            let pt = Point::new(segs[i_vline].pos, segs[i_vline].intersections[next_i].pos());
             polylines_out.push(Polyline::new(vec![pt]));
             next_i
         };
@@ -1310,135 +1480,26 @@ fn traverse_graph_generate_polylines(
         }
 
         if try_connect {
-            let i_prev = segs[i_vline].intersections[cur_idx].left_horizontal();
-            let i_next = segs[i_vline].intersections[cur_idx].right_horizontal();
-
-            let prev_valid = intersection_on_prev_vertical_line_valid(segs, i_vline, cur_idx)
-                && !consistent_pattern;
-            let next_valid = intersection_on_next_vertical_line_valid(segs, i_vline, cur_idx);
-            let horiz_valid = prev_valid || next_valid;
-
-            if i_prev != -1 {
-                segs[i_vline - 1].intersections[i_prev as usize].consumed_perimeter_right = true;
-            }
-            if i_next != -1 {
-                segs[i_vline].intersections[cur_idx].consumed_perimeter_right = true;
-            }
-
-            if horiz_valid {
-                let take_next = if prev_valid && next_valid {
-                    let dist_prev = measure_perimeter_horizontal_segment_length(
-                        poly_with_offset,
-                        segs,
-                        i_vline - 1,
-                        i_prev as usize,
-                        cur_idx,
-                    );
-                    let dist_next = measure_perimeter_horizontal_segment_length(
-                        poly_with_offset,
-                        segs,
-                        i_vline,
-                        cur_idx,
-                        i_next as usize,
-                    );
-                    dist_next < dist_prev
-                } else {
-                    next_valid
-                };
-                let target_idx = if take_next {
-                    i_next as usize
-                } else {
-                    i_prev as usize
-                };
-                let contour_idx = segs[i_vline].intersections[cur_idx].contour_idx;
-                let pos_x = segs[i_vline].pos;
-                let pos_y = segs[i_vline].intersections[cur_idx].pos();
-                let polyline_current = polylines_out.last_mut().unwrap();
-                polyline_current.points.push(Point::new(pos_x, pos_y));
-                emit_perimeter_prev_next_segment(
-                    poly_with_offset,
-                    segs,
-                    i_vline,
-                    contour_idx,
-                    cur_idx,
-                    target_idx,
-                    polyline_current,
-                    take_next,
-                );
-                if take_next {
-                    i_vline += 1;
-                } else {
-                    i_vline -= 1;
+            match try_connect_perimeter(
+                poly_with_offset,
+                segs,
+                i_vline,
+                cur_idx,
+                going_up,
+                consistent_pattern,
+                polylines_out,
+            ) {
+                ConnectAction::Continue {
+                    next_vline,
+                    next_intersection,
+                } => {
+                    i_vline = next_vline;
+                    i_intersection = Some(next_intersection);
+                    continue;
                 }
-                i_intersection = Some(target_idx);
-                continue;
-            }
-
-            let i_vertical = segs[i_vline].intersections[cur_idx].vertical_outside();
-            let vertical_link_quality = if i_vertical == -1 {
-                LinkQuality::Invalid
-            } else {
-                let check_idx = if going_up {
-                    i_vertical as usize
-                } else {
-                    i_vertical as usize - 1
-                };
-                if segs[i_vline].intersections[check_idx].consumed_vertical_up {
-                    LinkQuality::Invalid
-                } else {
-                    segs[i_vline].intersections[cur_idx].vertical_outside_quality()
+                ConnectAction::Finish(end_idx) => {
+                    cur_idx = end_idx;
                 }
-            };
-
-            if vertical_link_quality != LinkQuality::Invalid {
-                let vert_idx = i_vertical as usize;
-                let contour_idx = segs[i_vline].intersections[cur_idx].contour_idx;
-                let pos_x = segs[i_vline].pos;
-                let pos_y = segs[i_vline].intersections[cur_idx].pos();
-                let forward = if going_up {
-                    segs[i_vline].intersections[cur_idx].has_left_vertical_up()
-                } else {
-                    segs[i_vline].intersections[cur_idx].has_right_vertical_down()
-                };
-                if vertical_link_quality == LinkQuality::Valid {
-                    let polyline_current = polylines_out.last_mut().unwrap();
-                    polyline_current.points.push(Point::new(pos_x, pos_y));
-                    emit_perimeter_segment_on_vertical_line(
-                        poly_with_offset,
-                        segs,
-                        i_vline,
-                        contour_idx,
-                        cur_idx,
-                        vert_idx,
-                        polyline_current,
-                        forward,
-                    );
-                } else {
-                    polylines_out.last_mut().unwrap().points.push(Point::new(pos_x, pos_y));
-                    let next_pt = Point::new(pos_x, segs[i_vline].intersections[vert_idx].pos());
-                    polylines_out.push(Polyline::new(vec![next_pt]));
-                }
-                if going_up {
-                    for i in cur_idx..vert_idx {
-                        segs[i_vline].intersections[i].consumed_vertical_up = true;
-                    }
-                    segs[i_vline].intersections[cur_idx].consumed_perimeter_right = true;
-                    segs[i_vline].intersections[cur_idx + 1].consumed_perimeter_right = true;
-                } else {
-                    for i in vert_idx..cur_idx {
-                        segs[i_vline].intersections[i].consumed_vertical_up = true;
-                    }
-                    segs[i_vline].intersections[cur_idx].consumed_perimeter_right = true;
-                    segs[i_vline].intersections[cur_idx - 1].consumed_perimeter_right = true;
-                }
-                i_intersection = Some(vert_idx);
-                continue;
-            }
-
-            if going_up {
-                cur_idx += 1;
-            } else {
-                cur_idx -= 1;
             }
         }
 
@@ -1527,21 +1588,17 @@ impl FillRectilinear {
         let mut rotate_vector = self.base.infill_direction(surface, layer_angle_fn);
         rotate_vector.0 += angle_base;
 
-        let mut line_spacing =
-            (scale_(self.base.spacing) / Coordf::from(params.density)) as Coord;
+        let mut line_spacing = (scale_(self.base.spacing) / Coordf::from(params.density)) as Coord;
 
-        let aoffset1 =
-            (scale_(self.base.overlap - (0.5 - Coordf::from(INFILL_OVERLAP_OVER_SPACING)) * self.base.spacing)
-                as f32) as Coord;
+        let aoffset1 = (scale_(
+            self.base.overlap
+                - (0.5 - Coordf::from(INFILL_OVERLAP_OVER_SPACING)) * self.base.spacing,
+        ) as f32) as Coord;
         let aoffset2 =
             (scale_(self.base.overlap - Coordf::from(0.5_f32) * self.base.spacing) as f32) as Coord;
 
-        let poly_with_offset = ExPolygonWithOffset::new(
-            &surface.expolygon,
-            -rotate_vector.0,
-            aoffset1,
-            aoffset2,
-        );
+        let poly_with_offset =
+            ExPolygonWithOffset::new(&surface.expolygon, -rotate_vector.0, aoffset1, aoffset2);
         if poly_with_offset.n_contours_inner == 0 {
             return true;
         }
@@ -1554,8 +1611,7 @@ impl FillRectilinear {
         };
 
         if params.full_infill() && !params.dont_adjust {
-            line_spacing =
-                FillBase::adjust_solid_spacing(bounding_box_src.size().x, line_spacing);
+            line_spacing = FillBase::adjust_solid_spacing(bounding_box_src.size().x, line_spacing);
             self.base.spacing = unscale(line_spacing);
         } else {
             let mut refpt = rotate_vector.1;
@@ -1575,11 +1631,11 @@ impl FillRectilinear {
             bounding_box.extend(aligned);
         }
 
-        let n_vlines = ((bounding_box.max.x - bounding_box.min.x + line_spacing - 1)
-            / line_spacing) as usize;
+        let n_vlines =
+            ((bounding_box.max.x - bounding_box.min.x + line_spacing - 1) / line_spacing) as usize;
         let mut x0 = bounding_box.min.x;
         if params.full_infill() {
-            x0 += (line_spacing + SCALED_EPSILON) / 2;
+            x0 += Coord::midpoint(line_spacing, SCALED_EPSILON);
         }
 
         let Some(mut segs) =
