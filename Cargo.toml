@@ -9,6 +9,7 @@ members = [
     "crates/slicer-conformance",
     "crates/slicer-config",
     "crates/slicer-core",
+    "crates/slicer-gcode",
     "crates/slicer-geom",
     "crates/slicer-mesh",
 ]
