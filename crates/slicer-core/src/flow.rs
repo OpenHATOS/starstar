@@ -220,8 +220,12 @@ impl Flow {
     ///
     /// # Errors
     ///
-    /// Returns [`FlowError::NegativeSpacing`] if the new spacing is `<= 0.0`.
+    /// Returns [`FlowError::InvalidSpacing`] for bridge flows or [`FlowError::NegativeSpacing`]
+    /// if the new spacing is `<= 0.0`.
     pub fn with_width(&self, width: f32) -> Result<Self, FlowError> {
+        if self.bridge {
+            return Err(FlowError::InvalidSpacing);
+        }
         Self::new(width, self.height, self.nozzle_diameter)
     }
 
@@ -229,8 +233,12 @@ impl Flow {
     ///
     /// # Errors
     ///
-    /// Returns [`FlowError::NegativeSpacing`] if the new spacing is `<= 0.0`.
+    /// Returns [`FlowError::InvalidSpacing`] for bridge flows or [`FlowError::NegativeSpacing`]
+    /// if the new spacing is `<= 0.0`.
     pub fn with_height(&self, height: f32) -> Result<Self, FlowError> {
+        if self.bridge {
+            return Err(FlowError::InvalidSpacing);
+        }
         Self::new(self.width, height, self.nozzle_diameter)
     }
 
@@ -260,9 +268,12 @@ impl Flow {
     ///
     /// # Errors
     ///
-    /// Returns [`FlowError`] if the resulting flow parameters are invalid.
+    /// Returns [`FlowError`] if `self.bridge` is true or the resulting flow parameters are invalid.
     pub fn with_cross_section(&self, area_new: f32) -> Result<Self, FlowError> {
         const EPSILON: f32 = 1e-4;
+        if self.bridge {
+            return Err(FlowError::InvalidSpacing);
+        }
         let area = self.mm3_per_mm()? as f32;
         if area_new > area + EPSILON {
             let new_full_spacing = area_new / self.height;
@@ -279,15 +290,27 @@ impl Flow {
                     bridge: false,
                 })
             } else {
-                self.with_width(Self::rounded_rectangle_extrusion_width_from_spacing(
-                    area / self.height,
-                    self.height,
-                ))
+                Ok(Self {
+                    width: Self::rounded_rectangle_extrusion_width_from_spacing(
+                        area_new / self.height,
+                        self.height,
+                    ),
+                    height: self.height,
+                    spacing: self.spacing,
+                    nozzle_diameter: self.nozzle_diameter,
+                    bridge: false,
+                })
             }
         } else if area_new < area - EPSILON {
             let width_new = self.width - (area - area_new) / self.height;
             if width_new > self.height {
-                self.with_width(width_new)
+                Ok(Self {
+                    width: width_new,
+                    height: self.height,
+                    spacing: self.spacing,
+                    nozzle_diameter: self.nozzle_diameter,
+                    bridge: false,
+                })
             } else {
                 let dmr = (2.0_f64 * (f64::from(area_new) / PI).sqrt()) as f32;
                 Ok(Self {
@@ -340,6 +363,28 @@ mod tests {
         assert_eq!(
             Flow::new_from_config_width(FlowRole::Perimeter, 0.45, false, 0.4, 0.0).unwrap_err(),
             FlowError::InvalidHeight
+        );
+    }
+
+    #[test]
+    fn flow_ratio_preserves_spacing_and_bridge_rejects_non_bridge_edits() {
+        let f = Flow::new(0.45, 0.2, 0.4).unwrap();
+        let reduced = f.with_flow_ratio(0.8).unwrap();
+        assert!((reduced.spacing() - f.spacing()).abs() < 1e-6);
+        assert!(reduced.mm3_per_mm().unwrap() < f.mm3_per_mm().unwrap());
+
+        let bridge = Flow::bridging_flow(0.4, 0.4);
+        assert_eq!(
+            bridge.with_width(0.4).unwrap_err(),
+            FlowError::InvalidSpacing
+        );
+        assert_eq!(
+            bridge.with_height(0.4).unwrap_err(),
+            FlowError::InvalidSpacing
+        );
+        assert_eq!(
+            bridge.with_flow_ratio(1.2).unwrap_err(),
+            FlowError::InvalidSpacing
         );
     }
 }

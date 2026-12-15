@@ -123,8 +123,24 @@ impl PrintRegion {
         layer_height: f64,
         first_layer: bool,
     ) -> Result<Flow, FlowError> {
+        let extruder_key = match role {
+            FlowRole::ExternalPerimeter | FlowRole::Perimeter => "perimeter_extruder",
+            FlowRole::Infill => "infill_extruder",
+            FlowRole::SolidInfill | FlowRole::TopSolidInfill => "solid_infill_extruder",
+            FlowRole::SupportMaterial => "support_material_extruder",
+            FlowRole::SupportMaterialInterface => "support_material_interface_extruder",
+        };
+        let extruder_1based = match self.config.get(extruder_key) {
+            Some(Value::Int(Some(v))) if *v > 0 => *v,
+            _ => 1,
+        };
+        let extruder_idx = usize::try_from(extruder_1based - 1).unwrap_or(0);
         let nozzle_diameter = match self.config.get("nozzle_diameter") {
-            Some(Value::Floats(vals)) => vals.first().and_then(|v| *v).unwrap_or(0.4) as f32,
+            Some(Value::Floats(vals)) if !vals.is_empty() => vals
+                .get(extruder_idx)
+                .or_else(|| vals.last())
+                .and_then(|v| *v)
+                .unwrap_or(0.4) as f32,
             _ => 0.4,
         };
         let key = match role {
@@ -138,27 +154,34 @@ impl PrintRegion {
             }
         };
 
-        let mut opt = match self.config.get(key) {
-            Some(Value::FloatOrPercent(Some(v))) => *v,
-            _ => FloatOrPercent {
-                value: 0.0,
-                percent: false,
-            },
-        };
-        if opt.value == 0.0 {
-            let fallback_key = if first_layer {
-                "first_layer_extrusion_width"
-            } else {
-                "extrusion_width"
-            };
-            if let Some(Value::FloatOrPercent(Some(v))) = self.config.get(fallback_key)
+        let mut opt = if first_layer {
+            if let Some(Value::FloatOrPercent(Some(v))) =
+                self.config.get("first_layer_extrusion_width")
                 && v.value != 0.0
             {
-                opt = *v;
-            } else if let Some(Value::FloatOrPercent(Some(v))) = self.config.get("extrusion_width")
-            {
-                opt = *v;
+                *v
+            } else {
+                match self.config.get(key) {
+                    Some(Value::FloatOrPercent(Some(v))) => *v,
+                    _ => FloatOrPercent {
+                        value: 0.0,
+                        percent: false,
+                    },
+                }
             }
+        } else {
+            match self.config.get(key) {
+                Some(Value::FloatOrPercent(Some(v))) => *v,
+                _ => FloatOrPercent {
+                    value: 0.0,
+                    percent: false,
+                },
+            }
+        };
+        if opt.value == 0.0
+            && let Some(Value::FloatOrPercent(Some(v))) = self.config.get("extrusion_width")
+        {
+            opt = *v;
         }
         Flow::new_from_config_width(
             role,
@@ -300,6 +323,10 @@ impl PrintObject {
         for idx in 1..layers.len() {
             let (left, right) = layers.split_at_mut(idx);
             Layer::build_up_down_graph(&mut left[idx - 1], &mut right[0]);
+        }
+
+        if layers.iter().all(|l| l.lslices.is_empty()) {
+            return Err(PrintError::NoLayers);
         }
 
         self.layers = layers;
@@ -450,6 +477,7 @@ impl Print {
         mesh: TriangleMesh,
         center_xy: Option<[f64; 2]>,
     ) -> usize {
+        self.steps.invalidate_from(PrintStep::WipeTower as usize);
         let id = self.objects.len();
         let object = PrintObject::new(id, name, mesh, self.config.clone(), center_xy);
         self.objects.push(object);
@@ -578,5 +606,10 @@ mod tests {
         assert!(print.objects[0].is_step_done(PrintObjectStep::Perimeters));
         assert!(!print.objects[0].is_step_done(PrintObjectStep::PrepareInfill));
         assert!(!print.objects[0].is_step_done(PrintObjectStep::Infill));
+
+        let zero_lh = FlatConfig::from_ini("layer_height = 0\n").unwrap();
+        let mut bad_print = Print::new(zero_lh);
+        bad_print.add_object("cube", cube_mesh(2.0), None);
+        assert!(matches!(bad_print.process(), Err(PrintError::NoLayers)));
     }
 }

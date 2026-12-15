@@ -300,7 +300,10 @@ pub fn generate_object_layers(
     slicing_params: &SlicingParameters,
     layer_height_profile: &[f64],
 ) -> Vec<f64> {
-    if layer_height_profile.is_empty() {
+    if layer_height_profile.is_empty()
+        || slicing_params.layer_height <= 0.0
+        || slicing_params.min_layer_height <= 0.0
+    {
         return Vec::new();
     }
 
