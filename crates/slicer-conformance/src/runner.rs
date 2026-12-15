@@ -229,7 +229,7 @@ fn resolve_vendor_defaults(
 }
 
 fn compatible_from_query(
-    query: Query,
+    query: &Query,
     datadir: &Path,
     printer: &str,
 ) -> Result<Compatible, CatalogError> {
@@ -292,7 +292,7 @@ impl ProfileCatalog for ReferenceSlicer {
 
     fn compatible(&self, printer: &str) -> Result<Compatible, CatalogError> {
         let query = self.query(printer)?;
-        compatible_from_query(query, &self.datadir, printer)
+        compatible_from_query(&query, &self.datadir, printer)
     }
 }
 
@@ -447,7 +447,7 @@ mod tests {
                 },
             ],
         };
-        let compatible = compatible_from_query(query, &datadir, printer).unwrap();
+        let compatible = compatible_from_query(&query, &datadir, printer).unwrap();
         assert_eq!(compatible.default_print, "0.20mm SPEED @MK4IS 0.4");
         assert_eq!(compatible.default_filament, "Prusament PLA @PGIS");
         assert_eq!(
@@ -480,7 +480,7 @@ mod tests {
                 },
             ],
         };
-        let compatible = compatible_from_query(query, &datadir, printer).unwrap();
+        let compatible = compatible_from_query(&query, &datadir, printer).unwrap();
         assert_eq!(compatible.default_print, "0.25mm SPEED @MK4IS 0.6");
         assert_eq!(compatible.default_filament, "Prusament PLA @PGIS 0.6");
     }
@@ -499,7 +499,7 @@ mod tests {
                 ],
             }],
         };
-        let compatible = compatible_from_query(query, &datadir, printer).unwrap();
+        let compatible = compatible_from_query(&query, &datadir, printer).unwrap();
         assert_eq!(compatible.default_print, "0.20mm SPEED @MK4S HF0.4");
         assert_eq!(compatible.default_filament, "Prusament PLA @MK4S HF0.4");
     }
