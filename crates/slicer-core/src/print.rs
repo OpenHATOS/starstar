@@ -221,6 +221,9 @@ impl PrintRegion {
             Some(Value::Float(Some(v))) => *v,
             _ => 1.0,
         };
+        if !bridge_flow_ratio.is_finite() || bridge_flow_ratio <= 0.0 {
+            return Err(FlowError::NegativeFlow);
+        }
         if thick_bridges || force_thick_bridges {
             let nozzle_diameter = self.nozzle_diameter(role);
             let dmr = (bridge_flow_ratio.sqrt() as f32) * nozzle_diameter;
@@ -415,10 +418,11 @@ impl PrintObject {
                     layer_region.thin_fills.clear();
                     layer_region.fill_expolygons.clear();
                     layer_region.fill_surfaces.clear();
-                    for surface in &layer_region.slices.surfaces {
+                    for raw_ex in &layer_region.raw_slices {
+                        let surface = Surface::new(SurfaceType::Internal, raw_ex.clone());
                         process_classic(
                             &params,
-                            surface,
+                            &surface,
                             lower,
                             upper,
                             &mut layer_region.perimeters,

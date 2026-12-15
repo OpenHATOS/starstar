@@ -1083,9 +1083,14 @@ fn generate_sparse_infill_lines(
         InfillPattern::AlignedRectilinear => FillRectilinear::aligned(base),
         InfillPattern::Rectilinear => FillRectilinear::new(base),
     };
+    let anchor_length = get_float_or_percent_abs(&po.config, "infill_anchor", spacing, 2.5) as f32;
+    let anchor_length_max =
+        get_float_or_percent_abs(&po.config, "infill_anchor_max", spacing, 12.0) as f32;
     let params = FillParams {
         density: (fill_density * 0.01) as f32,
         dont_adjust: false,
+        anchor_length: anchor_length.min(anchor_length_max),
+        anchor_length_max,
         ..FillParams::default()
     };
 
@@ -1741,6 +1746,17 @@ fn separate_infill_above_bridges(po: &mut PrintObject) {
 ///
 /// Returns [`PrintError`] if flow computation fails.
 pub fn prepare_infill(po: &mut PrintObject) -> Result<(), PrintError> {
+    for layer in &mut po.layers {
+        let layerm = &mut layer.regions[0];
+        if !layerm.raw_slices.is_empty() {
+            layerm.slices.surfaces = layerm
+                .raw_slices
+                .iter()
+                .cloned()
+                .map(|ex| Surface::new(SurfaceType::Internal, ex))
+                .collect();
+        }
+    }
     let region = PrintRegion::new(0, po.config.clone());
     detect_surfaces_type(po, &region)?;
     prepare_fill_surfaces(po);
