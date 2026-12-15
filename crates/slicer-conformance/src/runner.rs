@@ -155,7 +155,10 @@ struct PrintProfiles {
     filament_profiles: Vec<String>,
 }
 
-fn resolve_vendor_defaults(datadir: &Path, printer: &str) -> Result<(String, String), CatalogError> {
+fn resolve_vendor_defaults(
+    datadir: &Path,
+    printer: &str,
+) -> Result<(String, String), CatalogError> {
     let vendor_dir = datadir.join("vendor");
     let mut ini_paths: Vec<PathBuf> = std::fs::read_dir(&vendor_dir)
         .map_err(|e| CatalogError(format!("failed to read {}: {e}", vendor_dir.display())))?
@@ -401,7 +404,8 @@ mod tests {
     fn vendor_defaults_match_prusa_research_bundle() {
         let datadir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus/datadir");
         assert_eq!(
-            resolve_vendor_defaults(&datadir, "Original Prusa MK4 Input Shaper 0.4 nozzle").unwrap(),
+            resolve_vendor_defaults(&datadir, "Original Prusa MK4 Input Shaper 0.4 nozzle")
+                .unwrap(),
             (
                 "0.20mm SPEED @MK4IS 0.4".to_owned(),
                 "Prusament PLA @PGIS".to_owned(),
@@ -448,10 +452,7 @@ mod tests {
         assert_eq!(compatible.default_filament, "Prusament PLA @PGIS");
         assert_eq!(
             compatible.prints,
-            vec![
-                "0.10mm FAST DETAIL @MK4IS 0.4",
-                "0.20mm SPEED @MK4IS 0.4",
-            ]
+            vec!["0.10mm FAST DETAIL @MK4IS 0.4", "0.20mm SPEED @MK4IS 0.4",]
         );
         assert_eq!(
             compatible.filaments,
