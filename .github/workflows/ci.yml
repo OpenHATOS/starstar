@@ -16,8 +16,47 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    name: Build, Test, and Analyze
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+      web: ${{ steps.filter.outputs.web }}
+      container: ${{ steps.filter.outputs.container }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Filter paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            rust:
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'crates/**'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'web/**'
+              - '.github/workflows/ci.yml'
+            container:
+              - 'Dockerfile'
+              - '.dockerignore'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'crates/api/**'
+              - 'crates/shared/**'
+              - 'crates/printfile/**'
+              - 'web/**'
+              - 'scripts/**'
+              - '.github/workflows/ci.yml'
+
+  rust:
+    name: Rust Build, Test, and Coverage
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
 
     services:
@@ -38,14 +77,16 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CI: 1
-      NUXT_TELEMETRY_DISABLED: 1
+      CARGO_LLVM_COV_TARGET_DIR: target
+      RUSTFLAGS: "-C link-arg=-fuse-ld=lld"
       STARSTAR_TEST_DATABASE_URL: postgres://starstar:ci-${{ github.run_id }}@127.0.0.1:5432/starstar
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
+
+      - name: Install lld linker
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends lld
 
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
@@ -54,16 +95,14 @@ jobs:
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-
-      - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@d7fc31c26763d448f2a8836afda46149eac7705d # cargo-llvm-cov
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          shared-key: "ci-rust"
+          cache-on-failure: true
+
+      - name: Install cargo-llvm-cov and cargo-nextest
+        uses: taiki-e/install-action@d7fc31c26763d448f2a8836afda46149eac7705d # cargo-llvm-cov
+        with:
+          tool: cargo-llvm-cov,cargo-nextest
 
       - name: Rust format check
         run: cargo fmt --check
@@ -72,7 +111,37 @@ jobs:
         run: cargo clippy --workspace --all-targets --message-format=json > clippy-report.json
 
       - name: Rust tests and coverage
-        run: cargo llvm-cov --workspace --lcov --output-path target/llvm-cov.lcov
+        run: cargo llvm-cov nextest --workspace --lcov --output-path target/llvm-cov.lcov
+
+      - name: Upload Rust reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-reports
+          path: |
+            clippy-report.json
+            target/llvm-cov.lcov
+          retention-days: 1
+
+  web:
+    name: Web Typecheck and Coverage
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+
+    env:
+      CI: 1
+      NUXT_TELEMETRY_DISABLED: 1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
       - name: Web install, typecheck, and coverage
         run: |
@@ -81,6 +150,43 @@ jobs:
           npm --prefix web run typecheck
           npm --prefix web run test:coverage
           sed -i 's|^SF:app/|SF:web/app/|' web/coverage/lcov.info
+
+      - name: Upload Web reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-reports
+          path: web/coverage/lcov.info
+          retention-days: 1
+
+  sonar:
+    name: SonarQube Cloud
+    needs: [changes, rust, web]
+    if: >-
+      always() &&
+      needs.rust.result != 'failure' &&
+      needs.rust.result != 'cancelled' &&
+      needs.web.result != 'failure' &&
+      needs.web.result != 'cancelled'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Download Rust reports
+        if: needs.rust.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: rust-reports
+
+      - name: Download Web reports
+        if: needs.web.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: web-reports
+          path: web/coverage
 
       - name: Check SONAR_TOKEN availability
         id: sonar_check
@@ -92,18 +198,31 @@ jobs:
             echo "::warning::SONAR_TOKEN secret is not set; skipping SonarQube Cloud scan"
           fi
 
+      - name: Build Sonar args
+        id: sonar_args
+        if: steps.sonar_check.outputs.enabled == 'true'
+        run: |
+          args=""
+          if [ -f "${{ github.workspace }}/llvm-cov.lcov" ]; then
+            args="$args -Dsonar.rust.lcov.reportPaths=${{ github.workspace }}/llvm-cov.lcov"
+          fi
+          if [ -f "${{ github.workspace }}/clippy-report.json" ]; then
+            args="$args -Dsonar.rust.clippyReport.reportPaths=${{ github.workspace }}/clippy-report.json"
+          fi
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+
       - name: SonarQube Cloud scan
         if: steps.sonar_check.outputs.enabled == 'true'
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
-          args: >
-            -Dsonar.rust.lcov.reportPaths=${{ github.workspace }}/target/llvm-cov.lcov
-            -Dsonar.rust.clippyReport.reportPaths=${{ github.workspace }}/clippy-report.json
+          args: ${{ steps.sonar_args.outputs.args }}
 
   container:
     name: Container image build and smoke test
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.container == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
