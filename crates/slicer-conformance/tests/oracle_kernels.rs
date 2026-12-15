@@ -23,7 +23,7 @@ fn record() -> Recording {
 fn kernel_record_covers_the_required_oracle_functions() {
     let record = record();
     assert_ne!(record.note, "");
-    assert_eq!(record.cases.len(), 32);
+    assert_eq!(record.cases.len(), 33);
     let mut functions = BTreeSet::new();
     for case in &record.cases {
         functions.insert(case.request["fn"].as_str().expect("fn string"));
@@ -561,7 +561,7 @@ fn unordered_map_oracle_cases_match_stl_compat() {
             other => panic!("unexpected key_type {other}"),
         }
     }
-    assert_eq!(tested, 5);
+    assert_eq!(tested, 6);
 }
 
 fn replay_unordered_map<K, H, FKey, FJson>(

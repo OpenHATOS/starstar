@@ -87,10 +87,6 @@ impl PrimeRehashPolicy {
         bkt
     }
 
-    const fn bkt_for_elements(n: usize) -> usize {
-        n
-    }
-
     fn need_rehash(&mut self, n_bkt: usize, n_elt: usize, n_ins: usize) -> Option<usize> {
         if n_elt + n_ins > self.next_resize {
             let min_bkts = n_elt + n_ins;
@@ -377,14 +373,12 @@ impl<K, V, H> UnorderedMap<K, V, H> {
         }
     }
 
-    /// Reserves buckets for at least `additional` more elements, matching `std::unordered_map::reserve`.
+    /// Reserves buckets for at least `total_elements` elements, matching `std::unordered_map::reserve`.
     pub fn reserve(&mut self, total_elements: usize) {
-        let min_bkts = PrimeRehashPolicy::bkt_for_elements(total_elements);
-        if min_bkts > self.buckets.len() || (total_elements > 0 && self.buckets.len() == 1) {
-            let new_bkt = self.policy.next_bkt(min_bkts);
-            if new_bkt > self.buckets.len() {
-                self.rehash_aux(new_bkt);
-            }
+        let target = total_elements.max(self.len + 1);
+        let new_bkt = self.policy.next_bkt(target);
+        if new_bkt != self.buckets.len() {
+            self.rehash_aux(new_bkt);
         }
     }
 
@@ -741,5 +735,16 @@ mod tests {
         assert_eq!(remaining, vec![2, 24]);
         assert!(!set.contains(&23));
         assert!(set.contains(&24));
+
+        let mut shrink = UnorderedMap::new();
+        for k in [0, 1, 2] {
+            assert!(shrink.insert(k, k));
+        }
+        shrink.reserve(100);
+        assert_eq!(shrink.bucket_count(), 103);
+        assert_eq!(shrink.keys().copied().collect::<Vec<_>>(), vec![0, 1, 2]);
+        shrink.reserve(3);
+        assert_eq!(shrink.bucket_count(), 5);
+        assert_eq!(shrink.keys().copied().collect::<Vec<_>>(), vec![2, 1, 0]);
     }
 }

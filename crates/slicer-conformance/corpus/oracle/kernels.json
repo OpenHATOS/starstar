@@ -4184,6 +4184,46 @@
           ]
         ]
       }
+    },
+    {
+      "name": "unordered-map-int-reserve-shrink",
+      "request": {
+        "fn": "unordered_map",
+        "key_type": "int",
+        "ops": [
+          {
+            "op": "insert",
+            "key": 0,
+            "value": 0
+          },
+          {
+            "op": "insert",
+            "key": 1,
+            "value": 1
+          },
+          {
+            "op": "insert",
+            "key": 2,
+            "value": 2
+          },
+          {
+            "op": "reserve",
+            "n": 100
+          },
+          {
+            "op": "reserve",
+            "n": 3
+          }
+        ]
+      },
+      "response": {
+        "bucket_count": 5,
+        "keys": [
+          2,
+          1,
+          0
+        ]
+      }
     }
   ]
 }
