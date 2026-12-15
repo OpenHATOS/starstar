@@ -259,6 +259,14 @@ fn compatible_from_query(
                 .iter()
                 .find(|f| f.starts_with(&vendor_default_filament))
         })
+        .or_else(|| {
+            vendor_default_filament
+                .split_once(" @")
+                .and_then(|(base, _)| {
+                    let prefix = format!("{base} @");
+                    filaments.iter().find(|f| f.starts_with(&prefix))
+                })
+        })
         .or_else(|| filaments.first())
         .cloned()
         .ok_or_else(|| {
@@ -474,5 +482,24 @@ mod tests {
         let compatible = compatible_from_query(query, &datadir, printer).unwrap();
         assert_eq!(compatible.default_print, "0.25mm SPEED @MK4IS 0.6");
         assert_eq!(compatible.default_filament, "Prusament PLA @PGIS 0.6");
+    }
+
+    #[test]
+    fn compatible_from_query_handles_base_name_match_for_mk4s() {
+        let datadir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus/datadir");
+        let printer = "Original Prusa MK4S HF0.4 nozzle";
+        let query = Query {
+            printer_profile: printer.to_owned(),
+            print_profiles: vec![PrintProfiles {
+                name: "0.20mm SPEED @MK4S HF0.4".to_owned(),
+                filament_profiles: vec![
+                    "3D-Fuel Pro PCTG @MK4S HF0.4".to_owned(),
+                    "Prusament PLA @MK4S HF0.4".to_owned(),
+                ],
+            }],
+        };
+        let compatible = compatible_from_query(query, &datadir, printer).unwrap();
+        assert_eq!(compatible.default_print, "0.20mm SPEED @MK4S HF0.4");
+        assert_eq!(compatible.default_filament, "Prusament PLA @MK4S HF0.4");
     }
 }
