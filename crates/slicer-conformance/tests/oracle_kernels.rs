@@ -738,3 +738,108 @@ fn verify_admesh_repair_case(case: &Case, corpus: &std::path::Path) {
         .collect();
     assert_eq!(mesh.its.indices, exp_indices, "{} indices", case.name);
 }
+
+#[test]
+fn slice_oracle_cases_match_slicer_mesh() {
+    use starstar_slicer_mesh::IndexedTriangleSet;
+    use starstar_slicer_mesh::slicer::{MeshSlicingParams, SlicingMode, slice_mesh_single};
+
+    let record = record();
+    let mut tested = 0usize;
+    for case in &record.cases {
+        if case.request["fn"].as_str() != Some("slice") {
+            continue;
+        }
+        tested += 1;
+        #[allow(clippy::cast_possible_truncation)]
+        let vertices: Vec<[f32; 3]> = case.request["vertices"]
+            .as_array()
+            .expect("vertices")
+            .iter()
+            .map(|v| {
+                [
+                    v[0].as_f64().expect("x") as f32,
+                    v[1].as_f64().expect("y") as f32,
+                    v[2].as_f64().expect("z") as f32,
+                ]
+            })
+            .collect();
+        #[allow(clippy::cast_possible_truncation)]
+        let indices: Vec<[i32; 3]> = case.request["indices"]
+            .as_array()
+            .expect("indices")
+            .iter()
+            .map(|f| {
+                [
+                    f[0].as_i64().expect("i0") as i32,
+                    f[1].as_i64().expect("i1") as i32,
+                    f[2].as_i64().expect("i2") as i32,
+                ]
+            })
+            .collect();
+        let its = IndexedTriangleSet { indices, vertices };
+        #[allow(clippy::cast_possible_truncation)]
+        let z = case.request["z"].as_f64().expect("z") as f32;
+        let mode = match case.request["mode"].as_i64().unwrap_or(0) {
+            0 => SlicingMode::Regular,
+            1 => SlicingMode::EvenOdd,
+            2 => SlicingMode::Positive,
+            3 => SlicingMode::PositiveLargestContour,
+            other => panic!("unexpected mode {other}"),
+        };
+        let params = MeshSlicingParams {
+            mode,
+            ..MeshSlicingParams::default()
+        };
+        let actual = polygons_to_json(&slice_mesh_single(&its, z, &params));
+        assert_eq!(actual, case.response["polygons"], "case {}", case.name);
+    }
+    assert_eq!(tested, 4);
+}
+
+#[test]
+fn slice_model_oracle_cases_match_slicer_mesh() {
+    use starstar_slicer_mesh::slicer::{MeshSlicingParams, SlicingMode, slice_mesh_single};
+    use std::io::Read as _;
+    use std::path::PathBuf;
+
+    let corpus = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus");
+    let compressed =
+        std::fs::File::open(corpus.join("oracle/mesh-kernels.json.zst")).expect("open zst");
+    let mut decoder = zstd::stream::read::Decoder::new(compressed).expect("zstd decoder");
+    let mut json_text = String::new();
+    decoder
+        .read_to_string(&mut json_text)
+        .expect("decompress mesh-kernels.json.zst");
+    let recording: Recording = serde_json::from_str(&json_text).expect("parse mesh-kernels");
+
+    let mut tested = 0usize;
+    for case in &recording.cases {
+        if case.request["fn"].as_str() != Some("slice_model") {
+            continue;
+        }
+        tested += 1;
+        let rel_path = case.request["path"].as_str().expect("path string");
+        let mut mesh = starstar_slicer_mesh::load_model(&corpus.join(rel_path))
+            .unwrap_or_else(|e| panic!("load {rel_path}: {e}"));
+        mesh.center_around_origin();
+        let mode = match case.request["mode"].as_i64().unwrap_or(0) {
+            0 => SlicingMode::Regular,
+            1 => SlicingMode::EvenOdd,
+            2 => SlicingMode::Positive,
+            3 => SlicingMode::PositiveLargestContour,
+            other => panic!("unexpected mode {other}"),
+        };
+        let params = MeshSlicingParams {
+            mode,
+            ..MeshSlicingParams::default()
+        };
+        for slice_entry in case.response["slices"].as_array().expect("slices") {
+            #[allow(clippy::cast_possible_truncation)]
+            let z = slice_entry["z"].as_f64().expect("z") as f32;
+            let actual = polygons_to_json(&slice_mesh_single(&mesh.its, z, &params));
+            assert_eq!(actual, slice_entry["polygons"], "case {} z={z}", case.name);
+        }
+    }
+    assert_eq!(tested, 22);
+}

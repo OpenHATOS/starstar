@@ -4976,6 +4976,7 @@ dependencies = [
 name = "starstar-slicer-mesh"
 version = "0.1.0"
 dependencies = [
+ "starstar-slicer-geom",
  "thiserror 2.0.21",
 ]
 
