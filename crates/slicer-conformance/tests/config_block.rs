@@ -31,7 +31,10 @@ fn config_block_matches_reference_for_one_case() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|case| case["id"].as_str().unwrap().ends_with("presets-038fae1f"))
+        .find(|case| {
+            case["id"].as_str().unwrap()
+                == "features/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-16222434"
+        })
         .expect("known case");
     let printer = case["printer"].as_str().unwrap();
     let print = case["print"].as_str().unwrap();
@@ -50,7 +53,7 @@ fn config_block_matches_reference_for_one_case() {
 
     let mut decoder = zstd::stream::read::Decoder::new(
         std::fs::File::open(
-            corpus().join("golden/features__box-20__original-prusa-mk4-input-shaper-0-4-nozzle__0-10mm-fast-detail-mk4is-0-4__3d-fuel-pro-pctg-pg__presets-038fae1f.gcode.zst"),
+            corpus().join("golden/features__box-20__original-prusa-mk4-input-shaper-0-4-nozzle__0-20mm-speed-mk4is-0-4__prusament-pla-pgis__presets-16222434.gcode.zst"),
         )
         .expect("golden"),
     )
