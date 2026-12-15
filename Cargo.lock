@@ -4957,12 +4957,23 @@ dependencies = [
  "serde_json",
  "sha2",
  "starstar-slicer-config",
+ "starstar-slicer-core",
  "starstar-slicer-geom",
  "starstar-slicer-mesh",
  "tempfile",
  "thiserror 2.0.21",
  "toml",
  "zstd",
+]
+
+[[package]]
+name = "starstar-slicer-core"
+version = "0.1.0"
+dependencies = [
+ "starstar-slicer-config",
+ "starstar-slicer-geom",
+ "starstar-slicer-mesh",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

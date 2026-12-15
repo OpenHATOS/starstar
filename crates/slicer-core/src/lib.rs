@@ -1,0 +1,24 @@
+//! Core slicing pipeline and data model for `starstar-slicer`.
+//!
+//! Translated from `PrusaSlicer` `version_2.9.7` (`src/libslic3r/`), `AGPL-3.0-only`.
+
+#![forbid(unsafe_code)]
+
+pub mod extrusion;
+pub mod flow;
+pub mod layer;
+pub mod print;
+pub mod slicing;
+pub mod surface;
+
+pub use extrusion::{
+    ExtrusionAttributes, ExtrusionEntity, ExtrusionEntityCollection, ExtrusionLoop,
+    ExtrusionLoopRole, ExtrusionMultiPath, ExtrusionPath, ExtrusionRole,
+};
+pub use flow::{Flow, FlowError, FlowRole};
+pub use layer::{Layer, LayerRegion, LayerSlice, LayerSliceLink};
+pub use print::{
+    Print, PrintError, PrintInstance, PrintObject, PrintObjectStep, PrintRegion, PrintStep,
+};
+pub use slicing::{SlicingParameters, generate_layer_height_profile, generate_object_layers};
+pub use surface::{Surface, SurfaceCollection, SurfaceType};
