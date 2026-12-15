@@ -236,7 +236,8 @@ fn compatible_from_query(
             query.printer_profile
         )));
     }
-    let (default_print, default_filament) = resolve_vendor_defaults(datadir, printer)?;
+    let (vendor_default_print, vendor_default_filament) =
+        resolve_vendor_defaults(datadir, printer)?;
     let prints = query
         .print_profiles
         .iter()
@@ -245,18 +246,26 @@ fn compatible_from_query(
     let default_entry = query
         .print_profiles
         .iter()
-        .find(|profile| profile.name == default_print)
+        .find(|profile| profile.name == vendor_default_print)
+        .or_else(|| query.print_profiles.first())
+        .ok_or_else(|| CatalogError(format!("no print profiles for {printer}")))?;
+    let default_print = default_entry.name.clone();
+    let filaments = default_entry.filament_profiles.clone();
+    let default_filament = filaments
+        .iter()
+        .find(|f| f.as_str() == vendor_default_filament)
+        .or_else(|| {
+            filaments
+                .iter()
+                .find(|f| f.starts_with(&vendor_default_filament))
+        })
+        .or_else(|| filaments.first())
+        .cloned()
         .ok_or_else(|| {
             CatalogError(format!(
-                "default print profile {default_print:?} not in compatible profiles for {printer}"
+                "no filament profiles compatible with {default_print:?} for {printer}"
             ))
         })?;
-    let filaments = default_entry.filament_profiles.clone();
-    if !filaments.iter().any(|f| f == &default_filament) {
-        return Err(CatalogError(format!(
-            "default filament profile {default_filament:?} not compatible with {default_print:?} for {printer}"
-        )));
-    }
     Ok(Compatible {
         prints,
         filaments,
@@ -440,5 +449,30 @@ mod tests {
             compatible.filaments,
             vec!["3D-Fuel Pro PCTG @PG", "Prusament PLA @PGIS"]
         );
+    }
+
+    #[test]
+    fn compatible_from_query_handles_nozzle_variant_suffix_on_inherited_default() {
+        let datadir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus/datadir");
+        let printer = "Original Prusa MK4 Input Shaper 0.6 nozzle";
+        let query = Query {
+            printer_profile: printer.to_owned(),
+            print_profiles: vec![
+                PrintProfiles {
+                    name: "0.15mm STRUCTURAL @MK4IS 0.6".to_owned(),
+                    filament_profiles: vec!["3D-Fuel Pro PCTG @PG 0.6".to_owned()],
+                },
+                PrintProfiles {
+                    name: "0.25mm SPEED @MK4IS 0.6".to_owned(),
+                    filament_profiles: vec![
+                        "3D-Fuel Pro PCTG @PG 0.6".to_owned(),
+                        "Prusament PLA @PGIS 0.6".to_owned(),
+                    ],
+                },
+            ],
+        };
+        let compatible = compatible_from_query(query, &datadir, printer).unwrap();
+        assert_eq!(compatible.default_print, "0.25mm SPEED @MK4IS 0.6");
+        assert_eq!(compatible.default_filament, "Prusament PLA @PGIS 0.6");
     }
 }
