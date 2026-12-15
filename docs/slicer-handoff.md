@@ -33,7 +33,9 @@ the API.
 | Design (definition of done, scope, crates, porting rules, corpus, risks) | [wiki](https://github.com/OpenHATOS/starstar/wiki/Slicer-Design) · `docs/superpowers/specs/2026-12-10-starstar-slicer-design.md` |
 | Research (determinism evidence, source map, bit-exactness hazards) | [wiki](https://github.com/OpenHATOS/starstar/wiki/Slicer-Research-Native-Characterization) · `docs/research/2026-12-10-native-slicer-characterization.md` |
 | **Interim plan I0 (do first; wiki only)** | [wiki](https://github.com/OpenHATOS/starstar/wiki/Slicer-Plan-Interim-Slice-And-Thumbnails) |
-| Milestone 0 plan (ready to execute) | [wiki](https://github.com/OpenHATOS/starstar/wiki/Slicer-Plan-M0-Conformance-Harness) · `docs/superpowers/plans/2026-12-10-slicer-conformance-harness.md` |
+| Milestone 0 plan | [wiki](https://github.com/OpenHATOS/starstar/wiki/Slicer-Plan-M0-Conformance-Harness) · `docs/superpowers/plans/2026-12-10-slicer-conformance-harness.md` |
+| Milestone 1 plan | [wiki](https://github.com/OpenHATOS/starstar/wiki/Slicer-Plan-M1-Config-And-Profiles) |
+| Milestone 2 plan | [wiki](https://github.com/OpenHATOS/starstar/wiki/Slicer-Plan-M2-Placeholder-Language) |
 | Earlier research (profiles, bgcode, thumbnails) | [wiki](https://github.com/OpenHATOS/starstar/wiki/Research-PrusaSlicer-Rust-Crate-2026-11-27) · `docs/research/2026-11-27-prusaslicer-rust-crate.md` |
 
 The files in `docs/` are the source of truth; the wiki pages are copies.
@@ -49,14 +51,14 @@ and holds its work issues as sub-issues.
 | M0 | [Conformance harness](https://github.com/OpenHATOS/starstar/milestone/1) | [#2](https://github.com/OpenHATOS/starstar/issues/2) | #3–#10 | `check --candidate reference` passes 100%; `verify-reference` reproduces every hash; the negative control is caught at the right line |
 | M0b | [Kernel oracle and numerics](https://github.com/OpenHATOS/starstar/milestone/2) | [#11](https://github.com/OpenHATOS/starstar/issues/11) | #12–#14 | Oracle records for Clipper, slicing, Voronoi and libm; glibc decision recorded in the design |
 | M1 | [Config and profiles](https://github.com/OpenHATOS/starstar/milestone/3) | [#15](https://github.com/OpenHATOS/starstar/issues/15) | #16–#20 | `--save` output identical for all `config-sweep` cases; `config` section identical in both entry modes |
-| M2 | [Placeholder language and custom G-code](https://github.com/OpenHATOS/starstar/milestone/4) | [#21](https://github.com/OpenHATOS/starstar/issues/21) | #22–#23 | `start_gcode` and `end_gcode` sections identical in `placeholder` and `smoke` |
-| M3 | [Geometry kernel and mesh](https://github.com/OpenHATOS/starstar/milestone/5) | [#24](https://github.com/OpenHATOS/starstar/issues/24) | #25–#31 | Every `kernels.json` case matches the Rust dispatcher |
-| M4 | [First vertical slice](https://github.com/OpenHATOS/starstar/milestone/6) | [#32](https://github.com/OpenHATOS/starstar/issues/32) | #33–#39 | `smoke` and classic `perimeters` layers identical with `--mask no-estimates` |
-| M5 | [Time estimates and progress](https://github.com/OpenHATOS/starstar/milestone/7) | [#40](https://github.com/OpenHATOS/starstar/issues/40) | #41–#42 | `smoke` strict |
-| M6 | [Full FFF feature set](https://github.com/OpenHATOS/starstar/milestone/8) | [#43](https://github.com/OpenHATOS/starstar/issues/43) | #44–#53 | `perimeters`, `infill`, `features` strict |
-| M7 | [Placement, multiple objects and 3MF](https://github.com/OpenHATOS/starstar/milestone/9) | [#54](https://github.com/OpenHATOS/starstar/issues/54) | #55–#57 | `placement` strict |
-| M8 | [Supports](https://github.com/OpenHATOS/starstar/milestone/10) | [#58](https://github.com/OpenHATOS/starstar/issues/58) | #59–#60 | `supports` strict |
-| M9 | [Binary G-code and integration](https://github.com/OpenHATOS/starstar/milestone/11) | [#61](https://github.com/OpenHATOS/starstar/issues/61) | #62–#65, #78 | `binary` passes; `config-sweep`, `flat-sweep`, `fleet` strict: **done** |
+| M2 | [Placeholder language and custom G-code](https://github.com/OpenHATOS/starstar/milestone/4) | [#21](https://github.com/OpenHATOS/starstar/issues/21) | #22–#23, #102 | Full `start_gcode` and `end_gcode` templates of every `smoke` and `placeholder` case equal the golden sections with `M73` removed (`cargo test`, #102); section check moves to M7 |
+| M3 | [Geometry kernel and mesh](https://github.com/OpenHATOS/starstar/milestone/5) | [#24](https://github.com/OpenHATOS/starstar/issues/24) | #25–#31, #101, #104–#105, #114 | Every M3 oracle record matches (`kernels.json`, `mesh-kernels.json.zst`); Clipper2 not in 2.9.7; `fill-kernels.json` belongs to M6 |
+| M4 | [First vertical slice](https://github.com/OpenHATOS/starstar/milestone/6) | [#32](https://github.com/OpenHATOS/starstar/issues/32) | #33–#39, #103, #106–#107 | `vertical-slice` layers identical with `M73` masked (`--mask no-estimates`) |
+| M5 | [Time estimates and progress](https://github.com/OpenHATOS/starstar/milestone/7) | [#40](https://github.com/OpenHATOS/starstar/issues/40) | #41–#42 | `vertical-slice` strict (full file, line 1 masked) |
+| M6 | [Full FFF feature set](https://github.com/OpenHATOS/starstar/milestone/8) | [#43](https://github.com/OpenHATOS/starstar/issues/43) | #44–#53, #108 | `perimeters`, `infill`, `features` strict, and oracle fill/Arachne records (`fill-kernels.json`) match |
+| M7 | [Placement, multiple objects and 3MF](https://github.com/OpenHATOS/starstar/milestone/9) | [#54](https://github.com/OpenHATOS/starstar/issues/54) | #55–#57, #109 | `placement`, `smoke` and `placeholder` strict (includes `start_gcode`/`end_gcode` section check) |
+| M8 | [Supports](https://github.com/OpenHATOS/starstar/milestone/10) | [#58](https://github.com/OpenHATOS/starstar/issues/58) | #59–#60, #110 | `supports` strict (organic cases excluded while using fallback #60) |
+| M9 | [Binary G-code and integration](https://github.com/OpenHATOS/starstar/milestone/11) | [#61](https://github.com/OpenHATOS/starstar/issues/61) | #62–#65, #78, #111–#112 | `binary` passes; `config-sweep`, `flat-sweep`, `fleet` strict: **done** |
 
 "Strict" means the full file is byte-identical after masking line 1 only.
 
@@ -68,8 +70,8 @@ and holds its work issues as sub-issues.
    `superpowers:subagent-driven-development` (decided by the user: a fresh
    implementer and reviewer per task). Do not change a plan's interfaces
    without updating the plan.
-2. **Every later milestone starts with a plan.** Only M0 has a detailed
-   plan. When a milestone is finished, write the next one's plan with
+2. **Every later milestone starts with a plan.** Plans exist for M0, M1, and
+   M2. When a milestone is finished, write the next one's plan with
    `superpowers:writing-plans`. Use the design, the meta-issue's work
    issues, and what the harness reported. Save it as
    `docs/superpowers/plans/<date>-slicer-<milestone>.md`, link it from the
@@ -154,9 +156,12 @@ and holds its work issues as sub-issues.
   `--mask no-estimates`.
 - **The CLI arranges STL/OBJ input** unless `--dont-arrange` is given; 3MF
   keeps its placement. Default arrange is M7.
-- **libm parity** (host glibc 2.44 against the reference's 2.42) is
-  unresolved until M0b (#13). Until then, treat any trig-dependent
-  divergence as a possible libm issue.
+- **libm parity** (host glibc 2.44 against the reference's 2.42) was
+  resolved in M0b (#13, 2026-12-11): the parity probe (`libm.json`) showed
+  identical bit patterns on that probed pair, so conformance runs on the
+  probed host. Hosts on other glibc releases must run the parity probe or
+  use a pinned container, and a pinned container stays in reserve if new
+  inputs differ.
 - **Research files on this workstation:**
   `/mnt/storage/projects/starstar-slicer-research/` has the `version_2.9.7` source clone
   (`ps-2.9.7/`; re-clone with

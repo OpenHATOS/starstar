@@ -35,9 +35,11 @@ G-code as the pinned PrusaSlicer from the same model and the same profiles.
   A CLI flag writes PrusaSlicer's string instead. Line 1 is masked, so this
   does not affect conformance. A test print on real printers checks the
   default (issue #78).
-- **Platform:** x86_64 Linux. Conformance runs in a container whose glibc
-  matches the reference runtime (2.42) until a libm probe test shows that
-  the host glibc gives the same results.
+- **Platform:** x86_64 Linux. Conformance runs on the probed host runtime
+  (host glibc 2.44 matched the reference glibc 2.42 bit-for-bit on the
+  2026-12-11 `libm` parity probe in `libm.json`). Hosts on other glibc
+  releases must run the parity probe or use a pinned container; keep a
+  pinned container in reserve for new inputs that differ.
 
 ## Scope
 
@@ -69,7 +71,7 @@ editing. Each can be added later as a new corpus suite.
 
 ## Architecture
 
-New workspace crates under `crates/slicer/`. A crate boundary is placed
+New workspace crates under `crates/slicer-*`. A crate boundary is placed
 wherever a milestone can be gated on its own.
 
 | Crate | Role | Translated from |
@@ -153,6 +155,7 @@ cases are in `corpus/manifest.toml`.
 | `infill` | primitives | MK4IS default | each `fill_pattern` × density 15%/40%/100%; `top_fill_pattern` and `bottom_fill_pattern` | core |
 | `features` | primitives + upstream test models | MK4IS, MK4S, MINIIS defaults | bridges, overhangs, ironing, brim, skirt, fuzzy skin, spiral vase, arc fitting off and on, z-hop types, avoid crossing perimeters | core |
 | `supports` | overhang models | MK4IS default | snug, grid, organic; `support_material_auto` | core |
+| `vertical-slice` | cube-12mm, box-20, cylinder-r8-h15 | MK4IS 0.4 and MINIIS, vendor default print and filament | single-object `--dont-arrange` baseline with `perimeter_generator = classic`, `arc_fitting = disabled`, `seam_position = rear`, rectilinear fill, `enable_dynamic_overhang_speeds = 0`, `travel_ramping_lift = 0`; plus variants with `fill_density = 0%`, zero top/bottom layers, and `perimeters` 1–4 (M4 `--mask no-estimates`, M5 strict) | core |
 | `placement` | 1–4 objects | MK4IS default | default arrange; `--dont-arrange`; `--center`; sequential printing | core |
 | `binary` | smoke models | each printer's default | `binary_gcode = 1` | core |
 | `fleet` | `prints/**/*.stl` and real parts | the profiles used for each print | none | extended |
@@ -175,14 +178,14 @@ finished, so that the plan can use what the harness found.
 | 0 | Conformance harness and corpus | `check --candidate reference` passes 100%; `verify-reference` reproduces every hash |
 | 0b | C++ kernel oracle (container build of 2.9.7) and libm probe | Oracle records for Clipper, slicing, Voronoi and libm; glibc decision recorded |
 | 1 | Config: schema, values, INI, bundle, presets, compatibility | `--save` output identical for all `config-sweep` cases; `config` section identical in both entry modes |
-| 2 | Placeholder language and custom G-code | `start_gcode` and `end_gcode` sections identical in `placeholder` and `smoke` |
-| 3 | Geometry kernel and mesh: Clipper 6.4.2, Voronoi, admesh, mesh slicing | Every `kernels.json` case matches the Rust dispatcher. Clipper2 is not in the reference. `fill-kernels.json` is an M6 gate |
-| 4 | First vertical slice: classic perimeters, rectilinear infill, shells, writer, cooling, `--dont-arrange` | `smoke` and `perimeters`(classic) layers identical with `M73` masked |
-| 5 | GCodeProcessor: estimates, `M73`, stats | `smoke` strict |
-| 6 | Arachne, seams, all fill patterns, bridges, overhangs, ironing, skirt/brim, travel | `perimeters`, `infill`, `features` strict |
-| 7 | Arrange, multiple objects, sequential printing, 3MF input | `placement` strict |
-| 8 | Traditional supports, then organic supports (OpenVDB) | `supports` strict |
-| 9 | Binary G-code writer; `starstar slice`, API and MCP; skill docs | `binary` passes; `config-sweep`, `flat-sweep` and `fleet` strict: **done** |
+| 2 | Placeholder language and custom G-code | Full `start_gcode` and `end_gcode` templates of every `smoke` and `placeholder` case expanded by the library equal the golden sections with `M73` lines removed; upstream placeholder tests pass (`cargo test`, #102). Section-level check (`check --sections start_gcode,end_gcode`) moves to M7 |
+| 3 | Geometry kernel and mesh: Clipper 6.4.2, Voronoi, admesh, mesh slicing | Every M3 oracle record matches: Clipper boolean and offset, mesh slicing, libstdc++ `sort`, `nth_element` and `unordered_map`, Voronoi, admesh repair, and `slice_model` across all corpus models (`kernels.json`, `mesh-kernels.json.zst`). Clipper2 is not in the 2.9.7 build. `fill-kernels.json` belongs to M6 |
+| 4 | First vertical slice: classic perimeters, rectilinear infill, shells, writer, cooling, `--dont-arrange` | `vertical-slice` layers identical with `M73` masked (`--mask no-estimates`) |
+| 5 | GCodeProcessor: estimates, `M73`, stats | `vertical-slice` passes the strict gate (full file, only line 1 masked) |
+| 6 | Arachne, seams, all fill patterns, bridges, overhangs, ironing, skirt/brim, travel | `perimeters`, `infill` and `features` pass strict, and the oracle fill and Arachne wall records (`fill-kernels.json`) match |
+| 7 | Arrange, multiple objects, sequential printing, 3MF input | `placement`, `smoke` and `placeholder` pass strict (including the `start_gcode`/`end_gcode` section check moved from M2) |
+| 8 | Traditional supports, then organic supports (OpenVDB) | `supports` passes strict (while organic supports use the PrusaSlicer fallback #60, organic cases are left out of the gate and tracked in #60) |
+| 9 | Binary G-code writer; `starstar slice`, API and MCP; skill docs | `binary` suite passes; `config-sweep`, `flat-sweep` and `fleet` pass strict: **done** |
 
 ## Risks
 
@@ -190,9 +193,10 @@ finished, so that the plan can use what the harness found.
    person-years, not months. The milestone gates keep the work measurable
    and give a usable subset early (milestone 6 covers most everyday prints
    without supports).
-2. **libm parity.** If host and reference glibc differ, conformance must
-   run in a pinned container, and users on other systems may get slightly
-   different (still valid) output. Milestone 0b decides this.
+2. **libm parity.** Resolved in M0b (2026-12-11): the parity probe showed
+   identical bit patterns on host glibc 2.44 and reference glibc 2.42, so
+   conformance runs on the host. Keep the pinned-container option in reserve
+   for new inputs that differ.
 3. **Organic supports** use OpenVDB voxel operations. Matching them bit for
    bit may cost as much as the rest of milestone 8. Fallback (accepted
    2026-12-11): ship traditional supports first and keep calling the
