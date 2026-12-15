@@ -320,7 +320,9 @@ impl ExtrusionEntityCollection {
     pub fn reverse(&mut self) {
         self.entities.reverse();
         for entity in &mut self.entities {
-            entity.reverse();
+            if !matches!(entity, ExtrusionEntity::Loop(_)) {
+                entity.reverse();
+            }
         }
     }
 
