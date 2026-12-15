@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde::Deserialize;
+use starstar_slicer_config::preset::PresetBundle;
+use starstar_slicer_config::value::{unescape_string, unescape_strings};
 use thiserror::Error;
 
 use crate::invocation::{Invocation, flat_key};
@@ -153,6 +155,136 @@ struct PrintProfiles {
     filament_profiles: Vec<String>,
 }
 
+fn resolve_vendor_defaults(
+    datadir: &Path,
+    printer: &str,
+) -> Result<(String, String), CatalogError> {
+    let vendor_dir = datadir.join("vendor");
+    let mut ini_paths: Vec<PathBuf> = std::fs::read_dir(&vendor_dir)
+        .map_err(|e| CatalogError(format!("failed to read {}: {e}", vendor_dir.display())))?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("ini"))
+        })
+        .collect();
+    ini_paths.sort();
+
+    for path in ini_paths {
+        let mut bundle = PresetBundle::load(&path)
+            .map_err(|e| CatalogError(format!("failed to load {}: {e}", path.display())))?;
+        bundle
+            .load_user_presets(datadir)
+            .map_err(|e| CatalogError(format!("failed to load user presets: {e}")))?;
+        if !bundle.contains("printer", printer) {
+            continue;
+        }
+        let resolved = bundle
+            .resolve("printer", printer)
+            .map_err(|e| CatalogError(format!("failed to resolve printer {printer:?}: {e}")))?;
+
+        let raw_print = resolved.get("default_print_profile").ok_or_else(|| {
+            CatalogError(format!(
+                "printer preset {printer:?} is missing default_print_profile"
+            ))
+        })?;
+        let default_print = unescape_string(raw_print).map_err(|e| {
+            CatalogError(format!(
+                "invalid default_print_profile for {printer:?}: {e}"
+            ))
+        })?;
+        if default_print.is_empty() {
+            return Err(CatalogError(format!(
+                "printer preset {printer:?} has empty default_print_profile"
+            )));
+        }
+
+        let raw_filament = resolved.get("default_filament_profile").ok_or_else(|| {
+            CatalogError(format!(
+                "printer preset {printer:?} is missing default_filament_profile"
+            ))
+        })?;
+        let default_filament = unescape_strings(raw_filament)
+            .map_err(|e| {
+                CatalogError(format!(
+                    "invalid default_filament_profile for {printer:?}: {e}"
+                ))
+            })?
+            .into_iter()
+            .find(|s| !s.is_empty())
+            .ok_or_else(|| {
+                CatalogError(format!(
+                    "printer preset {printer:?} has empty default_filament_profile"
+                ))
+            })?;
+
+        return Ok((default_print, default_filament));
+    }
+
+    Err(CatalogError(format!(
+        "printer preset {printer:?} not found in {}",
+        vendor_dir.display()
+    )))
+}
+
+fn compatible_from_query(
+    query: &Query,
+    datadir: &Path,
+    printer: &str,
+) -> Result<Compatible, CatalogError> {
+    if query.printer_profile != printer {
+        return Err(CatalogError(format!(
+            "PrusaSlicer answered for {:?}",
+            query.printer_profile
+        )));
+    }
+    let (vendor_default_print, vendor_default_filament) =
+        resolve_vendor_defaults(datadir, printer)?;
+    let prints = query
+        .print_profiles
+        .iter()
+        .map(|profile| profile.name.clone())
+        .collect();
+    let default_entry = query
+        .print_profiles
+        .iter()
+        .find(|profile| profile.name == vendor_default_print)
+        .or_else(|| query.print_profiles.first())
+        .ok_or_else(|| CatalogError(format!("no print profiles for {printer}")))?;
+    let default_print = default_entry.name.clone();
+    let filaments = default_entry.filament_profiles.clone();
+    let default_filament = filaments
+        .iter()
+        .find(|f| f.as_str() == vendor_default_filament)
+        .or_else(|| {
+            filaments
+                .iter()
+                .find(|f| f.starts_with(&vendor_default_filament))
+        })
+        .or_else(|| {
+            vendor_default_filament
+                .split_once(" @")
+                .and_then(|(base, _)| {
+                    let prefix = format!("{base} @");
+                    filaments.iter().find(|f| f.starts_with(&prefix))
+                })
+        })
+        .or_else(|| filaments.first())
+        .cloned()
+        .ok_or_else(|| {
+            CatalogError(format!(
+                "no filament profiles compatible with {default_print:?} for {printer}"
+            ))
+        })?;
+    Ok(Compatible {
+        prints,
+        filaments,
+        default_print,
+        default_filament,
+    })
+}
+
 impl ProfileCatalog for ReferenceSlicer {
     fn printers(&self) -> Vec<String> {
         Vec::new()
@@ -160,33 +292,7 @@ impl ProfileCatalog for ReferenceSlicer {
 
     fn compatible(&self, printer: &str) -> Result<Compatible, CatalogError> {
         let query = self.query(printer)?;
-        if query.printer_profile != printer {
-            return Err(CatalogError(format!(
-                "PrusaSlicer answered for {:?}",
-                query.printer_profile
-            )));
-        }
-        let first = query
-            .print_profiles
-            .first()
-            .ok_or_else(|| CatalogError(format!("no print profiles for {printer}")))?;
-        let prints = query
-            .print_profiles
-            .iter()
-            .map(|profile| profile.name.clone())
-            .collect();
-        let filaments = first.filament_profiles.clone();
-        let default_print = first.name.clone();
-        let default_filament = filaments
-            .first()
-            .cloned()
-            .unwrap_or_else(|| "Prusament PLA".to_owned());
-        Ok(Compatible {
-            prints,
-            filaments,
-            default_print,
-            default_filament,
-        })
+        compatible_from_query(&query, &self.datadir, printer)
     }
 }
 
@@ -292,5 +398,109 @@ mod tests {
             }
             other => panic!("unexpected {other:?}"),
         }
+    }
+
+    #[test]
+    fn vendor_defaults_match_prusa_research_bundle() {
+        let datadir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus/datadir");
+        assert_eq!(
+            resolve_vendor_defaults(&datadir, "Original Prusa MK4 Input Shaper 0.4 nozzle")
+                .unwrap(),
+            (
+                "0.20mm SPEED @MK4IS 0.4".to_owned(),
+                "Prusament PLA @PGIS".to_owned(),
+            )
+        );
+        assert_eq!(
+            resolve_vendor_defaults(&datadir, "Original Prusa MINI & MINI+ Input Shaper").unwrap(),
+            (
+                "0.20mm SPEED @MINIIS 0.4".to_owned(),
+                "Prusament PLA @MINIIS".to_owned(),
+            )
+        );
+        assert_eq!(
+            resolve_vendor_defaults(&datadir, "Original Prusa MK4S HF0.4 nozzle").unwrap(),
+            (
+                "0.20mm SPEED @MK4S HF0.4".to_owned(),
+                "Prusament PLA @HF0.4".to_owned(),
+            )
+        );
+    }
+
+    #[test]
+    fn compatible_from_query_picks_vendor_defaults_over_list_order() {
+        let datadir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus/datadir");
+        let printer = "Original Prusa MK4 Input Shaper 0.4 nozzle";
+        let query = Query {
+            printer_profile: printer.to_owned(),
+            print_profiles: vec![
+                PrintProfiles {
+                    name: "0.10mm FAST DETAIL @MK4IS 0.4".to_owned(),
+                    filament_profiles: vec!["3D-Fuel Pro PCTG @PG".to_owned()],
+                },
+                PrintProfiles {
+                    name: "0.20mm SPEED @MK4IS 0.4".to_owned(),
+                    filament_profiles: vec![
+                        "3D-Fuel Pro PCTG @PG".to_owned(),
+                        "Prusament PLA @PGIS".to_owned(),
+                    ],
+                },
+            ],
+        };
+        let compatible = compatible_from_query(&query, &datadir, printer).unwrap();
+        assert_eq!(compatible.default_print, "0.20mm SPEED @MK4IS 0.4");
+        assert_eq!(compatible.default_filament, "Prusament PLA @PGIS");
+        assert_eq!(
+            compatible.prints,
+            vec!["0.10mm FAST DETAIL @MK4IS 0.4", "0.20mm SPEED @MK4IS 0.4",]
+        );
+        assert_eq!(
+            compatible.filaments,
+            vec!["3D-Fuel Pro PCTG @PG", "Prusament PLA @PGIS"]
+        );
+    }
+
+    #[test]
+    fn compatible_from_query_handles_nozzle_variant_suffix_on_inherited_default() {
+        let datadir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus/datadir");
+        let printer = "Original Prusa MK4 Input Shaper 0.6 nozzle";
+        let query = Query {
+            printer_profile: printer.to_owned(),
+            print_profiles: vec![
+                PrintProfiles {
+                    name: "0.15mm STRUCTURAL @MK4IS 0.6".to_owned(),
+                    filament_profiles: vec!["3D-Fuel Pro PCTG @PG 0.6".to_owned()],
+                },
+                PrintProfiles {
+                    name: "0.25mm SPEED @MK4IS 0.6".to_owned(),
+                    filament_profiles: vec![
+                        "3D-Fuel Pro PCTG @PG 0.6".to_owned(),
+                        "Prusament PLA @PGIS 0.6".to_owned(),
+                    ],
+                },
+            ],
+        };
+        let compatible = compatible_from_query(&query, &datadir, printer).unwrap();
+        assert_eq!(compatible.default_print, "0.25mm SPEED @MK4IS 0.6");
+        assert_eq!(compatible.default_filament, "Prusament PLA @PGIS 0.6");
+    }
+
+    #[test]
+    fn compatible_from_query_handles_base_name_match_for_mk4s() {
+        let datadir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("corpus/datadir");
+        let printer = "Original Prusa MK4S HF0.4 nozzle";
+        let query = Query {
+            printer_profile: printer.to_owned(),
+            print_profiles: vec![PrintProfiles {
+                name: "0.20mm SPEED @MK4S HF0.4".to_owned(),
+                filament_profiles: vec![
+                    "3D-Fuel Pro PCTG @MK4S HF0.4".to_owned(),
+                    "Prusament PLA @MK4S HF0.4".to_owned(),
+                ],
+            }],
+        };
+        let compatible = compatible_from_query(&query, &datadir, printer).unwrap();
+        assert_eq!(compatible.default_print, "0.20mm SPEED @MK4S HF0.4");
+        assert_eq!(compatible.default_filament, "Prusament PLA @MK4S HF0.4");
     }
 }

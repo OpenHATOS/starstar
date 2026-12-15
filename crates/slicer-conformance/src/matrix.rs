@@ -281,4 +281,41 @@ mod tests {
         };
         assert!(expand(&matrix, &FakeCatalog).is_err());
     }
+
+    #[test]
+    fn expand_default_picks_printer_default_not_first_in_catalog() {
+        struct NonDefaultFirstCatalog;
+
+        impl ProfileCatalog for NonDefaultFirstCatalog {
+            fn printers(&self) -> Vec<String> {
+                vec!["Original Prusa MK4 Input Shaper 0.4 nozzle".to_owned()]
+            }
+
+            fn compatible(&self, printer: &str) -> Result<Compatible, CatalogError> {
+                if printer != "Original Prusa MK4 Input Shaper 0.4 nozzle" {
+                    return Err(CatalogError(format!("unknown printer {printer}")));
+                }
+                Ok(Compatible {
+                    prints: vec![
+                        "0.10mm FAST DETAIL @MK4IS 0.4".to_owned(),
+                        "0.20mm SPEED @MK4IS 0.4".to_owned(),
+                    ],
+                    filaments: vec![
+                        "3D-Fuel Pro PCTG @PG".to_owned(),
+                        "Prusament PLA @PGIS".to_owned(),
+                    ],
+                    default_print: "0.20mm SPEED @MK4IS 0.4".to_owned(),
+                    default_filament: "Prusament PLA @PGIS".to_owned(),
+                })
+            }
+        }
+
+        let mut s = suite(Selector::Default, Selector::Default);
+        s.printers = vec!["Original Prusa MK4 Input Shaper 0.4 nozzle".into()];
+        let matrix = Matrix { suites: vec![s] };
+        let cases = expand(&matrix, &NonDefaultFirstCatalog).unwrap();
+        assert_eq!(cases.len(), 2);
+        assert!(cases.iter().all(|c| c.print == "0.20mm SPEED @MK4IS 0.4"));
+        assert!(cases.iter().all(|c| c.filament == "Prusament PLA @PGIS"));
+    }
 }

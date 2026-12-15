@@ -144,4 +144,6 @@ fn catalog_lists_mk4is_prints() {
             .iter()
             .any(|print| print == "0.20mm SPEED @MK4IS 0.4")
     );
+    assert_eq!(compatible.default_print, "0.20mm SPEED @MK4IS 0.4");
+    assert_eq!(compatible.default_filament, "Prusament PLA @PGIS");
 }
