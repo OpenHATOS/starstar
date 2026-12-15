@@ -563,8 +563,8 @@ mod tests {
             process_classic(
                 &params,
                 &surface,
-                Some(&[surface.expolygon.clone()]),
-                Some(&[surface.expolygon.clone()]),
+                Some(std::slice::from_ref(&surface.expolygon)),
+                Some(std::slice::from_ref(&surface.expolygon)),
                 &mut loops,
                 &mut gap_fill,
                 &mut fill,
@@ -575,7 +575,7 @@ mod tests {
             for r in &roles[..count - 1] {
                 assert_eq!(*r, ExtrusionRole::Perimeter);
             }
-            assert!(!fill.is_empty());
+            assert_eq!(fill.len(), 1);
 
             // Check outer loop inset = ext_width / 2
             if let ExtrusionEntity::Loop(ext_loop) = &loops.entities[count - 1] {
@@ -593,8 +593,8 @@ mod tests {
         process_classic(
             &params_ext,
             &surface,
-            Some(&[surface.expolygon.clone()]),
-            Some(&[surface.expolygon.clone()]),
+            Some(std::slice::from_ref(&surface.expolygon)),
+            Some(std::slice::from_ref(&surface.expolygon)),
             &mut loops,
             &mut gap_fill,
             &mut fill,
@@ -624,15 +624,15 @@ mod tests {
         process_classic(
             &params,
             &surface,
-            Some(&[with_hole.clone()]),
-            Some(&[with_hole]),
+            Some(std::slice::from_ref(&with_hole)),
+            Some(std::slice::from_ref(&with_hole)),
             &mut loops,
             &mut gap_fill,
             &mut fill,
         );
         // 2 contour loops + 2 hole loops = 4 loops
         assert_eq!(collect_loop_roles(&loops).len(), 4);
-        assert!(!fill.is_empty());
+        assert_eq!(fill.len(), 1);
 
         // Thin strip narrower than external_perimeter_width (0.45mm): 0.2mm wide
         let thin = Polygon {
@@ -663,6 +663,6 @@ mod tests {
             &mut thin_fill,
         );
         assert!(thin_loops.is_empty());
-        assert!(thin_fill.is_empty());
+        assert_eq!(thin_fill.len(), 0);
     }
 }
