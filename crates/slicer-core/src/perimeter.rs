@@ -75,6 +75,7 @@ fn get_float_or_percent(config: &FlatConfig, key: &str) -> FloatOrPercent {
 
 /// Parameters for classic perimeter generation (`PerimeterGenerator::Parameters`).
 #[derive(Debug, Clone)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct PerimeterParams {
     pub layer_height: f64,
     pub layer_id: usize,
@@ -267,7 +268,9 @@ fn traverse_loops_classic(
         let mut eloop = ExtrusionLoop::new(loop_role);
         eloop.paths.push(path);
 
-        if !loop_item.children.is_empty() {
+        if loop_item.children.is_empty() {
+            coll.push(ExtrusionEntity::Loop(eloop));
+        } else {
             let children = traverse_loops_classic(params, &loop_item.children);
             if loop_item.is_contour {
                 coll.append(children.entities);
@@ -276,8 +279,6 @@ fn traverse_loops_classic(
                 coll.push(ExtrusionEntity::Loop(eloop));
                 coll.append(children.entities);
             }
-        } else {
-            coll.push(ExtrusionEntity::Loop(eloop));
         }
     }
     coll
@@ -289,15 +290,15 @@ fn nest_loops(
 ) {
     let depth_count = contours.len();
     for d in 0..depth_count {
-        let hole_list: Vec<PerimeterGeneratorLoop> = holes[d].drain(..).collect();
+        let hole_list = std::mem::take(&mut holes[d]);
         let mut remaining = Vec::with_capacity(hole_list.len());
         for hole_loop in hole_list {
             let Some(pt) = hole_loop.polygon.points.first().copied() else {
                 continue;
             };
             let mut placed = false;
-            for t in (d + 1)..depth_count {
-                if let Some(parent) = holes[t]
+            for hole_level in holes.iter_mut().take(depth_count).skip(d + 1) {
+                if let Some(parent) = hole_level
                     .iter_mut()
                     .find(|cand| polygon_contains_point(&cand.polygon, pt))
                 {
@@ -326,7 +327,7 @@ fn nest_loops(
     }
 
     for d in (1..depth_count).rev() {
-        let contour_list: Vec<PerimeterGeneratorLoop> = contours[d].drain(..).collect();
+        let contour_list = std::mem::take(&mut contours[d]);
         let mut remaining = Vec::new();
         for contour_loop in contour_list {
             let Some(pt) = contour_loop.polygon.points.first().copied() else {
@@ -349,6 +350,39 @@ fn nest_loops(
         }
         contours[d] = remaining;
     }
+}
+
+fn compute_infill_areas(
+    params: &PerimeterParams,
+    last: &[ExPolygon],
+    loop_number: isize,
+    ext_perimeter_spacing: Coord,
+    perimeter_spacing: Coord,
+    solid_infill_spacing: Coord,
+) -> Vec<ExPolygon> {
+    let mut inset = match loop_number.cmp(&0) {
+        std::cmp::Ordering::Less => 0,
+        std::cmp::Ordering::Equal => ext_perimeter_spacing / 2,
+        std::cmp::Ordering::Greater => perimeter_spacing / 2,
+    };
+
+    if inset > 0 {
+        let default_overlap = f64::from(inset) + f64::from(solid_infill_spacing) / 2.0;
+        let overlap = if params.infill_overlap.percent {
+            default_overlap * (params.infill_overlap.value * 0.01)
+        } else {
+            scale_(params.infill_overlap.value)
+        } as Coord;
+        inset -= overlap;
+    }
+
+    let min_perimeter_infill_spacing =
+        (f64::from(solid_infill_spacing) * (1.0 - INSET_OVERLAP_TOLERANCE)) as Coord;
+    offset2_ex_list(
+        last,
+        -(inset as f32) - min_perimeter_infill_spacing as f32 / 2.0,
+        min_perimeter_infill_spacing as f32 / 2.0,
+    )
 }
 
 /// Classic perimeter generator (`PerimeterGenerator::process_classic` in
@@ -453,30 +487,13 @@ pub fn process_classic(
         }
     }
 
-    let mut inset = if loop_number < 0 {
-        0
-    } else if loop_number == 0 {
-        ext_perimeter_spacing / 2
-    } else {
-        perimeter_spacing / 2
-    };
-
-    if inset > 0 {
-        let default_overlap = f64::from(inset) + f64::from(solid_infill_spacing) / 2.0;
-        let overlap = if params.infill_overlap.percent {
-            default_overlap * (params.infill_overlap.value * 0.01)
-        } else {
-            scale_(params.infill_overlap.value)
-        } as Coord;
-        inset -= overlap;
-    }
-
-    let min_perimeter_infill_spacing =
-        (f64::from(solid_infill_spacing) * (1.0 - INSET_OVERLAP_TOLERANCE)) as Coord;
-    let infill_areas = offset2_ex_list(
+    let infill_areas = compute_infill_areas(
+        params,
         &last,
-        -(inset as f32) - min_perimeter_infill_spacing as f32 / 2.0,
-        min_perimeter_infill_spacing as f32 / 2.0,
+        loop_number,
+        ext_perimeter_spacing,
+        perimeter_spacing,
+        solid_infill_spacing,
     );
     out_fill_expolygons.extend(infill_areas);
 }
