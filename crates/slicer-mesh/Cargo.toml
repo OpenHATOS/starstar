@@ -10,8 +10,10 @@ authors.workspace = true
 publish = false
 
 [dependencies]
+quick-xml = "0.41"
 starstar-slicer-geom = { path = "../slicer-geom" }
 thiserror.workspace = true
+zip = { version = "2.6", default-features = false, features = ["deflate"] }
 
 [lints.rust]
 unsafe_code = "forbid"

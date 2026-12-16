@@ -8,6 +8,9 @@
 mod admesh;
 mod obj;
 pub mod slicer;
+pub mod threemf;
+
+pub use threemf::{ThreeMfModel, ThreeMfObject, ThreeMfThumbnail, load_3mf_bytes};
 
 use std::path::Path;
 
@@ -27,6 +30,8 @@ pub enum MeshError {
     InvalidStl(String),
     #[error("invalid OBJ: {0}")]
     InvalidObj(String),
+    #[error("invalid 3MF: {0}")]
+    InvalidFormat(String),
     #[error("mesh is empty")]
     EmptyMesh,
     #[error("unsupported mesh format: {0}")]
