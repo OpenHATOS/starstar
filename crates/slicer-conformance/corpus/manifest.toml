@@ -21262,6 +21262,37 @@ sections = [
 mask = "strict"
 
 [[cases]]
+id = "placement/box-20+cylinder-r8-h15+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-0b619a7d"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "core"
+sha256 = "2c69b56df162e62934083851742fa78c1180488752f7de5ca2d8e717c16b91a6"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
 id = "placement/box-20+cylinder-r8-h15+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-1113ed9e"
 suite = "placement"
 models = [
@@ -21279,6 +21310,202 @@ tier = "core"
 sha256 = "f167e992051953d9fc938a56875b6219cfa59f66f2282963de5bba6eca69c46d"
 
 [cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-33c5f783"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = ["--dont-arrange"]
+tier = "core"
+sha256 = "6aa298e9d41d55e03e89f255231fdf7b7678a922ece622353302f7504ec5a4e2"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-3d77f555"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "71c193e89fc74ed66f3e4f10e44da6ebc007b5f81bc41a23fa10ca6803a8ae71"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-9fd1eb8c"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "74e19a699d12a9a35ba6913e805ffae8bd387dd1eb308faa610f51f59e9b58df"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-eefa17e7"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "1834e0c0a9240fa27ab9335c3e9a76b1a27cb1e2ed322ba550fc3d0afbaefbed"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-2dcdd074"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "071e9686468fd4193350145f15b7fcb032454bcfd3c5e8721df679aef042da22"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-31e30e4a"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "8add4c1bd26cdcc7de48554a5729a69de26a3588d57b3bf5fdbdc7dc318ec6d3"
+
+[cases.overrides]
+complete_objects = "1"
 
 [cases.gate]
 sections = [
@@ -21351,6 +21578,64 @@ sections = [
 mask = "strict"
 
 [[cases]]
+id = "placement/box-20+cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-9a2ca103"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "core"
+sha256 = "799bfbe22158aa9e93e9e0ed2d39c2c8a60e96c772615ab25815dac40bcaa0cb"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-c8898f2a"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = ["--dont-arrange"]
+tier = "core"
+sha256 = "c5d1024c8674111380a69f46876465578fbb2a328d4fc02c36cc3b3f5d27870a"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
 id = "placement/box-20+cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-df18732f"
 suite = "placement"
 models = [
@@ -21366,6 +21651,97 @@ tier = "core"
 sha256 = "c9959f5973c24e25aae44ac16191a184f26d2dddb2f206c53fe39446aa0e7a7f"
 
 [cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-e456ad65"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/cylinder-r8-h15.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "a23bb0dc4c521599c3519c96c12812a27b47f9d3666b3a16b8c469f6dfc34f9f"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-67a297ef"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = ["--dont-arrange"]
+tier = "core"
+sha256 = "6aa298e9d41d55e03e89f255231fdf7b7678a922ece622353302f7504ec5a4e2"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-7c2dc06a"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "core"
+sha256 = "2c69b56df162e62934083851742fa78c1180488752f7de5ca2d8e717c16b91a6"
+
+[cases.overrides]
+complete_objects = "1"
 
 [cases.gate]
 sections = [
@@ -21408,6 +21784,39 @@ sections = [
 mask = "strict"
 
 [[cases]]
+id = "placement/box-20+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-ae232e13"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "71c193e89fc74ed66f3e4f10e44da6ebc007b5f81bc41a23fa10ca6803a8ae71"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
 id = "placement/box-20+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-c330aa34"
 suite = "placement"
 models = [
@@ -21422,6 +21831,38 @@ filament = "Prusament PLA @PGIS"
 args = []
 tier = "core"
 sha256 = "f167e992051953d9fc938a56875b6219cfa59f66f2282963de5bba6eca69c46d"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-ceb83074"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "1834e0c0a9240fa27ab9335c3e9a76b1a27cb1e2ed322ba550fc3d0afbaefbed"
 
 [cases.overrides]
 
@@ -21469,6 +21910,96 @@ sections = [
 mask = "strict"
 
 [[cases]]
+id = "placement/box-20+tee+thin-wall/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-f8ae9414"
+suite = "placement"
+models = [
+    "models/box-20.stl",
+    "models/tee.stl",
+    "models/thin-wall.stl",
+]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "74e19a699d12a9a35ba6913e805ffae8bd387dd1eb308faa610f51f59e9b58df"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20-transformed/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-a9a82214"
+suite = "placement"
+models = ["models/box-20-transformed.3mf"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "d8a9d13606c4f673b2b44211623dddd9aa17d1a7521891b49d8889294d05d157"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20-transformed/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-f8002b30"
+suite = "placement"
+models = ["models/box-20-transformed.3mf"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "16418574f1be811a3e4219cf34129b6c348ba8d067e483f01069fb985074c07f"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
 id = "placement/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-09bea572"
 suite = "placement"
 models = ["models/box-20.stl"]
@@ -21494,6 +22025,58 @@ sections = [
 mask = "strict"
 
 [[cases]]
+id = "placement/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-264e7e2d"
+suite = "placement"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "core"
+sha256 = "a047f34a2d61108dec69ea2693d1062d530cd36a0c7957c6e66b0968dcbf0a6c"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-4ef6506b"
+suite = "placement"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = ["--dont-arrange"]
+tier = "core"
+sha256 = "e8f7fbbd02cf3009e9b2b2f5d846c9afe0b1ca1e05e36e8ed5e3aa9b467055e3"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
 id = "placement/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-b7f625b2"
 suite = "placement"
 models = ["models/box-20.stl"]
@@ -21506,6 +22089,92 @@ tier = "core"
 sha256 = "90c93d58dfff22273d79b6c492aa8a312b52864daf453ea4ddf8124896ba79ac"
 
 [cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-c00440ca"
+suite = "placement"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "0a9f6d56581a23f7dcb7ff286ae5b28511ca36bc8bd87d89513a383e34195f25"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-cab187d6"
+suite = "placement"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--center",
+    "100,100",
+]
+tier = "core"
+sha256 = "6dbfb8fa3846a90c616f910b65778131b1687834ff913b5555ab004bdb2a3186"
+
+[cases.overrides]
+complete_objects = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "placement/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-ccc15ed0"
+suite = "placement"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = [
+    "--duplicate",
+    "3",
+]
+tier = "core"
+sha256 = "5256c3fbebb40aa3bab3c0308a2943f16e9140064dd02b6db74d1375662c70b4"
+
+[cases.overrides]
+complete_objects = "1"
 
 [cases.gate]
 sections = [
