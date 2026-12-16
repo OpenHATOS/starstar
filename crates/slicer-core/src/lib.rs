@@ -4,6 +4,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod arachne;
 pub mod extrusion;
 pub mod fill;
 pub mod flow;
@@ -14,6 +15,9 @@ pub mod print;
 pub mod slicing;
 pub mod surface;
 
+pub use arachne::{
+    ArachneParams, Beading, BeadingStrategy, ExtrusionJunction, ExtrusionLine, WallToolPaths,
+};
 pub use extrusion::{
     ExtrusionAttributes, ExtrusionEntity, ExtrusionEntityCollection, ExtrusionLoop,
     ExtrusionLoopRole, ExtrusionMultiPath, ExtrusionPath, ExtrusionRole,
