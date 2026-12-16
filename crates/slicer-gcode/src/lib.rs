@@ -9,6 +9,7 @@ pub mod label_objects;
 pub mod runtime_vars;
 pub mod seam_rear;
 pub mod shortest_path;
+pub mod time_estimator;
 pub mod travel;
 pub mod wipe;
 pub mod writer;
@@ -22,6 +23,10 @@ pub use label_objects::{InstanceLabelInput, LabelObjects, LabelObjectsStyle};
 pub use runtime_vars::RuntimeVars;
 pub use seam_rear::{find_rear_seam_index, rotate_polygon_to_seam};
 pub use shortest_path::{chain_points, chain_polygons, chain_polylines};
+pub use time_estimator::{
+    GCodeTimeEstimator, MachineLimits, PrintEstimatedTimeMode, TimeBlock, TimeEstimateResult,
+    TimeMachine,
+};
 pub use travel::{RetractConfig, RetractLiftTop, TravelPlanner};
 pub use wipe::Wipe;
 pub use writer::{GCodeWriter, get_extrusion_axis};
