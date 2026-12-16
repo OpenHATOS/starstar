@@ -12,6 +12,7 @@ crates/*
 !crates/gui/
 !crates/printfile/
 !crates/shared/
+!crates/slicer/
 !crates/slicer-conformance/
 !crates/slicer-config/
 !crates/slicer-core/
@@ -29,7 +30,11 @@ crates/*/*
 !crates/printfile/src/
 !crates/shared/Cargo.toml
 !crates/shared/src/
+!crates/slicer/
+!crates/slicer/Cargo.toml
+!crates/slicer/src/
 !crates/slicer-conformance/Cargo.toml
+!crates/slicer/
 !crates/slicer-conformance/src/
 !crates/slicer-config/Cargo.toml
 !crates/slicer-config/src/

@@ -1,0 +1,27 @@
+[package]
+name = "starstar-slicer"
+description = "PrusaSlicer 2.9.7-compatible CLI for starstar-slicer"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "starstar-slicer"
+path = "src/main.rs"
+
+[dependencies]
+starstar-slicer-config = { path = "../slicer-config" }
+starstar-slicer-core = { path = "../slicer-core" }
+starstar-slicer-gcode = { path = "../slicer-gcode" }
+starstar-slicer-geom = { path = "../slicer-geom" }
+starstar-slicer-mesh = { path = "../slicer-mesh" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

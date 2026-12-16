@@ -4936,6 +4936,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "starstar-slicer"
+version = "0.1.0"
+dependencies = [
+ "starstar-slicer-config",
+ "starstar-slicer-core",
+ "starstar-slicer-gcode",
+ "starstar-slicer-geom",
+ "starstar-slicer-mesh",
+]
+
+[[package]]
 name = "starstar-slicer-config"
 version = "0.1.0"
 dependencies = [
