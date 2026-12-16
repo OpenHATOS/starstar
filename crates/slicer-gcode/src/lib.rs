@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod arc_fitting;
 pub mod avoid_crossing;
 pub mod cooling_buffer;
 pub mod extruder;
@@ -17,6 +18,7 @@ pub mod travel;
 pub mod wipe;
 pub mod writer;
 
+pub use arc_fitting::{ArcFittingMode, ArcSegment, fit_arcs};
 pub use avoid_crossing::{AvoidCrossingPerimeters, ZHopType, plan_zhop_travel};
 pub use cooling_buffer::{CoolingBuffer, CoolingConfig};
 pub use extruder::Extruder;
