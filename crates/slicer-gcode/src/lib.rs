@@ -12,6 +12,7 @@ pub mod m73_stats;
 pub mod runtime_vars;
 pub mod seam_placer;
 pub mod seam_rear;
+pub mod sequential;
 pub mod shortest_path;
 pub mod spiral_vase;
 pub mod time_estimator;
@@ -31,6 +32,9 @@ pub use m73_stats::{FilamentStats, format_stats_block, insert_m73_progress};
 pub use runtime_vars::RuntimeVars;
 pub use seam_placer::{SeamCandidate, SeamPlacer, SeamPosition};
 pub use seam_rear::{find_rear_seam_index, rotate_polygon_to_seam};
+pub use sequential::{
+    SequentialConfig, SequentialInstance, order_sequential_instances, validate_sequential_clearance,
+};
 pub use shortest_path::{chain_points, chain_polygons, chain_polylines};
 pub use spiral_vase::SpiralVase;
 pub use time_estimator::{
