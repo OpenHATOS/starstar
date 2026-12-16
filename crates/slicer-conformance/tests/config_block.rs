@@ -33,7 +33,7 @@ fn config_block_matches_reference_for_one_case() {
         .iter()
         .find(|case| {
             case["id"].as_str().unwrap()
-                == "features/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-16222434"
+                == "features/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-f96313a3"
         })
         .expect("known case");
     let printer = case["printer"].as_str().unwrap();

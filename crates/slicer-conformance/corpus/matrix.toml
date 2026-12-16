@@ -61,6 +61,7 @@ overrides = [
 [[suites]]
 name = "perimeters"
 tier = "core"
+args = [["--dont-arrange"]]
 models = [
     ["models/box-20.stl"],
     ["models/cylinder-r8-h15.stl"],
@@ -92,6 +93,7 @@ overrides = [
 [[suites]]
 name = "infill"
 tier = "core"
+args = [["--dont-arrange"]]
 models = [["models/box-20.stl"], ["models/tee.stl"]]
 entries = ["presets"]
 printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
@@ -138,6 +140,8 @@ overrides = [
     { fill_pattern = "supportcubic", fill_density = "40%" },
     { fill_pattern = "zigzag", fill_density = "15%" },
     { fill_pattern = "zigzag", fill_density = "40%" },
+    { fill_pattern = "lightning", fill_density = "15%" },
+    { fill_pattern = "lightning", fill_density = "40%" },
     { top_fill_pattern = "rectilinear" },
     { top_fill_pattern = "monotonic" },
     { top_fill_pattern = "monotoniclines" },
@@ -159,6 +163,7 @@ overrides = [
 [[suites]]
 name = "features"
 tier = "core"
+args = [["--dont-arrange"]]
 models = [
     ["models/box-20.stl"],
     ["models/bridge.stl"],
@@ -167,19 +172,33 @@ models = [
     ["models/thin-wall.stl"],
 ]
 entries = ["presets"]
-printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+printers = [
+    "Original Prusa MK4 Input Shaper 0.4 nozzle",
+    "Original Prusa MK4S HF0.4 nozzle",
+    "Original Prusa MINI & MINI+ Input Shaper",
+]
 prints = "default"
 filaments = "default"
 overrides = [
     { bridge_angle = "30" },
     { overhang_perimeters = "1" },
+    { enable_dynamic_overhang_speeds = "0" },
+    { enable_dynamic_overhang_speeds = "1" },
     { ironing = "1", ironing_type = "top" },
     { brim_width = "5" },
     { skirt_distance = "5", skirts = "2" },
     { arc_fitting = "disabled" },
     { arc_fitting = "emit_center" },
     { z_hop = "0.4", z_hop_types = "Normal Lift" },
+    { z_hop = "0.4", z_hop_types = "Slope Lift" },
+    { z_hop = "0.4", z_hop_types = "Spiral Lift" },
+    { z_hop = "0.4", z_hop_types = "Auto Lift" },
+    { travel_ramping_lift = "0" },
+    { travel_ramping_lift = "1" },
     { avoid_crossing_perimeters = "1" },
+    { fuzzy_skin = "external" },
+    { fuzzy_skin = "all" },
+    { spiral_vase = "1", perimeters = "1", top_solid_layers = "0", fill_density = "0%", support_material = "0" },
 ]
 
 [[suites]]
