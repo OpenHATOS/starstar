@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod arachne;
+pub mod bridge_overhang;
 pub mod extrusion;
 pub mod fill;
 pub mod fill_patterns;
@@ -19,6 +20,7 @@ pub mod surface;
 pub use arachne::{
     ArachneParams, Beading, BeadingStrategy, ExtrusionJunction, ExtrusionLine, WallToolPaths,
 };
+pub use bridge_overhang::{BridgeDetector, OverhangSpeedConfig, classify_overhang_segments};
 pub use extrusion::{
     ExtrusionAttributes, ExtrusionEntity, ExtrusionEntityCollection, ExtrusionLoop,
     ExtrusionLoopRole, ExtrusionMultiPath, ExtrusionPath, ExtrusionRole,
