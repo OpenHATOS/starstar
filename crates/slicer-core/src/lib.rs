@@ -7,6 +7,7 @@
 pub mod arachne;
 pub mod extrusion;
 pub mod fill;
+pub mod fill_patterns;
 pub mod flow;
 pub mod infill;
 pub mod layer;
@@ -24,6 +25,7 @@ pub use extrusion::{
 };
 pub use fill::rectilinear::FillRectilinear;
 pub use fill::{FillBase, FillParams, InfillPattern};
+pub use fill_patterns::{FillParams as PatternFillParams, FillPattern, generate_fill};
 pub use flow::{Flow, FlowError, FlowRole};
 pub use layer::{Layer, LayerRegion, LayerSlice, LayerSliceLink};
 pub use perimeter::{PerimeterParams, process_classic};
