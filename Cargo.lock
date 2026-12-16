@@ -5007,8 +5007,10 @@ dependencies = [
 name = "starstar-slicer-mesh"
 version = "0.1.0"
 dependencies = [
+ "quick-xml",
  "starstar-slicer-geom",
  "thiserror 2.0.21",
+ "zip",
 ]
 
 [[package]]
