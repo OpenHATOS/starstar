@@ -6,6 +6,7 @@ members = [
     "crates/cli",
     "crates/printfile",
     "crates/gui",
+    "crates/slicer",
     "crates/slicer-conformance",
     "crates/slicer-config",
     "crates/slicer-core",
