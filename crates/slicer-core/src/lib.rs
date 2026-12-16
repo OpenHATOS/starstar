@@ -11,6 +11,7 @@ pub mod fill;
 pub mod fill_patterns;
 pub mod flow;
 pub mod infill;
+pub mod ironing;
 pub mod layer;
 pub mod perimeter;
 pub mod print;
@@ -29,6 +30,7 @@ pub use fill::rectilinear::FillRectilinear;
 pub use fill::{FillBase, FillParams, InfillPattern};
 pub use fill_patterns::{FillParams as PatternFillParams, FillPattern, generate_fill};
 pub use flow::{Flow, FlowError, FlowRole};
+pub use ironing::{IroningConfig, IroningType, generate_ironing_paths, ironing_mm3_per_mm};
 pub use layer::{Layer, LayerRegion, LayerSlice, LayerSliceLink};
 pub use perimeter::{PerimeterParams, process_classic};
 pub use print::{
