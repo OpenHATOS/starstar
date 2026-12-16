@@ -16,6 +16,7 @@ pub mod ironing;
 pub mod layer;
 pub mod perimeter;
 pub mod print;
+pub mod skirt_brim;
 pub mod slicing;
 pub mod surface;
 
@@ -38,5 +39,6 @@ pub use perimeter::{PerimeterParams, process_classic};
 pub use print::{
     Print, PrintError, PrintInstance, PrintObject, PrintObjectStep, PrintRegion, PrintStep,
 };
+pub use skirt_brim::{BrimType, SkirtBrimConfig, generate_brim, generate_skirt};
 pub use slicing::{SlicingParameters, generate_layer_height_profile, generate_object_layers};
 pub use surface::{Surface, SurfaceCollection, SurfaceType};
