@@ -7,8 +7,9 @@ use starstar_slicer_config::preset::PresetBundle;
 use starstar_slicer_config::value::Value;
 use starstar_slicer_core::{ExtrusionEntity, Print};
 use starstar_slicer_gcode::{
-    CoolingBuffer, GCodeWriter, InstanceLabelInput, LabelObjects, LabelObjectsStyle, RuntimeVars,
-    TravelPlanner, order_layer_extrusions, print_machine_envelope, write_header_comments,
+    CoolingBuffer, GCodeTimeEstimator, GCodeWriter, InstanceLabelInput, LabelObjects,
+    LabelObjectsStyle, RuntimeVars, TravelPlanner, format_stats_block, insert_m73_progress,
+    order_layer_extrusions, print_machine_envelope, write_header_comments,
 };
 use starstar_slicer_geom::Point;
 
@@ -312,5 +313,10 @@ fn emit_gcode(config: &FlatConfig, print: &Print, model_path: &std::path::Path) 
     }
 
     out.push_str(&label_objects.objects_info_comment());
-    out
+
+    let estimate = GCodeTimeEstimator::new(config).process_gcode(&out);
+    let remaining_times = cfg_bool(config, "remaining_times", true);
+    let mut final_gcode = insert_m73_progress(&out, &estimate, remaining_times);
+    final_gcode.push_str(&format_stats_block(config, &estimate));
+    final_gcode
 }
