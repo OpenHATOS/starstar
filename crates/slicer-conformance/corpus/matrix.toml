@@ -272,7 +272,14 @@ overrides = [{ binary_gcode = "1" }]
 [[suites]]
 name = "fleet"
 tier = "extended"
-models = [["models/cube-12mm.stl"], ["models/20mm_cube.obj"]]
+models = [
+    ["models/cube-12mm.stl"],
+    ["models/20mm_cube.obj"],
+    ["models/extruder_idler.obj"],
+    ["models/ipadstand.obj"],
+    ["models/sloping_hole.obj"],
+    ["models/two_hollow_squares.obj"],
+]
 entries = ["presets"]
 printers = [
     "Original Prusa MK4 Input Shaper 0.4 nozzle",

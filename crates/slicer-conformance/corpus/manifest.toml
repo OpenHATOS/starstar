@@ -15217,6 +15217,306 @@ sections = [
 mask = "strict"
 
 [[cases]]
+id = "fleet/extruder_idler/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-94a55d8d"
+suite = "fleet"
+models = ["models/extruder_idler.obj"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = []
+tier = "extended"
+sha256 = "6d4717775a42120824c1d9e640d5154afb970f1d58d6e43d0a74b7440a8e74e1"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/extruder_idler/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-c61fd467"
+suite = "fleet"
+models = ["models/extruder_idler.obj"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "extended"
+sha256 = "e65095314d4dd16b2bf4f5c2f25658feef8a94f88c9cdbc6b20c2cb69a8e9116"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/extruder_idler/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-cd286d3c"
+suite = "fleet"
+models = ["models/extruder_idler.obj"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
+sha256 = "87d37f837f9514d94ead21ec9a5edcb963b208dedf371290eeff0e954811dc45"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/ipadstand/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-db5f5e02"
+suite = "fleet"
+models = ["models/ipadstand.obj"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = []
+tier = "extended"
+sha256 = "f010a675bb5b2b05d608b3199cd5567e11477398ee51157f6dd6dab5dabb0b66"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/ipadstand/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-af46c4fb"
+suite = "fleet"
+models = ["models/ipadstand.obj"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "extended"
+sha256 = "96eac8ab8853bfe4578dcb3006d82fed581d8d5c980e569be6205d6c47d06481"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/ipadstand/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-778951a2"
+suite = "fleet"
+models = ["models/ipadstand.obj"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
+sha256 = "6398c89c942d0beb80ad5dc8bffced922166c5d9ef4532aabd634d06bbd9832e"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/sloping_hole/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-5a89713e"
+suite = "fleet"
+models = ["models/sloping_hole.obj"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = []
+tier = "extended"
+sha256 = "880cf0b506cf0a4a62815b07089d3fbf4bdbb81a5862108fd43773529d54e36d"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/sloping_hole/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-28b543a2"
+suite = "fleet"
+models = ["models/sloping_hole.obj"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "extended"
+sha256 = "03cf933d6f239d7d457db890b8e215c884226121b67725ad9bfc0a21acf1766f"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/sloping_hole/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-11ea4e89"
+suite = "fleet"
+models = ["models/sloping_hole.obj"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
+sha256 = "937c2670658286283baa7747fc6e63652b5466b31b8d8ad0756bf370859b8e6f"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/two_hollow_squares/original-prusa-mini-mini-input-shaper/0-20mm-speed-miniis-0-4/prusament-pla-miniis/presets-bea26e95"
+suite = "fleet"
+models = ["models/two_hollow_squares.obj"]
+entry = "presets"
+printer = "Original Prusa MINI & MINI+ Input Shaper"
+print = "0.20mm SPEED @MINIIS 0.4"
+filament = "Prusament PLA @MINIIS"
+args = []
+tier = "extended"
+sha256 = "4ff4cf624f3a4f3f4d09ac666c8d8cbcda60b4ec1c7564d12afe5f03d3e4a9f1"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/two_hollow_squares/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-07abc313"
+suite = "fleet"
+models = ["models/two_hollow_squares.obj"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "extended"
+sha256 = "02b38292cd193a43bf48d51e22af3311f4c6f7ebf0cbb4e91bf1767179487291"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "fleet/two_hollow_squares/original-prusa-mk4s-hf0-4-nozzle/0-20mm-speed-mk4s-hf0-4/prusament-pla-mk4s-hf0-4/presets-0fcecae8"
+suite = "fleet"
+models = ["models/two_hollow_squares.obj"]
+entry = "presets"
+printer = "Original Prusa MK4S HF0.4 nozzle"
+print = "0.20mm SPEED @MK4S HF0.4"
+filament = "Prusament PLA @MK4S HF0.4"
+args = []
+tier = "extended"
+sha256 = "5137d727bb038c142519b7181bd98698146797f80ddb3ce56f61d524846edf0d"
+
+[cases.overrides]
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
 id = "infill/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-0093351d"
 suite = "infill"
 models = ["models/box-20.stl"]
