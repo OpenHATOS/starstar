@@ -2,6 +2,7 @@
 
 pub mod arc_fitting;
 pub mod avoid_crossing;
+pub mod bgcode;
 pub mod cooling_buffer;
 pub mod extruder;
 pub mod extrusion_order;
@@ -22,6 +23,10 @@ pub mod writer;
 
 pub use arc_fitting::{ArcFittingMode, ArcSegment, fit_arcs};
 pub use avoid_crossing::{AvoidCrossingPerimeters, ZHopType, plan_zhop_travel};
+pub use bgcode::{
+    BGCODE_MAGIC, BGCODE_VERSION, BgcodeBlockType, BgcodeChecksum, BgcodeCompression,
+    BgcodeEncoding, write_bgcode,
+};
 pub use cooling_buffer::{CoolingBuffer, CoolingConfig};
 pub use extruder::Extruder;
 pub use extrusion_order::{ExtrusionKind, OrderedPath, order_layer_extrusions};

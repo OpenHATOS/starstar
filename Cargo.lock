@@ -4991,6 +4991,7 @@ dependencies = [
 name = "starstar-slicer-gcode"
 version = "0.1.0"
 dependencies = [
+ "crc32fast",
  "starstar-slicer-config",
  "starstar-slicer-core",
  "starstar-slicer-geom",
