@@ -592,3 +592,23 @@ mod tests {
         );
     }
 }
+
+/// Selects the slicer engine identifier (`"starstar-slicer"` or `"prusaslicer-fallback"`).
+#[must_use]
+pub fn resolve_slice_engine(support_material: bool, support_material_style: &str) -> &'static str {
+    starstar_slicer::select_slicer_engine(support_material, support_material_style).as_str()
+}
+
+#[cfg(test)]
+mod engine_tests {
+    use super::resolve_slice_engine;
+
+    #[test]
+    fn resolves_native_by_default_and_fallback_for_organic() {
+        assert_eq!(resolve_slice_engine(false, "snug"), "starstar-slicer");
+        assert_eq!(
+            resolve_slice_engine(true, "organic"),
+            "prusaslicer-fallback"
+        );
+    }
+}

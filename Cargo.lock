@@ -4892,6 +4892,7 @@ dependencies = [
  "starstar-api",
  "starstar-printfile",
  "starstar-shared",
+ "starstar-slicer",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
