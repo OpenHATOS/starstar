@@ -542,3 +542,8 @@ A failed reload leaves the previous mesh visible and shows a status message.
 
 Exit code 0 means the window closed successfully, 1 means the window failed to
 open or no model could be loaded, and 2 means invalid arguments.
+
+### Native Slicer Engine Routing
+
+- Default engine: `starstar-slicer`
+- Organic supports (`support_material = true`, `support_material_style = organic`): routed to `prusaslicer-fallback`.

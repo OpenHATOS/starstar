@@ -186,3 +186,8 @@ A part has model revisions for its design files. Each part can have setups (plat
 Matching uses the chosen setup, or the part's default, and its latest setup revision. If that revision is behind the latest model revision, automatic matching is blocked until a new setup revision is built from the part's latest model revision. Otherwise matching selects a current slice for the printer family, nozzle and selected profile (or the setup's default profile). When no default profile exists and multiple profiles are available, choose a profile. A printer with no matching slice is blocked. A slice in a setup revision other than the latest is shown as “from rN” (using that revision’s number); a non-null `superseded_by` means it is replaced.
 
 Use `starstar part` to manage parts and files. To print, use `starstar files upload` / `starstar files print` (or MCP `upload_file` / `start_print`).
+
+## Native Slicing (`starstar-slicer`)
+
+- `starstar slice` uses the native `starstar-slicer` engine by default (`select_slicer_engine`).
+- Jobs with `support_material = true` and `support_material_style = organic` automatically route to the `PrusaSlicer` fallback (`prusaslicer-fallback`).
