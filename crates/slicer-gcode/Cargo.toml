@@ -9,6 +9,7 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
+crc32fast = "1"
 starstar-slicer-config = { path = "../slicer-config" }
 starstar-slicer-core = { path = "../slicer-core" }
 starstar-slicer-geom = { path = "../slicer-geom" }
