@@ -26,6 +26,7 @@ serde_json.workspace = true
 sha2.workspace = true
 starstar-printfile = { path = "../printfile" }
 starstar-shared.workspace = true
+starstar-slicer = { path = "../slicer" }
 tempfile.workspace = true
 thiserror.workspace = true
 url.workspace = true
