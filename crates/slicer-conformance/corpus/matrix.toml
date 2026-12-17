@@ -257,6 +257,19 @@ overrides = [
 args = [["--center", "100,100"]]
 
 [[suites]]
+name = "binary"
+tier = "core"
+models = [
+    ["models/box-20.stl"],
+    ["models/cylinder-r8-h15.stl"],
+]
+entries = ["presets"]
+printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
+prints = "default"
+filaments = "default"
+overrides = [{ binary_gcode = "1" }]
+
+[[suites]]
 name = "fleet"
 tier = "extended"
 models = [["models/cube-12mm.stl"], ["models/20mm_cube.obj"]]
