@@ -13,7 +13,7 @@ publish = false
 quick-xml = "0.41"
 starstar-slicer-geom = { path = "../slicer-geom" }
 thiserror.workspace = true
-zip = { version = "2.6", default-features = false, features = ["deflate"] }
+zip = { version = "9.0", default-features = false, features = ["deflate"] }
 
 [lints.rust]
 unsafe_code = "forbid"
