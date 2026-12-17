@@ -5,6 +5,58 @@ bundle_version = "2.5.16"
 bundle_sha256 = "9ec670360fbd7610370f903b7bc1bac567ae8224ba343e7e51f5585bb41d30e6"
 
 [[cases]]
+id = "binary/box-20/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-b3d9e375"
+suite = "binary"
+models = ["models/box-20.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "core"
+sha256 = "90c93d58dfff22273d79b6c492aa8a312b52864daf453ea4ddf8124896ba79ac"
+
+[cases.overrides]
+binary_gcode = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
+id = "binary/cylinder-r8-h15/original-prusa-mk4-input-shaper-0-4-nozzle/0-20mm-speed-mk4is-0-4/prusament-pla-pgis/presets-25086387"
+suite = "binary"
+models = ["models/cylinder-r8-h15.stl"]
+entry = "presets"
+printer = "Original Prusa MK4 Input Shaper 0.4 nozzle"
+print = "0.20mm SPEED @MK4IS 0.4"
+filament = "Prusament PLA @PGIS"
+args = []
+tier = "core"
+sha256 = "0d8449d27247e995d045bce4302e31f9ac7645dafd801aa0bec47b5025770dba"
+
+[cases.overrides]
+binary_gcode = "1"
+
+[cases.gate]
+sections = [
+    "header",
+    "start_gcode",
+    "layers",
+    "end_gcode",
+    "stats",
+    "config",
+]
+mask = "strict"
+
+[[cases]]
 id = "config-sweep/box-20/original-prusa-mini-mini-input-shaper/0-10mm-fast-detail-miniis-0-4/generic-flex-mini/presets-8a646501"
 suite = "config-sweep"
 models = ["models/box-20.stl"]
