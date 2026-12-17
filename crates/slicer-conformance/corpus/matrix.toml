@@ -215,9 +215,12 @@ printers = ["Original Prusa MK4 Input Shaper 0.4 nozzle"]
 prints = "default"
 filaments = "default"
 overrides = [
-    { support_material = "1", support_material_style = "snug" },
-    { support_material = "1", support_material_style = "grid" },
-    { support_material = "1", support_material_style = "organic" },
+    { support_material = "1", support_material_style = "snug", support_material_auto = "0" },
+    { support_material = "1", support_material_style = "snug", support_material_auto = "1" },
+    { support_material = "1", support_material_style = "grid", support_material_auto = "0" },
+    { support_material = "1", support_material_style = "grid", support_material_auto = "1" },
+    { support_material = "1", support_material_style = "organic", support_material_auto = "0" },
+    { support_material = "1", support_material_style = "organic", support_material_auto = "1" },
 ]
 
 [[suites]]
