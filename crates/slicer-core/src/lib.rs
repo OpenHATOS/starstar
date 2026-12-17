@@ -15,6 +15,7 @@ pub mod fuzzy_skin;
 pub mod infill;
 pub mod ironing;
 pub mod layer;
+pub mod organic_support;
 pub mod perimeter;
 pub mod print;
 pub mod skirt_brim;
@@ -38,6 +39,9 @@ pub use flow::{Flow, FlowError, FlowRole};
 pub use fuzzy_skin::{FuzzySkinConfig, FuzzySkinType, apply_fuzzy_skin};
 pub use ironing::{IroningConfig, IroningType, generate_ironing_paths, ironing_mm3_per_mm};
 pub use layer::{Layer, LayerRegion, LayerSlice, LayerSliceLink};
+pub use organic_support::{
+    OrganicSupportConfig, OrganicSupportLayer, TreeNode, generate_organic_supports,
+};
 pub use perimeter::{PerimeterParams, process_classic};
 pub use print::{
     Print, PrintError, PrintInstance, PrintObject, PrintObjectStep, PrintRegion, PrintStep,
